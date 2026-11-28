@@ -141,6 +141,7 @@ function openLightbox(src) {
 }
 
 function renderSources(s) {
+  if (TABS[activeTab].list(s).length === 0) activeTab = "source";
   document.querySelectorAll(".tabs button").forEach((b) => {
     const tab = TABS[b.dataset.tab];
     b.textContent = tab.label(s);

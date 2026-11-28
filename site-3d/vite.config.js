@@ -45,7 +45,7 @@ function sitePhotos() {
 export default defineConfig({
   base: "./",
   plugins: [sitePhotos()],
-  // Local only; ".ts.net" lets a `tailscale serve` HTTPS proxy reach it for demos.
+  // ".ts.net" is intentional: it lets the tailnet demo preview reach this local server (public track photos only).
   server: { host: "127.0.0.1", allowedHosts: [".ts.net"] },
   preview: { host: "127.0.0.1", allowedHosts: [".ts.net"] },
 });
