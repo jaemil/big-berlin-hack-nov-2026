@@ -12,9 +12,9 @@ import {
   Trash2,
   ScanLine,
 } from "lucide-react";
-import { Title, Drawer, useSaved } from "./Shared";
+import { Drawer, useSaved } from "./Shared";
 import type { World } from "../lib/world";
-import { clock } from "../lib/visit";
+import { clock } from "../lib/demo";
 type CaptureState = {
   mode: "idle" | "recording" | "paused" | "processing" | "ready";
   seconds: number;
@@ -53,7 +53,7 @@ export default function Capture({ world }: { world: World }) {
   return (
     <>
       <main className="capture">
-        <Title title={world.title} />
+        <header className="capture-head"><div className="eyebrow">Capture · phone or glasses</div><h1>Lindenstraße 24</h1></header>
         <section className="capture-card">
           <div className="capture-image">
             <img src={world.still} alt={world.title} />

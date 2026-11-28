@@ -2,56 +2,67 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useContext, useState, type ReactNode } from "react";
-import { LayoutDashboard, ScanLine, Settings, Video } from "lucide-react";
+import { FolderKanban, ScanLine, Settings, Sparkles, Video } from "lucide-react";
 import { Drawer, useSaved } from "./Shared";
 
 const Profile = createContext({ name: "Surveyor", openSettings: () => {} });
 export const useProfile = () => useContext(Profile);
+
+const nav = [
+  { href: "/projects", label: "Projects", Icon: FolderKanban },
+  { href: "/agent", label: "Site visit agent", Icon: Sparkles },
+  { href: "/record", label: "Capture", Icon: ScanLine },
+  { href: "/upload", label: "Video to 3D", Icon: Video },
+];
 
 export default function AppShell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const [name, saveName] = useSaved("plenum:profile-name", "Surveyor");
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
+  const initials = name.trim().split(/\s+/).slice(0, 2).map((w) => Array.from(w)[0]).join("").toUpperCase();
   function openSettings() {
     setDraft(name);
     setEditing(true);
   }
+  if (path.startsWith("/share")) return <Profile.Provider value={{ name, openSettings }}>{children}</Profile.Provider>;
   return (
     <Profile.Provider value={{ name, openSettings }}>
       <div className="app-shell">
         <aside className="site-sidebar">
-          <Link href="/workspace" className="brand" aria-label="Plenum">
-            <img src="/plenum.svg" width="30" height="32" alt="" />
+          <Link href="/projects" className="brand" aria-label="Plenum home">
+            <img src="/plenum.svg" width="26" height="28" alt="" />
             <span>Plenum</span>
           </Link>
           <nav aria-label="Main navigation">
-            <Link href="/workspace" aria-label="Workspace" title="Workspace" aria-current={path === "/workspace" ? "page" : undefined}>
-              <LayoutDashboard /><span>Workspace</span>
-            </Link>
-            <Link href="/record" aria-label="Capture" title="Capture" aria-current={path === "/record" ? "page" : undefined}>
-              <ScanLine /><span>Capture</span>
-            </Link>
-            <Link href="/upload" aria-label="Upload video" title="Upload video" aria-current={path === "/upload" ? "page" : undefined}>
-              <Video /><span>Upload video</span>
-            </Link>
+            {nav.map(({ href, label, Icon }) => (
+              <Link key={href} href={href} title={label} aria-current={path.startsWith(href) ? "page" : undefined}>
+                <Icon /><span>{label}</span>
+              </Link>
+            ))}
           </nav>
-          <button className="settings-link" aria-label="Settings" title="Settings" onClick={openSettings}>
-            <Settings /><span>Settings</span>
-          </button>
+          <div className="sidebar-foot">
+            <div className="demo-note"><b>Demo workspace</b><span>Scripted, fictional customer data</span></div>
+            <button className="profile" onClick={openSettings} aria-label={`Settings for ${name}`}>
+              <span className="avatar">{initials}</span>
+              <span className="profile-name">{name}<small>Planner</small></span>
+              <Settings />
+            </button>
+          </div>
         </aside>
         <div className="app-content">{children}</div>
       </div>
       {editing && (
         <Drawer title="Settings" close={() => setEditing(false)}>
-          <form onSubmit={(event) => {
+          <form className="stack" onSubmit={(event) => {
             event.preventDefault();
             if (!draft.trim()) return;
             saveName(draft.trim());
             setEditing(false);
           }}>
-            <label>Display name<input value={draft} onChange={e => setDraft(e.target.value)} maxLength={48} required /></label>
-            <button className="primary" disabled={!draft.trim()}>Save changes</button>
+            <label className="field">Display name<input value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={48} required /></label>
+            <p className="hint">Shown as the author of your checklist corrections.</p>
+            <button className="btn primary" disabled={!draft.trim()}>Save changes</button>
           </form>
         </Drawer>
       )}
