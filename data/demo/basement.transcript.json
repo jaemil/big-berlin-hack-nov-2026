@@ -1,0 +1,50 @@
+[
+  {
+    "speaker": "homeowner",
+    "text": "And this is the basement. The meter cabinet is right here.",
+    "start_s": 0.4,
+    "end_s": 3.92
+  },
+  {
+    "speaker": "consultant",
+    "text": "Great, let me have a look.",
+    "start_s": 4.17,
+    "end_s": 5.41
+  },
+  {
+    "speaker": "homeowner",
+    "text": "Oh, that one's fine. An electrician redid it two years ago.",
+    "start_s": 6.3,
+    "end_s": 10.06
+  },
+  {
+    "speaker": "consultant",
+    "text": "Okay, good to know.",
+    "start_s": 10.4,
+    "end_s": 11.71
+  },
+  {
+    "speaker": "consultant",
+    "text": "And that's the oil boiler. Does it heat your water too?",
+    "start_s": 13.3,
+    "end_s": 16.27
+  },
+  {
+    "speaker": "homeowner",
+    "text": "Yes, there's a tank built in. And there's no solar on the roof.",
+    "start_s": 16.52,
+    "end_s": 20.38
+  },
+  {
+    "speaker": "consultant",
+    "text": "Where's the nameplate?",
+    "start_s": 20.63,
+    "end_s": 21.62
+  },
+  {
+    "speaker": "homeowner",
+    "text": "Round the back. I'll send you a photo.",
+    "start_s": 21.87,
+    "end_s": 23.89
+  }
+]

@@ -37,8 +37,10 @@ def client():
 def test_seeded_checklist(client):
     body = client.get(f"/api/visits/{DEMO_VISIT}/checklist").json()
     statuses = {f["item_id"]: f["current"]["status"] for f in body["fields"]}
-    assert statuses[CABINET] == "needs_human"
+    assert statuses[CABINET] == "conflict"
     assert body["flags"][0]["severity"] == "critical"
+    assert {"flag_cabinet", "flag_nameplate", "flag_dob"} <= {f["flag_id"] for f in body["flags"]}
+    assert statuses["b4da743f-5a00-4b3f-b8d5-2a2760ad8a3a"] == "filled"  # hot water, from the basement clip
     assert all(f["current"]["source"] == "ai" for f in body["fields"])
 
 
@@ -48,15 +50,15 @@ def test_correction_wins_and_keeps_history(client):
     assert r.status_code == 201
     field = r.json()
     assert field["current"]["source"] == "human"
-    assert field["ai_suggestion"]["status"] == "needs_human"
+    assert field["ai_suggestion"]["status"] == "conflict"
 
     # A later AI rerun must not override the human value.
     client.post(f"/api/visits/{DEMO_VISIT}/fields",
-                json=[{"item_id": CABINET, "status": "conflict", "value": None}])
+                json=[{"item_id": CABINET, "status": "needs_human", "value": None}])
     current = next(f for f in client.get(f"/api/visits/{DEMO_VISIT}/checklist").json()["fields"]
                    if f["item_id"] == CABINET)
     assert current["current"]["source"] == "human"
-    assert current["ai_suggestion"]["status"] == "conflict"
+    assert current["ai_suggestion"]["status"] == "needs_human"
 
     history = client.get(f"/api/visits/{DEMO_VISIT}/fields/{CABINET}/history").json()
     assert [h["source"] for h in history] == ["ai", "human", "ai"]

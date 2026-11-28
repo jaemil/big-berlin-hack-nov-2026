@@ -1,10 +1,17 @@
-// Scripted demo data: one fictional heat pump project built from our demo recording
-// (site visit in the technical room + an AI-generated basement). Not a real property.
+// Scripted demo data: one fictional heat pump project (Lindenstraße 24). Not a real property.
+// Three recordings make up the visit:
+// - "visit": our real phone recording in the technical room (homeowner picks the heat pump corner).
+// - "basement", "garden": the consultant's glasses recordings. The footage is AI-generated
+//   (Gemini), the dialogue is scripted and voiced with Gradium TTS
+//   (data/demo/<clip>-dialogue.json → tools/dub_video.py). Line times come from
+//   data/demo/<clip>.transcript.json.
+// `npm run demo:export` writes this fixture to data/demo/lindenstrasse-24.json, which the
+// backend seed (`uv run python -m app.cli seed`) reads, so frontend and ClickHouse agree.
 import type { Status, Segment } from "./checklist";
 import type { Placement } from "../components/ScanViewer";
 
-export type RoomId = "scan" | "utility";
-export type ClipId = "visit" | "utility";
+export type RoomId = "scan" | "utility" | "garden";
+export type ClipId = "visit" | "basement" | "garden";
 export type Speaker = "Consultant" | "Homeowner";
 
 export type Evidence =
@@ -125,18 +132,47 @@ export const clips: Clip[] = [
     ],
   },
   {
-    id: "utility",
-    title: "Basement walk-in",
+    id: "basement",
+    title: "Basement",
     room: "utility",
-    src: "/media/utility-walkin.mp4",
-    poster: "/media/utility-walkin.webp",
-    duration: 6,
-    device: "Glasses · 720p",
-    lines: [],
+    src: "/media/basement.mp4",
+    poster: "/media/basement.webp",
+    duration: 24.3,
+    device: "Glasses · 960p",
+    lines: [
+      { t: 0.4, end: 3.9, speaker: "Homeowner", text: "And this is the basement. The meter cabinet is right here." },
+      { t: 4.2, end: 5.4, speaker: "Consultant", text: "Great, let me have a look." },
+      { t: 6.3, end: 10.1, speaker: "Homeowner", text: "Oh, that one's fine. An electrician redid it two years ago." },
+      { t: 10.4, end: 11.7, speaker: "Consultant", text: "Okay, good to know." },
+      { t: 13.3, end: 16.3, speaker: "Consultant", text: "And that's the oil boiler. Does it heat your water too?" },
+      { t: 16.5, end: 20.4, speaker: "Homeowner", text: "Yes, there's a tank built in. And there's no solar on the roof." },
+      { t: 20.6, end: 21.6, speaker: "Consultant", text: "Where's the nameplate?" },
+      { t: 21.9, end: 23.9, speaker: "Homeowner", text: "Round the back. I'll send you a photo." },
+    ],
     scenes: [
-      { t: 0.3, text: "Basement utility room: oil boiler, shelving, washing machine" },
-      { t: 2.8, text: "Meter cabinet with open door, service connection box below" },
-      { t: 5.2, text: "Close-up: screw fuses on a wooden board" },
+      { t: 0.6, text: "Basement: open meter cabinet, service connection box below" },
+      { t: 7.5, text: "Close-up: Ferraris meter and three screw fuses on a wooden board" },
+      { t: 14.0, text: "Oil boiler with flue pipe next to the washing machine; no separate hot-water tank" },
+      { t: 19.0, text: "Boiler front: control panel, no nameplate in view" },
+    ],
+  },
+  {
+    id: "garden",
+    title: "Garden",
+    room: "garden",
+    src: "/media/garden.mp4",
+    poster: "/media/garden.webp",
+    duration: 15.0,
+    device: "Glasses · 960p",
+    lines: [
+      { t: 1.2, end: 4.2, speaker: "Homeowner", text: "For the outdoor unit, I thought here, along this wall." },
+      { t: 4.5, end: 9.6, speaker: "Consultant", text: "That's right behind the corner we picked inside. How far is the neighbour's garage?" },
+      { t: 9.8, end: 11.0, speaker: "Homeowner", text: "About seven metres." },
+      { t: 11.2, end: 13.3, speaker: "Consultant", text: "Perfect. You'll get the link tonight." },
+    ],
+    scenes: [
+      { t: 2.0, text: "Back garden: free gravel strip along the outer wall, next to the terrace" },
+      { t: 8.0, text: "Neighbour's brick garage across the lawn" },
     ],
   },
 ];
@@ -162,6 +198,7 @@ export type Room = {
 
 const U = "/rooms/utility/";
 const T = "/rooms/tech/";
+const G = "/rooms/garden/";
 
 /** The technical room is the imported 3D world (public/worlds/active.json). */
 export function scanRoom(world: { title: string; still: string }): Room {
@@ -187,13 +224,14 @@ export const rooms: Room[] = [
     id: "utility",
     name: "Basement",
     floor: "Basement",
-    purpose: "Current oil heating · meter cabinet",
+    purpose: "Oil boiler with built-in tank · old meter cabinet",
     cover: U + "overview.webp",
-    clip: "utility",
+    clip: "basement",
     hasScan: false,
     photos: [
       { src: U + "overview.webp", caption: "From the doorway" },
       { src: U + "meter-cabinet.webp", caption: "Meter cabinet, open" },
+      { src: U + "meter.webp", caption: "Meter and screw fuses" },
       { src: U + "connection-box.webp", caption: "Service connection box" },
       { src: U + "left-wall.webp", caption: "Oil boiler, left wall" },
       { src: U + "right-wall.webp", caption: "Right wall" },
@@ -204,6 +242,24 @@ export const rooms: Room[] = [
       { id: "m1", x: 58, y: 41, label: "Meter cabinet", field: K.cabinet },
       { id: "m2", x: 55, y: 55, label: "Service connection box", field: K.box },
       { id: "m3", x: 18, y: 72, label: "Oil boiler", field: K.heating },
+    ],
+  },
+  {
+    id: "garden",
+    name: "Garden",
+    floor: "Outside",
+    purpose: "Outdoor unit next to the terrace",
+    cover: G + "location.webp",
+    clip: "garden",
+    hasScan: false,
+    photos: [
+      { src: G + "location.webp", caption: "Gravel strip along the outer wall" },
+      { src: G + "wall-outside.webp", caption: "Outer wall, pipe exit marked" },
+    ],
+    measurements: [{ label: "Neighbour's garage", value: "≈ 7 m", source: "Said by the homeowner in the garden clip at 0:09" }],
+    markers: [
+      { id: "g1", x: 15, y: 64, label: "Outdoor unit", field: K.outdoor },
+      { id: "g2", x: 76, y: 41, label: "Neighbour's garage ≈ 7 m", field: K.distance },
     ],
   },
 ];
@@ -231,9 +287,13 @@ const q = (clip: ClipId, t: number, speaker: Speaker, text: string): Evidence =>
 const p = (src: string, room: RoomId, caption: string, marker?: string): Evidence => ({ kind: "photo", src, room, caption, marker });
 const seen = (clip: ClipId, t: number, text: string): Evidence => ({ kind: "seen", clip, t, text });
 const v = clipById.visit.lines;
+const bl = clipById.basement.lines;
+const bs = clipById.basement.scenes;
+const gl = clipById.garden.lines;
+const gs = clipById.garden.scenes;
 
 export const suggestions: Record<string, Suggestion> = {
-  // Technical room (video)
+  // Technical room (phone recording + 3D scan)
   [K.indoor]: {
     status: "filled", photo: T + "corner.webp", confidence: 0.91, room: "scan",
     note: "Back-right corner of the technical room. Shown as a 3D result in the scan.",
@@ -244,50 +304,72 @@ export const suggestions: Record<string, Suggestion> = {
     evidence: [seen("visit", 10.0, "Wide hallway along a glass wall, level access"), p(T + "hallway.webp", "scan", "Access along the glass wall")],
   },
   [K.wallInside]: {
-    status: "needs_human", photo: T + "corner.webp", confidence: 0.5, room: "scan",
-    note: "Pipes would leave through the corner walls. Not confirmed that one of them is an outer wall.",
-    evidence: [p(T + "corner.webp", "scan", "Corner walls", "c1")],
+    status: "filled", photo: T + "corner.webp", confidence: 0.78, room: "scan",
+    note: "The corner backs onto the garden wall where the outdoor unit goes, so the refrigerant lines leave straight through it.",
+    evidence: [q("garden", gl[1].t, "Consultant", gl[1].text), p(T + "corner.webp", "scan", "Corner walls", "c1"), p(G + "wall-outside.webp", "garden", "Same wall from the garden")],
   },
   [K.noticeable]: {
     status: "filled", answer: "Very spacious, empty room; cable trays and lights on the ceiling, ceiling ≈ 3 m.", confidence: 0.7, room: "scan",
     evidence: [q("visit", 12.5, "Homeowner", v[4].text), seen("visit", 14.5, "Empty, spacious room; ladder, cable trays and lights on the ceiling"), p(T + "room.webp", "scan", "Empty, spacious room")],
   },
-  // Basement (photos + walk-in)
+  // Basement (glasses recording + stills)
   [K.heating]: {
     status: "filled", photo: U + "left-wall.webp", confidence: 0.9, room: "utility",
-    evidence: [p(U + "left-wall.webp", "utility", "Oil boiler", "m3"), seen("utility", 0.3, "Basement utility room: oil boiler, shelving, washing machine")],
+    evidence: [q("basement", bl[4].t, "Consultant", bl[4].text), seen("basement", bs[2].t, bs[2].text), p(U + "left-wall.webp", "utility", "Oil boiler", "m3")],
   },
-  [K.nameplate]: { status: "missing", note: "The boiler's nameplate is never in frame.", room: "utility" },
+  [K.nameplate]: {
+    status: "missing", room: "utility",
+    note: "On the back of the boiler, never in frame. The homeowner offered to send a photo.",
+    evidence: [q("basement", bl[6].t, "Consultant", bl[6].text), q("basement", bl[7].t, "Homeowner", bl[7].text), seen("basement", bs[3].t, bs[3].text)],
+  },
   [K.hotWater]: {
-    status: "needs_human", room: "utility", confidence: 0.4,
-    note: "No storage tank or instantaneous heater seen; the oil boiler probably heats water too. Ask the homeowner.",
-    evidence: [p(U + "left-wall.webp", "utility", "Oil boiler", "m3")],
+    status: "filled", answer: "Hot water storage tank", options: ["9bf40ee2-5231-49c2-af35-8b44eccbd5eb"], confidence: 0.84, room: "utility",
+    note: "The tank is built into the oil boiler; no separate tank or instantaneous heater in the basement.",
+    evidence: [q("basement", bl[4].t, "Consultant", bl[4].text), q("basement", bl[5].t, "Homeowner", bl[5].text), seen("basement", bs[2].t, bs[2].text)],
   },
   [K.hotWaterInfo]: {
-    status: "filled", answer: "Oil boiler in the basement; no separate hot-water tank visible. New 200 l tank planned next to the indoor unit.", confidence: 0.58, room: "utility",
-    evidence: [p(U + "left-wall.webp", "utility", "Oil boiler", "m3")],
+    status: "filled", answer: "The oil boiler heats the water through its built-in tank. Planned: new 200 l cylinder next to the indoor unit.", confidence: 0.8, room: "utility",
+    evidence: [q("basement", bl[5].t, "Homeowner", bl[5].text), p(U + "left-wall.webp", "utility", "Oil boiler", "m3")],
   },
-  [K.solarThermal]: { status: "missing", note: "Not discussed and the roof was not recorded." },
-  [K.solarThermalPhoto]: { status: "missing", note: "Depends on the solar thermal answer." },
-  [K.outdoor]: { status: "missing", note: "The garden was not recorded." },
-  [K.wallOutside]: { status: "missing", note: "The garden was not recorded." },
-  [K.distance]: { status: "missing", note: "The outdoor unit location was not recorded." },
+  [K.solarThermal]: {
+    status: "filled", answer: "No", option: "7c454444-86a4-4995-8aac-2abdaa94133a", confidence: 0.88,
+    evidence: [q("basement", bl[5].t, "Homeowner", bl[5].text)],
+  },
+  [K.solarThermalPhoto]: { status: "not_applicable", note: "There is no solar thermal system." },
   [K.cabinetPhoto]: {
     status: "filled", photo: U + "meter-cabinet.webp", confidence: 0.93, room: "utility",
-    evidence: [p(U + "meter-cabinet.webp", "utility", "Frame at 0:05", "m1"), seen("utility", 5.2, "Close-up: screw fuses on a wooden board")],
+    evidence: [p(U + "meter-cabinet.webp", "utility", "Meter cabinet, open", "m1"), seen("basement", bs[1].t, bs[1].text)],
   },
   [K.cabinet]: {
-    status: "needs_human", answer: "Yes", option: "b174a574-ffc1-40ec-9b8d-82e9fa590dd1", confidence: 0.72, room: "utility",
-    note: "Screw fuses on a wooden board, typical before 1980. The heat pump needs its own circuit and a §14a control box, which this cabinet can't take. Replacement ≈ €3,500. Nobody mentioned it during the visit.",
-    evidence: [p(U + "meter-cabinet.webp", "utility", "Screw fuses, wooden board", "m1"), seen("utility", 5.2, "Close-up: screw fuses on a wooden board")],
+    status: "conflict", answer: "Yes", option: "b174a574-ffc1-40ec-9b8d-82e9fa590dd1", confidence: 0.86, room: "utility",
+    note: "The homeowner says an electrician redid the cabinet two years ago, but the photos show screw fuses and a Ferraris meter on a wooden board, typical before 1980. The heat pump needs its own circuit and a §14a control box, which this cabinet can't take. Replacement ≈ €3,500. The consultant didn't notice it.",
+    evidence: [q("basement", bl[2].t, "Homeowner", bl[2].text), p(U + "meter.webp", "utility", "Screw fuses on a wooden board"), seen("basement", bs[1].t, bs[1].text), p(U + "meter-cabinet.webp", "utility", "Meter cabinet, open", "m1")],
   },
-  [K.cabinetNo]: { status: "missing", note: "No number plate legible on the cabinet.", room: "utility", evidence: [p(U + "meter-cabinet.webp", "utility", "Cabinet front")] },
+  [K.cabinetNo]: {
+    status: "needs_human", answer: "…4871 (only the last digits are legible)", confidence: 0.35, room: "utility",
+    evidence: [p(U + "meter.webp", "utility", "Meter label")],
+  },
+  // Garden (glasses recording + stills)
+  [K.outdoor]: {
+    status: "filled", photo: G + "location.webp", confidence: 0.86, room: "garden",
+    note: "Gravel strip along the outer wall, next to the terrace, directly behind the indoor corner.",
+    evidence: [q("garden", gl[0].t, "Homeowner", gl[0].text), seen("garden", gs[0].t, gs[0].text), p(G + "location.webp", "garden", "Gravel strip along the outer wall", "g1")],
+  },
+  [K.wallOutside]: {
+    status: "filled", photo: G + "wall-outside.webp", confidence: 0.74, room: "garden",
+    evidence: [q("garden", gl[1].t, "Consultant", gl[1].text), p(G + "wall-outside.webp", "garden", "Outer wall, pipe exit marked")],
+  },
+  [K.distance]: {
+    status: "filled", answer: "5-10 m", option: "47566c1b-17c6-4817-9bdc-70113588cc01", confidence: 0.8, room: "garden",
+    note: "Neighbour's garage ≈ 7 m away.",
+    evidence: [q("garden", gl[2].t, "Homeowner", gl[2].text), seen("garden", gs[1].t, gs[1].text), p(G + "location.webp", "garden", "Neighbour's garage", "g2")],
+  },
   // Grid operator registration, heat pump
   [K.dobHp]: { status: "missing", note: "Never said during the visit." },
-  [K.meterNoHp]: { status: "needs_human", answer: "Partly legible on the meter", confidence: 0.3, room: "utility", evidence: [p(U + "meter-cabinet.webp", "utility", "Meter")] },
-  [K.meterLocationHp]: { status: "filled", answer: "Basement, next to the oil boiler", confidence: 0.92, room: "utility", evidence: [p(U + "overview.webp", "utility", "From the doorway", "m1")] },
-  [K.meter18Hp]: { status: "filled", photo: U + "meter-cabinet.webp", confidence: 0.7, room: "utility", evidence: [p(U + "meter-cabinet.webp", "utility", "Meter reading")] },
-  [K.attorneyHp]: { status: "missing", note: "Document, not part of the recording." },
+  [K.meterNoHp]: { status: "needs_human", answer: "…4871 (only the last digits are legible)", confidence: 0.35, room: "utility", evidence: [p(U + "meter.webp", "utility", "Meter label")] },
+  [K.meterLocationHp]: { status: "filled", answer: "Basement, meter cabinet next to the oil boiler", confidence: 0.92, room: "utility", evidence: [q("basement", bl[0].t, "Homeowner", bl[0].text), p(U + "overview.webp", "utility", "From the doorway", "m1")] },
+  [K.meter18Hp]: { status: "filled", photo: U + "meter.webp", confidence: 0.72, room: "utility", note: "Reading 04871 kWh.", evidence: [p(U + "meter.webp", "utility", "Meter reading")] },
+  [K.attorneyHp]: { status: "missing", note: "Document, signed with the contract." },
   [K.qualityHp]: {
     status: "filled", answer: "4 of 4 checks passed", options: [
       "8e265141-9379-4d7f-9483-1a8643034c63", "8ed0718b-6f99-4a57-8aec-2f66ed9cc929",
@@ -296,47 +378,29 @@ export const suggestions: Record<string, Suggestion> = {
   },
 };
 
-// --- flags: what the planner must look at first
+// --- flags: what the planner must look at first. Kept to the three that matter:
+// one risk nobody noticed (and that contradicts the homeowner), two small gaps the
+// customer can close through the share link, so no second visit is needed.
 
 export type Severity = "critical" | "warning" | "info";
-export type Flag = { id: string; severity: Severity; title: string; detail: string; fields: string[]; room?: RoomId; cost?: string; ask?: string };
+export type Flag = { id: string; severity: Severity; kind: "conflict" | "missing" | "overlooked"; title: string; detail: string; fields: string[]; room?: RoomId; cost?: string; ask?: string };
 
 export const flags: Flag[] = [
   {
-    id: "cabinet", severity: "critical", room: "utility", cost: "≈ €3,500",
-    title: "Meter cabinet likely needs replacement",
-    detail: "Screw fuses on a wooden board. Nobody mentioned it, but the heat pump needs its own circuit.",
+    id: "cabinet", severity: "critical", kind: "conflict", room: "utility", cost: "≈ €3,500",
+    title: "Meter cabinet needs replacement, homeowner thinks it's new",
+    detail: "“An electrician redid it two years ago”, but the photos show screw fuses on a wooden board. The heat pump needs its own circuit and a §14a control box.",
     fields: [K.cabinet],
   },
   {
-    id: "garden", severity: "warning",
-    title: "Outdoor unit location not recorded",
-    detail: "Location, outside wall penetration and distance to neighbours are missing.",
-    fields: [K.outdoor, K.wallOutside, K.distance],
-    ask: "A photo of the spot outside where the outdoor unit could stand, and the distance to the next building",
-  },
-  {
-    id: "wall", severity: "warning", room: "scan",
-    title: "Pipe route from the corner unclear",
-    detail: "Confirm which corner wall is an outer wall for the refrigerant lines.",
-    fields: [K.wallInside],
-  },
-  {
-    id: "hotwater", severity: "warning", room: "utility",
-    title: "Hot water and solar thermal unclear",
-    detail: "No tank or instantaneous heater seen; solar thermal never discussed.",
-    fields: [K.hotWater, K.solarThermal, K.solarThermalPhoto],
-    ask: "Do you have a solar thermal system on the roof, and how is your hot water heated today?",
-  },
-  {
-    id: "nameplate", severity: "info", room: "utility",
+    id: "nameplate", severity: "info", kind: "missing", room: "utility",
     title: "Oil boiler nameplate missing",
-    detail: "Needed to size the heat pump.",
+    detail: "Needed to size the heat pump. The homeowner offered to send a photo.",
     fields: [K.nameplate],
-    ask: "A photo of the nameplate on your oil boiler",
+    ask: "A photo of the nameplate on the back of your oil boiler",
   },
   {
-    id: "dob", severity: "info",
+    id: "dob", severity: "info", kind: "missing",
     title: "Date of birth needed for grid registration",
     detail: "Required by the grid operator for the heat pump.",
     fields: [K.dobHp],
@@ -372,7 +436,7 @@ export const projects: Project[] = [
   {
     id: DEMO_PROJECT, customer: "Mara & Jonas Weber", address: "Lindenstraße 24", city: "10115 Berlin",
     products: ["Heat pump"], stage: "review", visit: "28 Nov 2026", consultant: "M. Hopf",
-    thumb: T + "result.webp", rooms: 2, demo: true,
+    thumb: T + "result.webp", rooms: 3, demo: true,
   },
   {
     id: "kastanienallee-112", customer: "Petra Lindqvist", address: "Kastanienallee 112", city: "10435 Berlin",
@@ -412,11 +476,11 @@ export const stageLabel: Record<Stage, string> = {
 
 export type ProposalLine = { name: string; detail: string; price: number; qty: number; on: boolean; flag?: string };
 export const initialLines: ProposalLine[] = [
-  { name: "Air-to-water heat pump 9 kW", detail: "Outdoor unit; location still to be confirmed", price: 9800, qty: 1, on: true, flag: "garden" },
+  { name: "Air-to-water heat pump 9 kW", detail: "Outdoor unit on the gravel strip in the garden, ≈ 7 m to the neighbour's garage", price: 9800, qty: 1, on: true },
   { name: "Indoor unit with 200 l hot-water tank", detail: "Back-right corner of the technical room", price: 4200, qty: 1, on: true },
-  { name: "Hydraulics, refrigerant lines and wall penetration", detail: "", price: 2600, qty: 1, on: true, flag: "wall" },
-  { name: "Meter cabinet replacement", detail: "Allowance from the checklist flag", price: 3500, qty: 1, on: true, flag: "cabinet" },
-  { name: "Removal of the oil boiler and tank", detail: "", price: 1400, qty: 1, on: true },
+  { name: "Hydraulics, refrigerant lines and wall penetration", detail: "Refrigerant lines straight through the corner wall; heating flow and return tied into the existing circuit from the basement", price: 2600, qty: 1, on: true },
+  { name: "Meter cabinet replacement", detail: "Allowance from the checklist flag; incl. own heat pump circuit and §14a control box", price: 3500, qty: 1, on: true, flag: "cabinet" },
+  { name: "Removal of the oil boiler", detail: "Boiler with built-in tank, basement", price: 1400, qty: 1, on: true },
   { name: "Installation & commissioning", detail: "", price: 3800, qty: 1, on: true },
 ];
 

@@ -38,6 +38,13 @@ export function useReview() {
   const { name } = useProfile();
   const latest = useRef<Record<string, string>>({}); // newest edit per field; older save responses are ignored
 
+  // The share page runs in another tab and saves the customer's answers there; pick them up here.
+  useEffect(() => {
+    const sync = (e: StorageEvent) => { if (e.key === "plenum:edits:v2") save(e.newValue ? JSON.parse(e.newValue) : {}); };
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, [save]);
+
   useEffect(() => {
     fetchFields().then(
       (f) => setRemote((r) => ({ ...f, ...r })),
@@ -77,9 +84,10 @@ export function useReview() {
   const flagOpen = (flag: Flag) => flag.fields.some((k) => !resolved(get(k).status));
   const openFlags = flags.filter(flagOpen);
 
-  function correct(key: string, edit: Answer & { photo?: string; options?: string[] }, file?: File) {
+  /** `author` defaults to the signed-in profile; the share page passes "Customer". */
+  function correct(key: string, edit: Answer & { photo?: string; options?: string[] }, file?: File, author = name) {
     const f = fieldByKey.get(key)!;
-    const entry: Edit = { ...edit, author: name, at: new Date().toISOString(), synced: false };
+    const entry: Edit = { ...edit, author, at: new Date().toISOString(), synced: false };
     latest.current[key] = entry.at!;
     if (photos[key]) URL.revokeObjectURL(photos[key]);
     const url = file ? URL.createObjectURL(file) : undefined;
@@ -93,7 +101,7 @@ export function useReview() {
     }
     save((e) => ({ ...e, [key]: entry }));
     if (remote === null) return;
-    saveCorrection(f.itemId, f.partId || undefined, toValue(f.itemId, entry), entry.status, name).then(
+    saveCorrection(f.itemId, f.partId || undefined, toValue(f.itemId, entry), entry.status, author).then(
       (field) => {
         if (latest.current[key] !== entry.at) return;
         setRemote((r) => ({ ...r, [key]: field }));
@@ -114,6 +122,9 @@ export function useReview() {
   function reset() {
     save({});
     setPhotos({});
+    try {
+      localStorage.removeItem("plenum:share-answers:v1"); // the customer's answers on the share page
+    } catch {}
   }
 
   return {

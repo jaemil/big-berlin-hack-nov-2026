@@ -1,0 +1,19 @@
+{
+  "video": "data/demo/basement.silent.mp4",
+  "output": "public/media/basement.mp4",
+  "background_db": -24,
+  "voices": {
+    "homeowner": "POBHtemksfWQbng0",
+    "consultant": "yk2FCQroF3f6O5Zg"
+  },
+  "lines": [
+    {"t": 0.4, "speaker": "homeowner", "text": "And this is the basement. The meter cabinet is right here."},
+    {"t": 3.6, "speaker": "consultant", "text": "Great, let me have a look."},
+    {"t": 6.3, "speaker": "homeowner", "text": "Oh, that one's fine. An electrician redid it two years ago."},
+    {"t": 10.4, "speaker": "consultant", "text": "Okay, good to know."},
+    {"t": 13.3, "speaker": "consultant", "text": "And that's the oil boiler. Does it heat your water too?"},
+    {"t": 16.4, "speaker": "homeowner", "text": "Yes, there's a tank built in. And there's no solar on the roof."},
+    {"t": 19.9, "speaker": "consultant", "text": "Where's the nameplate?"},
+    {"t": 21.2, "speaker": "homeowner", "text": "Round the back. I'll send you a photo."}
+  ]
+}

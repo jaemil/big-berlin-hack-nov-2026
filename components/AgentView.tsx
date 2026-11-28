@@ -46,16 +46,16 @@ async function inspect(f: File): Promise<Source | undefined> {
 }
 
 const demoSources: Source[] = clips.map((c) => ({
-  name: c.src.split("/").pop()!, kind: "video", size: c.id === "visit" ? 3_500_000 : 520_000, duration: c.duration, sample: true,
+  name: c.src.split("/").pop()!, kind: "video", size: { visit: 3_600_000, basement: 1_800_000, garden: 2_100_000 }[c.id], duration: c.duration, sample: true,
 }));
 
 // --- the simulated pipeline (mirrors docs/concept.md §6)
 type Step = { id: string; title: string; tech: string; ms: number; Icon: typeof Film; log: (r: Run) => string };
-const roofLines = clips[0].lines.length;
+const lineCount = clips.reduce((n, c) => n + c.lines.length, 0);
 const steps: Step[] = [
   { id: "ingest", title: "Ingest recording", tech: "ffmpeg", ms: 1400, Icon: Film,
     log: (r) => `${r.sources.length} sources · audio extracted · frames sampled at 2 fps` },
-  { id: "stt", title: "Transcribe conversation", tech: "Gradium", ms: 2200, Icon: AudioLines, log: () => `${roofLines} segments · English` },
+  { id: "stt", title: "Transcribe conversation", tech: "Gradium", ms: 2200, Icon: AudioLines, log: () => `${lineCount} segments · English` },
   { id: "speakers", title: "Attribute speakers", tech: "Gemini", ms: 1200, Icon: Users, log: () => "Consultant and homeowner separated" },
   { id: "rooms", title: "Find rooms in the video", tech: "Gemini", ms: 1600, Icon: Box, log: () => `${rooms.length} rooms: ${rooms.map((r) => r.name).join(", ")}` },
   { id: "place", title: "Place heat pump in the 3D scan", tech: "Gemini + PlayCanvas", ms: 1500, Icon: Box,
