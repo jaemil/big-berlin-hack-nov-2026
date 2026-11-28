@@ -1,20 +1,20 @@
 {
-  "title": "Empty room with ladder and glass wall",
-  "splat": "/worlds/1e154f070bbceea714ce3c05/splat.sog",
-  "floorplan": "/worlds/1e154f070bbceea714ce3c05/floorplan.png",
-  "still": "/worlds/1e154f070bbceea714ce3c05/still.webp",
+  "title": "Stairwell with multiple landings and doors",
+  "splat": "/worlds/6bba7b88f979a526d2265e2b/splat.sog",
+  "floorplan": "/worlds/6bba7b88f979a526d2265e2b/floorplan.png",
+  "still": "/worlds/6bba7b88f979a526d2265e2b/still.webp",
   "width": 1024,
   "height": 1024,
   "pixelFromWorld": [
     [
-      77.7780744775858,
+      102.32156013212527,
       0,
-      639.8135301046459
+      681.1703137731329
     ],
     [
       0,
-      77.7780744775858,
-      919.4234291970412
+      102.32156013212527,
+      432.3735417672975
     ],
     [
       0,
