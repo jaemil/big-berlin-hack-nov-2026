@@ -1,0 +1,34 @@
+{
+  "title": "Modern office meeting and workspace",
+  "splat": "/worlds/9ae0b89b032f4f87e781b6b9/splat.sog",
+  "floorplan": "/worlds/9ae0b89b032f4f87e781b6b9/floorplan.png",
+  "still": "/worlds/9ae0b89b032f4f87e781b6b9/still.webp",
+  "width": 1024,
+  "height": 1024,
+  "pixelFromWorld": [
+    [
+      118.053388,
+      -0.740315,
+      410.806011
+    ],
+    [
+      0.311269,
+      119.860431,
+      882.75409
+    ],
+    [
+      0,
+      0,
+      1
+    ]
+  ],
+  "start": {
+    "position": [
+      1.392151,
+      0.614293,
+      -0.617928
+    ],
+    "yaw": 56.0911,
+    "pitch": -18.3365
+  }
+}

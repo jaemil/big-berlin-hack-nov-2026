@@ -9,3 +9,7 @@ __MACOSX/
 
 # Local test footage (large media)
 data/videos/
+
+node_modules/
+.next/
+*.tsbuildinfo

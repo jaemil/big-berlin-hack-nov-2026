@@ -1,0 +1,17 @@
+{
+  "title": "Modern office meeting and workspace",
+  "floorplanSha256": "62c219649e89a12fd2c1afe4818e8f9f483c4268f921e3611f889789f32b7c6b",
+  "splatSha256": "dc11d463952d1b473b13cb0bbe0e10415b6c4b046ef67e14b44788ee54391ba8",
+  "frame": "capture/images/Image_000051.jpg",
+  "frameRotationClockwise": 90,
+  "start": { "position": [1.392151, 0.614293, -0.617928], "yaw": 56.0911, "pitch": -18.3365 },
+  "width": 1024,
+  "height": 1024,
+  "pixelFromWorld": [[118.053388, -0.740315, 410.806011], [0.311269, 119.860431, 882.754090], [0, 0, 1]],
+  "landmarks": [
+    { "name": "Lower left room corner", "worldXZ": [-2.272727, 0.818182], "pixel": [141.90, 980.11] },
+    { "name": "Lower right room corner", "worldXZ": [4.909091, -0.018182], "pixel": [990.35, 882.10] },
+    { "name": "Upper tip of left freestanding screen", "worldXZ": [-1.345455, -1.490909], "pixel": [253.07, 703.63] }
+  ],
+  "heldOut": { "name": "Round object below right freestanding screen", "worldXZ": [3.381818, -0.181818], "pixel": [803.11, 855.77] }
+}

@@ -29,13 +29,26 @@ Google DeepMind (Gemini) · Gradium · ClickHouse · Aikido. Also World Labs Atl
 - Analyses (German): [checklist](docs/checklist-analysis.md), [checklist in plain words](docs/checklist-plain.md), [transcripts](docs/transcript-analysis.md), plus detailed versions for agents and tests
 - Track data: [data/reonic](data/reonic/), [track brief](data/track-media/ad07e4f51869.md)
 
-## Setup
+## Running the office demo
 
-_TODO_
+Run `npm ci` and `npm run dev`, then open `/workspace`. The included office scan, upright capture still and floorplan are local assets. Drag to look, use WASD, the arrow keys or the touch pad to walk, and select Reset view to return to capture frame 51. Select the floorplan to expand it. The checklist and heating proposal contain the existing boiler-room demo material.
+
+## Importing a world
+
+```sh
+npm run world:import -- --zip "/path/to/Modern office meeting and workspace.zip"
+npm run world:import -- --request-id req_…
+```
+
+The API command reads `SPAITIAL_API_KEY` from the importing process. Use a rotated key with world read access. It reads a completed SOG world, polls its existing floorplan export, and downloads the cleaned image paired with `floorplan.image.pixel_from_world_xz`. Reads and downloads incur zero generation credits. Rotate previously shared API and webhook credentials in the [Developer Portal](https://developers.spaitial.ai/).
+
+The ZIP command recognizes the bundled office by its SOG and floorplan hashes. Other SOG archives require matching SpAItial floorplan metadata in `floorplan.json`. A thumbnail is optional for subsequent worlds. Without one, the floorplan serves as the preview. Both commands validate the decoded assets and affine transform, install an immutable asset directory under `public/worlds/`, then atomically switch `active.json`. Run imports before starting or redeploying a production server so Next.js discovers the new public files.
+
+The office calibration records three image/mesh correspondences and a fourth check in [office-calibration.json](scripts/office-calibration.json). Mesh vertices use `(x, -y, -z)` in the upright viewer. Frame 51 uses the inverse world-to-camera translation and the third rotation row as its viewing direction, with roll leveled. The held-out round object projects within 10 pixels of its center in the 1024 × 1024 floorplan.
 
 ## Testing
 
-_TODO: test cases, accuracy per field, where it fails._
+Run `npm run typecheck`, `node --test scripts/import-world.test.mjs`, and `npm run build`. The importer test uses controlled API responses and a temporary asset directory.
 
 ## Known limitations
 
