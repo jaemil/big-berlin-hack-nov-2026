@@ -236,14 +236,23 @@ class Store:
         return [Flag(**{**r, "resolved": bool(r["resolved"])}) for r in rows]
 
     def _recheck_flags(self, visit_id: str, item_id: str, part_id: str, status: str) -> None:
+        auto_id = f"auto_{item_id}_{part_id}"
         mine = [f for f in self.flags(visit_id, open_only=True) if f.item_id == item_id and f.part_id == part_id]
+        curated = [f for f in mine if f.flag_id != auto_id]
         if status not in OPEN_STATUSES:
             for f in mine:
                 self._insert_flag(visit_id, f.flag_id, f.item_id, f.part_id, f.severity, f.kind, f.message, 1)
-        elif not mine:
+        elif curated:
+            # A curated finding already covers this field; drop the generic one.
+            for f in mine:
+                if f.flag_id == auto_id:
+                    self._insert_flag(visit_id, f.flag_id, f.item_id, f.part_id, f.severity, f.kind, f.message, 1)
+        else:
+            # Same id every time, so a status change replaces the old message.
             kind = {"missing": "missing", "conflict": "conflict"}.get(status, "overlooked")
             title = checklist.items()[item_id]["title"]
-            self.add_flag(visit_id, item_id, part_id, "review", kind, f"{title}: {status.replace('_', ' ')}")
+            self.add_flag(visit_id, item_id, part_id, "review", kind, f"{title}: {status.replace('_', ' ')}",
+                          flag_id=auto_id)
 
     # Processing
 

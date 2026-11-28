@@ -87,3 +87,37 @@ def test_new_visit_processing_reports_skipped_stages(client):
     assert progress["status"] == "ready"
     assert {s["status"] for s in progress["stages"]} == {"skipped"}
     assert len(client.get(f"/api/visits/{vid}/media").json()) == 1
+
+
+BOX = "2dd18f63-5bfd-474b-81d0-f7a8f4ebc287"
+BOX_SLOT = "d9ccf6b2-9ec7-43bb-b41a-c7a26471bcd0"
+
+
+def test_transcript_segments_can_be_registered(client):
+    vid = client.post("/api/visits", json={"address": "Teststraße 2"}).json()["visit_id"]
+    media = client.post(f"/api/visits/{vid}/media", json={"kind": "transcript", "uri": "t.json"}).json()
+    seg = {"start_s": 1.5, "end_s": 3, "speaker": "Homeowner", "text": "The tank is new."}
+    r = client.post(f"/api/visits/{vid}/media/{media['media_id']}/segments", json=[seg])
+    assert r.status_code == 201
+    assert [s["text"] for s in client.get(f"/api/visits/{vid}/transcript").json()] == ["The tank is new."]
+    assert client.post(f"/api/visits/{vid}/media/nope/segments", json=[seg]).status_code == 404
+
+
+def test_flag_follows_status_change(client):
+    vid = client.post("/api/visits", json={"address": "Teststraße 3"}).json()["visit_id"]
+    for status in ["missing", "conflict"]:
+        client.post(f"/api/visits/{vid}/fields", json=[{"item_id": BOX, "part_id": BOX_SLOT, "status": status}])
+    flags = client.get(f"/api/visits/{vid}/checklist?open_flags_only=true").json()["flags"]
+    assert [f["kind"] for f in flags] == ["conflict"]
+
+
+def test_field_keys_are_unambiguous(client):
+    option = "b174a574"  # a Radio option is not a field key
+    radio = client.get("/api/checklist/template").json()
+    part = next(p["id"] for b in radio["blocks"] for s in b["segments"] for i in s["items"]
+                if i["id"] == CABINET for p in i["parts"] if p["id"].startswith(option))
+    r = client.post(f"/api/visits/{DEMO_VISIT}/fields/{CABINET}/corrections",
+                    json={"part_id": part, "status": "filled"})
+    assert r.status_code == 422
+    r = client.post(f"/api/visits/{DEMO_VISIT}/fields/{BOX}/corrections", json={"status": "filled"})
+    assert r.status_code == 422

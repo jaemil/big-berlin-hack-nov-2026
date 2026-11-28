@@ -49,6 +49,14 @@ class Media(MediaCreate):
     created_at: datetime
 
 
+class TranscriptSegment(BaseModel):
+    segment_id: str | None = None
+    start_s: float
+    end_s: float
+    speaker: str = ""
+    text: str
+
+
 class FieldSuggestion(BaseModel):
     """A value proposed by the pipeline."""
 

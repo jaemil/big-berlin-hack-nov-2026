@@ -5,6 +5,7 @@ Gemini, World Labs Atlas). A stage that is not implemented reports `skipped`,
 never a fake `done`.
 """
 
+import threading
 from collections.abc import Callable
 
 from .db import Store, new_id
@@ -34,15 +35,37 @@ STAGES: list[tuple[str, str, Callable[[Store, str], None], bool]] = [
 LABELS = {key: label for key, label, _, _ in STAGES}
 
 
-def start_run(store: Store, visit_id: str) -> str:
-    run_id = new_id("run")
-    for key, _, _, _ in STAGES:
-        store.add_event(visit_id, run_id, key, "pending")
-    store.set_visit_status(visit_id, "processing")
-    return run_id
+# Visits with a worker in this process. A stored `processing` status can outlive a
+# restart, so it must not block a retry.
+ACTIVE: set[str] = set()
+_LOCK = threading.Lock()
+
+
+def start_run(store: Store, visit_id: str) -> str | None:
+    """Reserve the visit and record a new run. None if a run is already active."""
+    with _LOCK:
+        if visit_id in ACTIVE:
+            return None
+        ACTIVE.add(visit_id)
+    try:
+        run_id = new_id("run")
+        for key, _, _, _ in STAGES:
+            store.add_event(visit_id, run_id, key, "pending")
+        store.set_visit_status(visit_id, "processing")
+        return run_id
+    except BaseException:
+        ACTIVE.discard(visit_id)
+        raise
 
 
 def run(store: Store, visit_id: str, run_id: str) -> None:
+    try:
+        _run(store, visit_id, run_id)
+    finally:
+        ACTIVE.discard(visit_id)
+
+
+def _run(store: Store, visit_id: str, run_id: str) -> None:
     failed = False
     for key, _, fn, required in STAGES:
         store.add_event(visit_id, run_id, key, "running")

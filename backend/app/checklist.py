@@ -33,6 +33,11 @@ def validate_field(item_id: str, part_id: str) -> dict:
         raise ValueError(f"unknown checklist item {item_id}")
     if item["type"] in DISPLAY_ONLY:
         raise ValueError(f"item {item_id} is a {item['type']} and holds no value")
-    if part_id and part_id not in {p["id"] for p in item.get("parts", [])}:
-        raise ValueError(f"unknown part {part_id} for item {item_id}")
+    # Image items hold one value per photo slot (part). Every other item holds one
+    # value; selected Radio/Checkbox options go in the value, not the key.
+    if item["type"] == "Image":
+        if part_id not in {p["id"] for p in item.get("parts", [])}:
+            raise ValueError(f"image item {item_id} needs a valid photo slot part_id")
+    elif part_id:
+        raise ValueError(f"{item['type']} item {item_id} takes no part_id; put options in the value")
     return item

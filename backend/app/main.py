@@ -16,6 +16,7 @@ from .models import (
     MediaCreate,
     Progress,
     StageProgress,
+    TranscriptSegment,
     Visit,
     VisitCreate,
 )
@@ -81,6 +82,15 @@ def list_scenes(visit_id: str, s: StoreDep) -> list[Media]:
     return s.list_media(visit_id, "splat")
 
 
+@app.post("/api/visits/{visit_id}/media/{media_id}/segments", status_code=201)
+def add_segments(visit_id: str, media_id: str, body: list[TranscriptSegment], s: StoreDep) -> list[dict]:
+    visit_or_404(s, visit_id)
+    if not any(m.media_id == media_id for m in s.list_media(visit_id)):
+        raise HTTPException(404, f"media {media_id} not found in visit {visit_id}")
+    s.add_transcript_segments(visit_id, media_id, [seg.model_dump() for seg in body])
+    return s.transcript(visit_id)
+
+
 @app.get("/api/visits/{visit_id}/transcript")
 def transcript(visit_id: str, s: StoreDep) -> list[dict]:
     visit_or_404(s, visit_id)
@@ -89,12 +99,18 @@ def transcript(visit_id: str, s: StoreDep) -> list[dict]:
 
 @app.post("/api/visits/{visit_id}/process", status_code=202)
 def process(visit_id: str, s: StoreDep, tasks: BackgroundTasks) -> Progress:
-    visit = visit_or_404(s, visit_id)
-    if visit.status == "processing":
-        raise HTTPException(409, "visit is already processing")
+    visit_or_404(s, visit_id)
     run_id = pipeline.start_run(s, visit_id)
+    if run_id is None:
+        raise HTTPException(409, "visit is already processing")
+    try:
+        result = progress(visit_id, s)
+    except BaseException:
+        # The background task never starts on an error response; free the visit.
+        pipeline.ACTIVE.discard(visit_id)
+        raise
     tasks.add_task(pipeline.run, s, visit_id, run_id)
-    return progress(visit_id, s)
+    return result
 
 
 @app.get("/api/visits/{visit_id}/progress")
