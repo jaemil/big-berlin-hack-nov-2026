@@ -12,7 +12,7 @@ import {
   Trash2,
   ScanLine,
 } from "lucide-react";
-import { Header, Title, Drawer, useSaved } from "./Shared";
+import { Title, Drawer, useSaved } from "./Shared";
 import type { World } from "../lib/world";
 import { clock } from "../lib/visit";
 type CaptureState = {
@@ -52,7 +52,6 @@ export default function Capture({ world }: { world: World }) {
   }
   return (
     <>
-      <Header capture reset={reset} />
       <main className="capture">
         <Title title={world.title} />
         <section className="capture-card">
@@ -83,8 +82,9 @@ export default function Capture({ world }: { world: World }) {
                     </p>
                     <p>The workspace includes the boiler-room demo notes.</p>
                     <Link className="primary" href="/workspace">
-                      Open desktop demo
+                      Open workspace
                     </Link>
+                    <button className="new-capture" onClick={reset}>New capture</button>
                   </>
                 )}
               </div>

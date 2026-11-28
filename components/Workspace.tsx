@@ -1,18 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
-import {
-  Camera,
-  ChevronDown,
-  FileText,
-  ListChecks,
-  PlugZap,
-  ThermometerSun,
-  Ruler,
-  MapPinned,
-  Check,
-  SlidersHorizontal,
-} from "lucide-react";
-import { Header, Title, Drawer, useSaved } from "./Shared";
+import { ArrowUpRight, Camera, Check, ChevronDown, FileText } from "lucide-react";
+import { Drawer, useSaved } from "./Shared";
 import {
   findings,
   labels,
@@ -22,8 +11,8 @@ import {
 } from "../lib/visit";
 import Proposal from "./Proposal";
 import ScanViewer from "./ScanViewer";
+import WorkspaceTools, { type RoomId } from "./WorkspaceTools";
 import type { World } from "../lib/world";
-const icons = [PlugZap, ThermometerSun, Camera, Ruler, MapPinned];
 type Edit = {
   answer: string;
   option?: string;
@@ -33,9 +22,15 @@ type Edit = {
 export default function Workspace({ world }: { world: World }) {
   const [edits, save] = useSaved<Record<string, Edit>>("copilot:review:v1", {});
   const [panel, open] = useState<string | null>(null),
-    [photo, setPhoto] = useState(""),
-    [resetKey, resetProposal] = useState(0),
-    [filter, setFilter] = useState(false);
+    [photo, setPhoto] = useState("");
+  const [room, setRoom] = useSaved<RoomId>("plenum:room", "scan");
+  const [requests, saveRequests] = useSaved<{ key: string; room: RoomId; text: string }[]>("plenum:requests", []);
+  const scanName = world.title === "Modern office meeting and workspace" ? "Office" : world.title;
+  const roomTitle = room === "boiler" ? "Boiler room" : world.title;
+  const roomRequests: Finding[] = requests.filter(r => r.room === room).map(r => ({
+    key: r.key, title: r.text, value: r.text, status: "needs_human",
+  }));
+  const checklist = [...findings, ...roomRequests];
   const [expanded, setExpanded] = useState(true);
   useEffect(() => {
     const mobile = window.matchMedia("(max-width: 720px)");
@@ -52,102 +47,70 @@ export default function Workspace({ world }: { world: World }) {
   );
   const status = (f: Finding): Status =>
     f.key === "box" && !photo ? "missing" : (edits[f.key]?.status ?? f.status);
-  const answer = (f: Finding) =>
-    f.key === "box" && edits.box && !photo
-      ? "Reselect local photo"
-      : (edits[f.key]?.answer ?? f.value);
-  const complete = findings.filter((f) => status(f) === "filled").length;
-  function reset() {
-    save({});
-    setPhoto("");
-    setFilter(false);
-    open(null);
-    localStorage.removeItem("copilot:proposal:v1");
-    resetProposal((v) => v + 1);
-  }
-  const selected = findings.find((f) => f.key === panel);
-  const sorted = [...findings].sort(
+  const complete = checklist.filter((f) => status(f) === "filled").length;
+  const selected = checklist.find((f) => f.key === panel);
+  const sorted = [...checklist].sort(
     (a, b) => Number(status(a) === "filled") - Number(status(b) === "filled"),
   );
   return (
     <div className="room-workspace">
-      <Header reset={reset} />
-      <main className="room-stage" aria-label={world.title}>
-        <ScanViewer world={world} />
+      <WorkspaceTools
+        room={room}
+        scanName={scanName}
+        changeRoom={setRoom}
+        pending={sorted.filter(f => status(f) !== "filled").map(f => ({
+          key: f.key, title: f.title, status: labels[status(f)],
+        }))}
+        openFinding={open}
+        addRequest={text => {
+          const request = { key: `request-${crypto.randomUUID()}`, text, room };
+          saveRequests(previous => [...previous, request]);
+          setExpanded(true);
+        }}
+      />
+      <main className="room-stage" aria-label={roomTitle}>
+        {room === "boiler" ? (
+          <>
+            <div className="scan-surface"><img className="scan-still" src="/room.webp" alt="Boiler room survey photo" /></div>
+            <div className="scene-caption"><h1>Boiler room</h1></div>
+          </>
+        ) : <ScanViewer world={world} />}
         <section className="floating-checklist" aria-label="Checklist">
-          <div className="checklist-heading">
-            <h2>
-              <button
-                className="checklist-toggle"
-                onClick={() => setExpanded(!expanded)}
-                aria-expanded={expanded}
-                aria-controls="room-checklist"
-              >
-                <ListChecks /> <strong>Checklist <small>· boiler-room demo notes</small></strong>
-                <span>
-                  {complete}/{findings.length}
-                </span>
-                <ChevronDown className={expanded ? "turned" : ""} />
-              </button>
-            </h2>
-            {expanded && (
-              <button
-                aria-label="Show only unresolved findings"
-                title="Show only unresolved findings"
-                aria-pressed={filter}
-                onClick={() => setFilter(!filter)}
-              >
-                <SlidersHorizontal />
-              </button>
-            )}
-          </div>
+          <h2>
+            <button
+              className="checklist-toggle"
+              onClick={() => setExpanded(!expanded)}
+              aria-expanded={expanded}
+              aria-controls="room-checklist"
+            >
+              Visit checklist
+              <span aria-label={`${complete} of ${checklist.length} verified`}>{complete}/{checklist.length}</span>
+              <ChevronDown />
+            </button>
+          </h2>
           <div id="room-checklist" hidden={!expanded}>
-            <progress
-              aria-label="Verified checklist items"
-              value={complete}
-              max={findings.length}
-            />
-            <div className="finding-list">
-              {sorted
-                .filter((f) => !filter || status(f) !== "filled")
-                .map((f) => {
-                  const Icon = icons[findings.indexOf(f)];
-                  return (
-                    <button
-                      className="finding"
-                      key={f.key}
-                      onClick={() => open(f.key)}
-                    >
-                      <i className="tile">
-                        <Icon />
-                      </i>
-                      <span className="row-text">
-                        <b>{f.title}</b>
-                        <small>{answer(f)}</small>
-                      </span>
-                      <span className={"status " + status(f)}>
-                        {labels[status(f)]}
-                      </span>
-                    </button>
-                  );
-                })}
-              {filter && complete === 5 && <p>All findings verified.</p>}
-            </div>
-            <button className="secondary proposal-link" onClick={() => open("proposal")}>
-              <FileText /> Boiler-room demo proposal
+            <ul className="checklist-rows">
+              {sorted.map((f) => (
+                <li key={f.key}>
+                  <button className="checklist-row" onClick={() => open(f.key)}>
+                    <span>{f.title}</span>
+                    <small data-status={status(f)}>{labels[status(f)]}</small>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <button className="proposal-link" onClick={() => open("proposal")}>
+              <FileText /> View proposal <ArrowUpRight />
             </button>
           </div>
         </section>
-        <div className="scene-caption">
-          <Title title={world.title} />
-        </div>
       </main>
       {selected && (
         <FindingDetail
           key={selected.key}
           f={selected}
           edit={edits[selected.key]}
-          photo={photo}
+          photo={selected.key === "box" ? photo : ""}
           close={() => open(null)}
           save={(edit) => {
             save((e) => ({ ...e, [selected.key]: edit }));
@@ -167,7 +130,6 @@ export default function Workspace({ world }: { world: World }) {
         />
       )}
       <Proposal
-        key={resetKey}
         visible={panel === "proposal"}
         close={() => open(null)}
         warnings={findings
@@ -207,7 +169,7 @@ function FindingDetail({
         />
       )}
       <div className="detail-block">
-        <small>Original suggestion</small>
+        <small>{f.key.startsWith("request-") ? "Room request" : "Original suggestion"}</small>
         <p>{f.value}</p>
         {f.confidence && (
           <small>{f.confidence} confidence · Scripted visit</small>

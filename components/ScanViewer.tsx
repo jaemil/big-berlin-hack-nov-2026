@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Application, Entity } from "playcanvas";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Expand, Map as MapIcon, Minimize2, RotateCcw } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Expand, Map as MapIcon, Minimize2 } from "lucide-react";
 import { mapPose, type World } from "../lib/world";
 
 const movement = [
@@ -16,7 +16,6 @@ const walkKeys = new Set(["w", "s", "a", "d", "arrowup", "arrowdown", "arrowleft
 export default function ScanViewer({ world }: { world: World }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const marker = useRef<HTMLSpanElement>(null);
-  const reset = useRef<() => void>(null);
   const keys = useRef(new Set<string>());
   const [state, setState] = useState<"loading" | "ready" | "still">("loading");
   const [expanded, setExpanded] = useState(false);
@@ -74,7 +73,6 @@ export default function ScanViewer({ world }: { world: World }) {
       camera.addComponent("camera", { fov: 65, nearClip: 0.025, farClip: 150 });
       app.root.addChild(camera);
       resetPose();
-      reset.current = resetPose;
       const asset = new pc.Asset("Scan", "gsplat", { url: world.splat });
       app.assets.add(asset);
       asset.once("error", fallback);
@@ -145,7 +143,6 @@ export default function ScanViewer({ world }: { world: World }) {
     return () => {
       events.abort();
       held.clear();
-      reset.current = null;
       resizer?.disconnect();
       app?.destroy();
     };
@@ -158,10 +155,9 @@ export default function ScanViewer({ world }: { world: World }) {
         aria-label="Explore the scan. Drag to look and use WASD or arrow keys to move."
         className={state === "ready" ? "scan-live" : ""} />
     </div>
-    <div className="viewer-tools">
-      <div className="scan-hint" role="status">{state === "loading" ? "Loading 3D scan…" :
-        state === "still" ? "Still preview · 3D unavailable" : <><span className="desktop-hint">Drag to look · WASD to move</span><span className="touch-hint">Drag to look</span></>}</div>
-      {state === "ready" && <button className="view-reset" aria-label="Reset view" title="Reset view" onClick={() => reset.current?.()}><RotateCcw /></button>}
+    <div className="scene-caption">
+      <h1 title={world.title}>{world.title}</h1>
+      <span role="status">{state === "loading" ? "Loading scan…" : state === "still" ? "Still preview · 3D unavailable" : ""}</span>
     </div>
     {state === "ready" && <div className="walk-pad" aria-label="Movement controls">
       {movement.map(({ key, label, Icon }) => <button key={key} aria-label={label}
