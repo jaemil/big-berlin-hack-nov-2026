@@ -1,0 +1,123 @@
+"""Integration tests against a throwaway database on the configured ClickHouse."""
+
+import os
+import uuid
+
+import pytest
+from fastapi.testclient import TestClient
+
+if not os.environ.get("CLICKHOUSE_HOST"):
+    from app import config  # noqa: F401 - loads .env
+
+if not os.environ.get("CLICKHOUSE_HOST"):
+    pytest.skip("CLICKHOUSE_HOST not set", allow_module_level=True)
+
+from app import db  # noqa: E402
+from app.cli import DEMO_VISIT, seed  # noqa: E402
+from app.main import app  # noqa: E402
+
+CABINET = "9e18fc3f-02f8-4064-bc94-9179ee9393de"
+SIGNATURE = "e0d8bd3b-0d3e-4a17-b804-9d4e11145ecd"
+
+
+@pytest.fixture(scope="module")
+def client():
+    name = f"site_visit_test_{uuid.uuid4().hex[:8]}"
+    db.migrate(name)
+    store = db.Store(db.connect(database=name))
+    seed(store)
+    app.dependency_overrides[db.store] = lambda: store
+    try:
+        yield TestClient(app)
+    finally:
+        app.dependency_overrides.clear()
+        db.connect(database="default").command(f"DROP DATABASE IF EXISTS {name}")
+
+
+def test_seeded_checklist(client):
+    body = client.get(f"/api/visits/{DEMO_VISIT}/checklist").json()
+    statuses = {f["item_id"]: f["current"]["status"] for f in body["fields"]}
+    assert statuses[CABINET] == "needs_human"
+    assert body["flags"][0]["severity"] == "critical"
+    assert all(f["current"]["source"] == "ai" for f in body["fields"])
+
+
+def test_correction_wins_and_keeps_history(client):
+    r = client.post(f"/api/visits/{DEMO_VISIT}/fields/{CABINET}/corrections",
+                    json={"value": {"option": "yes"}, "status": "filled", "note": "Confirmed on call"})
+    assert r.status_code == 201
+    field = r.json()
+    assert field["current"]["source"] == "human"
+    assert field["ai_suggestion"]["status"] == "needs_human"
+
+    # A later AI rerun must not override the human value.
+    client.post(f"/api/visits/{DEMO_VISIT}/fields",
+                json=[{"item_id": CABINET, "status": "conflict", "value": None}])
+    current = next(f for f in client.get(f"/api/visits/{DEMO_VISIT}/checklist").json()["fields"]
+                   if f["item_id"] == CABINET)
+    assert current["current"]["source"] == "human"
+    assert current["ai_suggestion"]["status"] == "conflict"
+
+    history = client.get(f"/api/visits/{DEMO_VISIT}/fields/{CABINET}/history").json()
+    assert [h["source"] for h in history] == ["ai", "human", "ai"]
+
+    open_flags = client.get(f"/api/visits/{DEMO_VISIT}/checklist?open_flags_only=true").json()["flags"]
+    assert not any(f["item_id"] == CABINET for f in open_flags)
+
+
+def test_ai_cannot_sign(client):
+    r = client.post(f"/api/visits/{DEMO_VISIT}/fields",
+                    json=[{"item_id": SIGNATURE, "status": "filled", "value": "signed"}])
+    assert r.status_code == 422
+
+
+def test_unknown_item_rejected(client):
+    r = client.post(f"/api/visits/{DEMO_VISIT}/fields/not-an-item/corrections", json={"status": "filled"})
+    assert r.status_code == 422
+
+
+def test_new_visit_processing_reports_skipped_stages(client):
+    visit = client.post("/api/visits", json={"address": "Teststraße 1"}).json()
+    vid = visit["visit_id"]
+    client.post(f"/api/visits/{vid}/media", json={"kind": "clip", "uri": "s3://x.mp4", "mime": "video/mp4"})
+    r = client.post(f"/api/visits/{vid}/process")
+    assert r.status_code == 202
+    # TestClient runs background tasks before returning.
+    progress = client.get(f"/api/visits/{vid}/progress").json()
+    assert progress["status"] == "ready"
+    assert {s["status"] for s in progress["stages"]} == {"skipped"}
+    assert len(client.get(f"/api/visits/{vid}/media").json()) == 1
+
+
+BOX = "2dd18f63-5bfd-474b-81d0-f7a8f4ebc287"
+BOX_SLOT = "d9ccf6b2-9ec7-43bb-b41a-c7a26471bcd0"
+
+
+def test_transcript_segments_can_be_registered(client):
+    vid = client.post("/api/visits", json={"address": "Teststraße 2"}).json()["visit_id"]
+    media = client.post(f"/api/visits/{vid}/media", json={"kind": "transcript", "uri": "t.json"}).json()
+    seg = {"start_s": 1.5, "end_s": 3, "speaker": "Homeowner", "text": "The tank is new."}
+    r = client.post(f"/api/visits/{vid}/media/{media['media_id']}/segments", json=[seg])
+    assert r.status_code == 201
+    assert [s["text"] for s in client.get(f"/api/visits/{vid}/transcript").json()] == ["The tank is new."]
+    assert client.post(f"/api/visits/{vid}/media/nope/segments", json=[seg]).status_code == 404
+
+
+def test_flag_follows_status_change(client):
+    vid = client.post("/api/visits", json={"address": "Teststraße 3"}).json()["visit_id"]
+    for status in ["missing", "conflict"]:
+        client.post(f"/api/visits/{vid}/fields", json=[{"item_id": BOX, "part_id": BOX_SLOT, "status": status}])
+    flags = client.get(f"/api/visits/{vid}/checklist?open_flags_only=true").json()["flags"]
+    assert [f["kind"] for f in flags] == ["conflict"]
+
+
+def test_field_keys_are_unambiguous(client):
+    option = "b174a574"  # a Radio option is not a field key
+    radio = client.get("/api/checklist/template").json()
+    part = next(p["id"] for b in radio["blocks"] for s in b["segments"] for i in s["items"]
+                if i["id"] == CABINET for p in i["parts"] if p["id"].startswith(option))
+    r = client.post(f"/api/visits/{DEMO_VISIT}/fields/{CABINET}/corrections",
+                    json={"part_id": part, "status": "filled"})
+    assert r.status_code == 422
+    r = client.post(f"/api/visits/{DEMO_VISIT}/fields/{BOX}/corrections", json={"status": "filled"})
+    assert r.status_code == 422

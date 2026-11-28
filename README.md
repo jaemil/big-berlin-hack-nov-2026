@@ -33,6 +33,20 @@ Google DeepMind (Gemini) · Gradium · ClickHouse · Aikido. Also World Labs Atl
 
 Run `npm ci` and `npm run dev`, then open `/workspace`. The included office scan, upright capture still and floorplan are local assets. Drag to look, use WASD, the arrow keys or the touch pad to walk, and select Reset view to return to capture frame 51. Select the floorplan to expand it. The checklist and heating proposal contain the existing boiler-room demo material.
 
+## Running the backend
+
+FastAPI + ClickHouse Cloud in [backend/](backend/). Put the `CLICKHOUSE_*` values from `.env.example` into `.env`, then:
+
+```sh
+cd backend
+uv sync
+uv run python -m app.cli seed            # create tables, insert the scripted demo visit
+uv run uvicorn app.main:app --reload     # http://localhost:8000/docs
+uv run pytest -q                         # runs against a throwaway database, dropped afterwards
+```
+
+All tables are append-only ([schema.sql](backend/app/schema.sql)). A human correction always outranks AI suggestions, including later reruns, and keeps the full history. Pipeline stages that aren't connected yet report `skipped`.
+
 ## Importing a world
 
 ```sh
