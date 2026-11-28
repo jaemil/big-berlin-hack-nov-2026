@@ -38,7 +38,7 @@ def get_settings() -> Settings:
             "CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000"
         ).split(","),
         gemini_api_key=os.environ.get("GEMINI_API_KEY", ""),
-        gemini_model=os.environ.get("GEMINI_MODEL", "gemini-3.8-flash"),
+        gemini_model=os.environ.get("GEMINI_MODEL", "gemini-4-neon"),
         gradium_api_key=os.environ.get("GRADIUM_API_KEY", ""),
         upload_dir=upload_dir,
     )

@@ -71,6 +71,11 @@ Analyze EVERY provided image carefully and independently. You must:
    - **Heating & hot water**: Identify boiler type (gas/oil/heat pump) and whether a **hot water storage tank** (Warmwasserspeicher) or an **instantaneous water heater** (Durchlauferhitzer) is visible.
    - **Solar thermal vs PV**: Distinguish solar thermal collectors (pipes/manifold/tubes) from PV modules (solar cell grid).
    - **Building, scaffolding, roof obstacles, access & outdoor spot**: Note scaffolding clearance (hedges, slopes, conservatories), chimneys/dormers/skylights/satellite dishes/shading, narrow doors/stairs, indoor HP corner/pipe routing, and outdoor HP space + nearby neighbor windows/buildings.
+6. **Image Annotations (`markers`)**: For every key technical object or finding clearly visible in the image (e.g., meter cabinet, screw fuses, service connection box, electricity meter, oil/gas boiler, hot water tank, heat pump indoor/outdoor spot, wall penetration, roof tiles/asbestos, roof obstacle), output a pin marker with:
+   - `x_pct`: horizontal center position as percentage `0–100` from left edge
+   - `y_pct`: vertical center position as percentage `0–100` from top edge
+   - `label`: short 2–5 word label (e.g. `"Old meter cabinet"`, `"Oil boiler"`, `"Heat pump corner"`)
+   - `item_id`: most relevant 8-char checklist `item_id` (and `part_id` if an Image slot, else `""`) so clicking the pin jumps directly to that checklist field!
 
 Return strictly valid JSON matching the schema. Every `media_id` must match the exact `media_id` provided in the prompt.
 """

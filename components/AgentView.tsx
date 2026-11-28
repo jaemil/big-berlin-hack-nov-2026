@@ -54,22 +54,26 @@ async function inspect(f: File): Promise<PendingSource | undefined> {
 }
 
 const demoSources: PendingSource[] = clips.map((c) => ({
-  name: c.src.split("/").pop()!, kind: "video", size: c.id === "visit" ? 3_500_000 : 520_000, duration: c.duration, sample: true,
+  name: c.src.split("/").pop()!,
+  kind: "video",
+  size: { visit: 3_600_000, basement: 1_800_000, garden: 2_100_000 }[c.id] ?? 1_500_000,
+  duration: c.duration,
+  sample: true,
 }));
 
 const STAGE_META: Record<string, { tech: string; Icon: typeof Film }> = {
   prepare: { tech: "ffmpeg", Icon: Film },
   transcribe: { tech: "Gradium + Gemini", Icon: AudioLines },
-  spaces: { tech: "Gemini Vision", Icon: ImageIcon },
-  checklist: { tech: "Gemini + Rules + ClickHouse", Icon: ClipboardList },
+  spaces: { tech: "Gemini 4 Neon Vision", Icon: ImageIcon },
+  checklist: { tech: "Gemini 4 Neon + Rules + ClickHouse", Icon: ClipboardList },
   scenes: { tech: "SpAItial Echo 3", Icon: Box },
 };
 
 const PREVIEW_STEPS = [
   { id: "prepare", title: "Preparing recording", tech: "ffmpeg", Icon: Film },
   { id: "transcribe", title: "Transcribing & attributing speakers", tech: "Gradium + Gemini", Icon: AudioLines },
-  { id: "spaces", title: "Finding spaces, sorting photos & OCR", tech: "Gemini Vision", Icon: ImageIcon },
-  { id: "checklist", title: "Extracting facts, resolving conflicts & flags", tech: "Gemini + Rules + ClickHouse", Icon: ClipboardList },
+  { id: "spaces", title: "Finding spaces, annotating photos & OCR", tech: "Gemini 4 Neon Vision", Icon: ImageIcon },
+  { id: "checklist", title: "Extracting facts, resolving conflicts & flags", tech: "Gemini 4 Neon + Rules + ClickHouse", Icon: ClipboardList },
   { id: "scenes", title: "Preparing 3D spaces", tech: "SpAItial Echo 3", Icon: Box },
 ];
 

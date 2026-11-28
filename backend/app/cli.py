@@ -1,73 +1,95 @@
-"""uv run python -m app.cli migrate | seed | process <file1> [file2 ...]"""
+"""uv run python -m app.cli migrate | seed [--reset] | process <file1> [file2 ...]
 
+seed writes the scripted demo visit from data/demo/lindenstrasse-24.json (exported from
+lib/demo.ts with `npm run demo:export`). --reset first deletes everything stored for that
+visit, including planner corrections, e.g. after a demo rehearsal.
+"""
+
+import json
 from pathlib import Path
 import sys
 
 from . import checklist, pipeline, storage
+from .config import REPO_ROOT
 from .db import Store, connect, migrate, new_id
 from .models import EvidenceRef, FieldSuggestion, MediaCreate
 
 DEMO_VISIT = "demo-lindenstrasse-24"
+FIXTURE = REPO_ROOT / "data" / "demo" / "lindenstrasse-24.json"
+VISIT_TABLES = ["visits", "media", "transcript_segments", "facts", "field_values", "flags", "processing_events"]
+SEVERITY = {"critical": "critical", "warning": "review", "info": "info"}
 
 
-def option(item_id: str, text: str) -> str:
-    return next(p["id"] for p in checklist.items()[item_id]["parts"] if p.get("text") == text)
+def value(field: dict) -> dict | None:
+    """Same shape as `toValue` in lib/backend.ts."""
+    if field.get("options"):
+        return {"options": field["options"]}
+    if field.get("option"):
+        return {"option": field["option"]}
+    if field.get("photo"):
+        return {"still": field["photo"]}
+    if field.get("answer"):
+        return {"text": field["answer"]}
+    return None
+
+
+def reset(s: Store, visit_id: str = DEMO_VISIT) -> None:
+    for table in VISIT_TABLES:
+        s.ch.command(f"DELETE FROM {table} WHERE visit_id = {{v:String}}", parameters={"v": visit_id})
+    print(f"deleted {visit_id}")
 
 
 def seed(s: Store, visit_id: str = DEMO_VISIT) -> None:
-    """The scripted boiler-room visit from lib/visit.ts. Fictional demo data."""
+    """The scripted Lindenstraße 24 heat pump visit. Fictional demo data."""
     if s.get_visit(visit_id):
-        print(f"{visit_id} already exists; nothing to do")
+        print(f"{visit_id} already exists; run `seed --reset` to replace it")
         return
-    s.create_visit("Lindenstraße 24, Berlin", "scripted", visit_id=visit_id)
-    clip = s.add_media(visit_id, MediaCreate(kind="clip", uri="data/demo/meter-room-walkin.mp4",
-                                             mime="video/mp4", duration_s=75, space="boiler_room"))
-    stills = {
-        name: s.add_media(visit_id, MediaCreate(kind="still", uri=f"/{name}.webp", mime="image/webp",
-                                                space=space)).media_id
-        for name, space in [("cabinet", "meter_cabinet"), ("tank", "boiler_room"),
-                            ("height", "boiler_room"), ("location", "boiler_room")]
-    }
-    lines = [
-        ("seg_cabinet", 18, "Consultant", "This is the original meter cabinet. We should allow for a replacement."),
-        ("seg_tank", 32, "Homeowner", "I thought the hot water came from an instantaneous heater."),
-        ("seg_height", 46, "Consultant", "The ceiling measures two metres and two centimetres here."),
-        ("seg_location", 64, "Consultant", "We have space for the indoor unit here beside the pipework."),
-    ]
-    s.add_transcript_segments(visit_id, clip.media_id, [
-        {"segment_id": sid, "start_s": t, "end_s": t + 4, "speaker": who, "text": text}
-        for sid, t, who, text in lines
-    ])
+    demo = json.loads(FIXTURE.read_text())
+    s.create_visit(demo["project"]["address"], "scripted", visit_id=visit_id)
 
-    def ev(key: str, t: float, who: str, quote: str, space: str) -> list[EvidenceRef]:
-        return [
-            EvidenceRef(source="transcript", media_id=clip.media_id, segment_id=f"seg_{key}", ts_s=t,
-                        speaker=who, quote=quote, space=space),
-            EvidenceRef(source="media", media_id=stills[key], ts_s=t, space=space),
-        ]
+    clips = {}
+    for c in demo["clips"]:
+        clips[c["id"]] = s.add_media(visit_id, MediaCreate(
+            kind="clip", uri=c["uri"], mime="video/mp4", duration_s=c["duration"], space=c["room"],
+            meta={"title": c["title"], "device": c["device"]}), media_id=f"{visit_id}-{c['id']}").media_id
+        s.add_transcript_segments(visit_id, clips[c["id"]], [
+            {"segment_id": f"{c['id']}-{i}", "start_s": line["t"], "end_s": line["end"],
+             "speaker": line["speaker"], "text": line["text"]}
+            for i, line in enumerate(c["lines"])
+        ])
+    segments = {(c["id"], line["t"]): f"{c['id']}-{i}" for c in demo["clips"] for i, line in enumerate(c["lines"])}
+    clip_room = {c["id"]: c["room"] for c in demo["clips"]}
 
-    cabinet = "9e18fc3f-02f8-4064-bc94-9179ee9393de"
-    tank = "b4da743f-5a00-4b3f-b8d5-2a2760ad8a3a"
-    box = "2dd18f63-5bfd-474b-81d0-f7a8f4ebc287"
-    indoor = "7715652d-e2de-475b-9653-781ce74620f3"
-    s.add_flag(visit_id, cabinet, "", "critical", "overlooked",
-               "Old meter cabinet: allow for a replacement cabinet", flag_id="flag_cabinet")
+    stills = {}
+    for p in demo["photos"]:
+        src = p["uri"].removeprefix("public")
+        if src not in stills:
+            stills[src] = s.add_media(visit_id, MediaCreate(
+                kind="still", uri=p["uri"], mime="image/webp", space=p["room"], meta={"caption": p["caption"]}),
+                media_id=f"{visit_id}-still-{len(stills)}").media_id
+
+    def evidence(e: dict) -> EvidenceRef:
+        if e["kind"] == "quote":
+            return EvidenceRef(source="transcript", media_id=clips[e["clip"]], segment_id=segments.get((e["clip"], e["t"])),
+                               ts_s=e["t"], speaker=e["speaker"], quote=e["text"], space=clip_room[e["clip"]])
+        if e["kind"] == "seen":
+            return EvidenceRef(source="media", media_id=clips[e["clip"]], ts_s=e["t"], quote=e["text"], space=clip_room[e["clip"]])
+        return EvidenceRef(source="media", media_id=stills[e["src"]], space=e["room"], viewpoint=e.get("marker"))
+
+    # Curated flags first, so the suggestions don't raise generic ones for the same fields.
+    for f in demo["flags"]:
+        item_id, part_id = f["fields"][0].split(":")
+        s.add_flag(visit_id, item_id, part_id, SEVERITY[f["severity"]], f["kind"], f["title"], flag_id=f"flag_{f['id']}")
+
     s.add_suggestions(visit_id, [
-        FieldSuggestion(item_id=cabinet, value={"option": option(cabinet, "Not sure")}, status="needs_human",
-                        confidence=0.6, note="Original cabinet; replacement to confirm",
-                        evidence=ev("cabinet", 18, *lines[0][2:], "meter_cabinet")),
-        FieldSuggestion(item_id=tank, value={"options": [option(tank, "Hot water storage tank")]},
-                        status="conflict", confidence=0.35,
-                        note="Photo shows a storage tank; homeowner mentions an instantaneous heater",
-                        evidence=ev("tank", 32, *lines[1][2:], "boiler_room")),
-        FieldSuggestion(item_id=box, part_id="d9ccf6b2-9ec7-43bb-b41a-c7a26471bcd0", value=None,
-                        status="missing", note="No usable frame of the connection box"),
-        FieldSuggestion(item_id=indoor, part_id="30ec4aa4-f3d4-4958-adc6-c342358069c9",
-                        value={"media_id": stills["location"]}, status="filled", confidence=0.9,
-                        evidence=ev("location", 64, *lines[3][2:], "boiler_room")),
+        FieldSuggestion(item_id=f["item_id"], part_id=f["part_id"], value=value(f), status=f["status"],
+                        confidence=f.get("confidence"), note=f.get("note", ""),
+                        evidence=[evidence(e) for e in f.get("evidence", [])])
+        for f in demo["fields"]
+        if checklist.items()[f["item_id"]]["type"] not in checklist.DISPLAY_ONLY
     ])
     s.set_visit_status(visit_id, "ready")
-    print(f"seeded {visit_id}")
+    print(f"seeded {visit_id}: {len(demo['fields'])} fields, {len(demo['flags'])} flags")
 
 
 def process_files(s: Store, paths: list[str], address: str = "CLI Site Visit") -> None:
@@ -113,7 +135,10 @@ def main() -> None:
         print("schema up to date")
     elif cmd == "seed":
         migrate()
-        seed(Store(connect()))
+        store = Store(connect())
+        if "--reset" in sys.argv[2:]:
+            reset(store)
+        seed(store)
     elif cmd == "process" and len(sys.argv) > 2:
         migrate()
         process_files(Store(connect()), sys.argv[2:])

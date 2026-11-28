@@ -3,9 +3,20 @@ import { useMemo, useState } from "react";
 import { Camera, Check, MessageCircle, Phone, Quote, Send, Sparkles } from "lucide-react";
 import ScanViewer from "./ScanViewer";
 import type { World } from "../lib/world";
-import { clipById, flags, projects, resultPlacement } from "../lib/demo";
+import { clipById, flags, projects, resultPlacement, type Flag } from "../lib/demo";
 import { useSaved } from "./Shared";
 import { useReview } from "./useReview";
+
+/** Shrinks a customer photo to a data URL small enough to keep with the answer. */
+async function shrink(file: File, max = 900): Promise<string> {
+  const img = await createImageBitmap(file);
+  const k = Math.min(1, max / Math.max(img.width, img.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(img.width * k);
+  canvas.height = Math.round(img.height * k);
+  canvas.getContext("2d")!.drawImage(img, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL("image/jpeg", 0.8);
+}
 
 /** `asks`: flag ids from the link; undefined shows every open request. */
 export default function SharePage({ world, withResult, asks: askIds }: { world: World; withResult: boolean; asks?: string[] }) {
@@ -16,6 +27,17 @@ export default function SharePage({ world, withResult, asks: askIds }: { world: 
   const [sent, setSent] = useSaved<Record<string, string>>("plenum:share-answers:v1", {});
   const lines = clipById.visit.lines;
   const asks = (askIds ? flags.filter((f) => askIds.includes(f.id)) : review.openFlags).filter((f) => f.ask);
+
+  // Answered here, or already filled in the checklist (e.g. sent from another device).
+  const done = (f: Flag) => sent[f.id] ?? (review.flagOpen(f) ? undefined : review.get(f.fields[0]).answer ?? "Received");
+
+  // An answer fills the flag's field in the project checklist, so the planner sees it without a second visit.
+  async function answer(flag: Flag, value: string | File) {
+    const key = flag.fields[0];
+    if (typeof value === "string") review.correct(key, { answer: value, status: "filled" }, undefined, "Customer");
+    else review.correct(key, { answer: value.name, photo: await shrink(value), status: "filled" }, undefined, "Customer");
+    setSent((v) => ({ ...v, [flag.id]: typeof value === "string" ? value : value.name }));
+  }
 
   return (
     <div className="share">
@@ -59,22 +81,22 @@ export default function SharePage({ world, withResult, asks: askIds }: { world: 
 
           {asks.length > 0 && (
             <div className="card">
-              <h3>What we still need from you <span>{asks.filter((f) => sent[f.id]).length}/{asks.length}</span></h3>
+              <h3>What we still need from you <span>{asks.filter(done).length}/{asks.length}</span></h3>
               <ul className="asks">
                 {asks.map((f) => (
-                  <li key={f.id} className={sent[f.id] ? "done" : ""}>
-                    <span className="ask-icon">{sent[f.id] ? <Check /> : f.ask!.startsWith("A photo") ? <Camera /> : <MessageCircle />}</span>
-                    <span className="ask-text">{f.ask}{sent[f.id] && <small>Sent: {sent[f.id]}</small>}</span>
-                    {!sent[f.id] && (f.ask!.startsWith("A photo") ? (
+                  <li key={f.id} className={done(f) ? "done" : ""}>
+                    <span className="ask-icon">{done(f) ? <Check /> : f.ask!.startsWith("A photo") ? <Camera /> : <MessageCircle />}</span>
+                    <span className="ask-text">{f.ask}{done(f) && <small>Sent: {done(f)}</small>}</span>
+                    {!done(f) && (f.ask!.startsWith("A photo") ? (
                       <label className="btn">
                         <Camera />Add photo
-                        <input type="file" accept="image/*" hidden onChange={(e) => { const x = e.target.files?.[0]; if (x) setSent((v) => ({ ...v, [f.id]: x.name })); }} />
+                        <input type="file" accept="image/*" hidden onChange={(e) => { const x = e.target.files?.[0]; if (x) answer(f, x); }} />
                       </label>
                     ) : (
                       <form className="ask-form" onSubmit={(e) => {
                         e.preventDefault();
                         const value = new FormData(e.currentTarget).get("a")?.toString().trim();
-                        if (value) setSent((v) => ({ ...v, [f.id]: value }));
+                        if (value) answer(f, value);
                       }}>
                         <input className="input" name="a" placeholder="Your answer" aria-label={f.ask} />
                         <button className="btn" aria-label="Send"><Send /></button>

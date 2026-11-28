@@ -17,10 +17,14 @@ VTT_TIME_RE = re.compile(
 # Explicitly allowlisted demo assets that may be served via /api/media.
 DEMO_ASSET_RELPATHS: tuple[str, ...] = (
     "public/media/site-visit.mp4",
-    "public/media/utility-walkin.mp4",
+    "public/media/basement.mp4",
+    "public/media/garden.mp4",
     "public/rooms/utility/meter-cabinet.webp",
+    "public/rooms/utility/meter.webp",
     "public/rooms/utility/left-wall.webp",
     "public/rooms/utility/connection-box.webp",
+    "public/rooms/garden/location.webp",
+    "public/rooms/garden/wall-outside.webp",
 )
 ALLOWED_DEMO_PATHS: frozenset[Path] = frozenset((REPO_ROOT / rel).resolve() for rel in DEMO_ASSET_RELPATHS)
 INTERNAL_DATASET_ROOTS: tuple[Path, ...] = (

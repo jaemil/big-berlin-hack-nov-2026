@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Camera, Check, Eye, MapPin, PenLine, Play, Sparkles, Upload, UserCheck } from "lucide-react";
+import { AlertTriangle, Camera, Check, Eye, MapPin, PenLine, Play, Sparkles, Upload, UserCheck } from "lucide-react";
 import { fieldByKey, fieldLabel, segmentOf, type Status } from "../../lib/checklist";
 import { rooms, roomName, stamp, type Evidence } from "../../lib/demo";
 import type { Review } from "../useReview";
@@ -49,11 +49,14 @@ export default function FieldSheet({ fieldKey, review, nav, close }: { fieldKey:
         <>
           {c.source === "human" && (
             <div className="answer-card human">
-              <div className="answer-head"><UserCheck /> Your correction<span>{c.author}{c.at ? ` · ${new Date(c.at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}` : ""}</span></div>
+              <div className="answer-head"><UserCheck /> {c.author === "Customer" ? "Sent by the customer" : "Your correction"}<span>{c.author}{c.at ? ` · ${new Date(c.at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}` : ""}</span></div>
               {c.photo && <img src={c.photo} alt="" className="answer-photo" />}
               <p className="answer-value">{c.answer}</p>
               <small>Human corrections always win, also over later AI reruns.</small>
             </div>
+          )}
+          {c.status === "conflict" && (
+            <div className="callout conflict"><AlertTriangle /><div><b>What was said and what was seen disagree</b><p>Check the quote and the photos below, then confirm the right answer.</p></div></div>
           )}
           {ai && (
             <div className={"answer-card ai" + (c.source === "human" ? " superseded" : "")}>

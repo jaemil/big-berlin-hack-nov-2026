@@ -1,0 +1,15 @@
+{
+  "video": "data/demo/garden.silent.mp4",
+  "output": "public/media/garden.mp4",
+  "background_db": -24,
+  "voices": {
+    "homeowner": "POBHtemksfWQbng0",
+    "consultant": "yk2FCQroF3f6O5Zg"
+  },
+  "lines": [
+    {"t": 1.2, "speaker": "homeowner", "text": "For the outdoor unit, I thought here, along this wall."},
+    {"t": 3.8, "speaker": "consultant", "text": "That's right behind the corner we picked inside. How far is the neighbour's garage?"},
+    {"t": 9.4, "speaker": "homeowner", "text": "About seven metres."},
+    {"t": 11.0, "speaker": "consultant", "text": "Perfect. You'll get the link tonight."}
+  ]
+}

@@ -85,6 +85,14 @@ class _VisualRiskOut(BaseModel):
     item_id: str = ""
 
 
+class _ImageMarkerOut(BaseModel):
+    x_pct: float
+    y_pct: float
+    label: str
+    item_id: str = ""
+    part_id: str = ""
+
+
 class _ImageAnalysisOut(BaseModel):
     media_id: str
     space: Literal[
@@ -96,6 +104,7 @@ class _ImageAnalysisOut(BaseModel):
     slot_matches: list[_SlotMatchOut] = Field(default_factory=list)
     visual_facts: list[_VisualFactOut] = Field(default_factory=list)
     visual_risks: list[_VisualRiskOut] = Field(default_factory=list)
+    markers: list[_ImageMarkerOut] = Field(default_factory=list)
 
 
 class _VisionBatchOut(BaseModel):
@@ -533,10 +542,29 @@ def stage_spaces(store: Store, ctx: RunContext) -> str:
                 if fi and fp:
                     slot_candidates.setdefault((fi, fp), []).append((sm.score, img, m))
 
-        # Persist promoted still with room/space metadata for the frontend Rooms view
+        # Persist promoted still with room/space metadata and clickable image annotation pins
         if img.quality.usable and m.media_id not in existing_still_sources:
             local_p = storage.resolve_media_path(m)
-            if local_p is not None and (img.slot_matches or m.kind == "photo"):
+            if local_p is not None and (img.slot_matches or img.markers or m.kind == "photo"):
+                resolved_markers: list[dict[str, Any]] = []
+                for mi, mk in enumerate(img.markers[:6]):
+                    fid = checklist.resolve_item_id(mk.item_id) if mk.item_id else None
+                    pid = ""
+                    if fid and checklist.items()[fid]["type"] == "Image":
+                        pid = (
+                            checklist.resolve_part_id(fid, mk.part_id)
+                            if mk.part_id
+                            else (checklist.items()[fid]["parts"][0]["id"] if checklist.items()[fid].get("parts") else "")
+                        ) or ""
+                    resolved_markers.append(
+                        {
+                            "id": f"m{mi + 1}",
+                            "x": round(max(4.0, min(96.0, float(mk.x_pct))), 1),
+                            "y": round(max(4.0, min(96.0, float(mk.y_pct))), 1),
+                            "label": mk.label[:60],
+                            "field": f"{fid}:{pid}" if fid else "",
+                        }
+                    )
                 sid = new_id("media")
                 store.add_media(
                     ctx.visit_id,
@@ -552,6 +580,7 @@ def stage_spaces(store: Store, ctx: RunContext) -> str:
                             "caption": img.scene_description[:140],
                             "classes": img.classes,
                             "quality": img.quality.model_dump(),
+                            "markers": resolved_markers,
                         },
                     ),
                     media_id=sid,

@@ -1,0 +1,26 @@
+[
+  {
+    "speaker": "homeowner",
+    "text": "For the outdoor unit, I thought here, along this wall.",
+    "start_s": 1.16,
+    "end_s": 4.23
+  },
+  {
+    "speaker": "consultant",
+    "text": "That's right behind the corner we picked inside. How far is the neighbour's garage?",
+    "start_s": 4.48,
+    "end_s": 9.57
+  },
+  {
+    "speaker": "homeowner",
+    "text": "About seven metres.",
+    "start_s": 9.82,
+    "end_s": 10.96
+  },
+  {
+    "speaker": "consultant",
+    "text": "Perfect. You'll get the link tonight.",
+    "start_s": 11.21,
+    "end_s": 13.31
+  }
+]

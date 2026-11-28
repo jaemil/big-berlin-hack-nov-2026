@@ -129,10 +129,14 @@ def attach_demo_media(visit_id: str, s: StoreDep) -> list[Media]:
     visit_or_404(s, visit_id)
     demo_assets: list[tuple[str, str, str, str]] = [
         ("clip", "public/media/site-visit.mp4", "video/mp4", "technical_room"),
-        ("clip", "public/media/utility-walkin.mp4", "video/mp4", "boiler_room"),
+        ("clip", "public/media/basement.mp4", "video/mp4", "boiler_room"),
+        ("clip", "public/media/garden.mp4", "video/mp4", "garden"),
         ("photo", "public/rooms/utility/meter-cabinet.webp", "image/webp", "meter_cabinet"),
+        ("photo", "public/rooms/utility/meter.webp", "image/webp", "meter_cabinet"),
         ("photo", "public/rooms/utility/left-wall.webp", "image/webp", "boiler_room"),
         ("photo", "public/rooms/utility/connection-box.webp", "image/webp", "meter_cabinet"),
+        ("photo", "public/rooms/garden/location.webp", "image/webp", "garden"),
+        ("photo", "public/rooms/garden/wall-outside.webp", "image/webp", "garden"),
     ]
     created: list[Media] = []
     for kind, rel, mime, space in demo_assets:

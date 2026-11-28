@@ -214,7 +214,7 @@ export default function LiveProject({ id, world, initialView }: { id: string; wo
           />
         )}
         {tab === "rooms" && (
-          <LiveRoomsTab stills={stills} splats={splats} world={world} />
+          <LiveRoomsTab stills={stills} splats={splats} world={world} cells={cells} onOpenField={setActiveField} />
         )}
         {tab === "recording" && (
           <LiveRecordingTab clips={clips} transcript={transcript} seek={seek} />
@@ -395,7 +395,17 @@ function LiveChecklistTab({
   );
 }
 
-function LiveRoomsTab({ stills, splats, world }: { stills: RemoteMedia[]; splats: RemoteMedia[]; world: World }) {
+type PhotoMarker = { id: string; x: number; y: number; label: string; field?: string };
+
+function LiveRoomsTab({
+  stills, splats, world, cells, onOpenField,
+}: {
+  stills: RemoteMedia[];
+  splats: RemoteMedia[];
+  world: World;
+  cells: Map<string, LiveCell>;
+  onOpenField: (key: string) => void;
+}) {
   const groups = useMemo(() => {
     const m = new Map<string, RemoteMedia[]>();
     for (const st of stills) {
@@ -409,6 +419,7 @@ function LiveRoomsTab({ stills, splats, world }: { stills: RemoteMedia[]; splats
 
   const [selectedSpace, setSelectedSpace] = useState<string>(groups[0]?.[0] ?? "");
   const [idx, setIdx] = useState(0);
+  const [ratio, setRatio] = useState(4 / 3);
   const hasPreparedScan = splats.some((s) => s.uri === "/worlds/active.json");
   const captureJob = splats.find((s) => (s.meta as { capture_job_id?: string })?.capture_job_id);
   const [mode, setMode] = useState<"photos" | "3d">(hasPreparedScan ? "3d" : "photos");
@@ -419,6 +430,9 @@ function LiveRoomsTab({ stills, splats, world }: { stills: RemoteMedia[]; splats
 
   const activeItems = groups.find(([sp]) => sp === selectedSpace)?.[1] ?? groups[0]?.[1] ?? [];
   const current = activeItems[idx] ?? activeItems[0];
+  const markers = ((current?.meta?.markers as PhotoMarker[] | undefined) ?? []).filter(
+    (m) => typeof m.x === "number" && typeof m.y === "number" && m.label,
+  );
 
   if (!groups.length && !hasPreparedScan) {
     return (
@@ -436,7 +450,7 @@ function LiveRoomsTab({ stills, splats, world }: { stills: RemoteMedia[]; splats
         <div className="stage-top">
           <div className="stage-title">
             <h2>{(selectedSpace || "Space").replace(/_/g, " ")}</h2>
-            <p>{activeItems.length} classified photo(s) / frame(s)</p>
+            <p>{activeItems.length} classified photo(s) / frame(s){markers.length ? ` · ${markers.length} annotations` : ""}</p>
           </div>
           <div className="segmented" role="tablist">
             {hasPreparedScan && <button role="tab" aria-selected={mode === "3d"} onClick={() => setMode("3d")}><Box />3D</button>}
@@ -448,8 +462,29 @@ function LiveRoomsTab({ stills, splats, world }: { stills: RemoteMedia[]; splats
             <ScanViewer world={world} />
           ) : current ? (
             <div className="photo-stage" style={{ "--photo": `url(${current.uri})` } as React.CSSProperties}>
-              <div className="photo-frame">
-                <img src={current.uri} alt={String(current.meta?.caption ?? "")} />
+              <div className="photo-frame" style={{ aspectRatio: ratio }}>
+                <img
+                  src={current.uri}
+                  alt={String(current.meta?.caption ?? "")}
+                  onLoad={(e) => setRatio(e.currentTarget.naturalWidth / Math.max(1, e.currentTarget.naturalHeight))}
+                />
+                {markers.map((m, i) => {
+                  const linkedField = m.field && fieldByKey.has(m.field) ? m.field : undefined;
+                  const st = linkedField ? cells.get(linkedField)?.status ?? "filled" : "filled";
+                  return (
+                    <button
+                      key={m.id || i}
+                      type="button"
+                      className={"marker " + st}
+                      style={{ left: `${m.x}%`, top: `${m.y}%` }}
+                      onClick={() => linkedField && onOpenField(linkedField)}
+                      aria-label={m.label}
+                    >
+                      <span className="marker-dot">{i + 1}</span>
+                      <span className="marker-label">{m.label}</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           ) : null}
