@@ -1,18 +1,13 @@
 "use client";
 import { useEffect, useState, useRef, useId, type ReactNode } from "react";
 import { X } from "lucide-react";
+
 export function Title({ title }: { title: string }) {
   return <div className="title"><h1>{title}</h1></div>;
 }
-export function Drawer({
-  title,
-  close,
-  children,
-}: {
-  title: string;
-  close: () => void;
-  children: ReactNode;
-}) {
+
+/** Centered modal dialog for small forms. */
+export function Drawer({ title, close, children }: { title: string; close: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   const heading = useId();
   useEffect(() => {
@@ -21,27 +16,20 @@ export function Drawer({
     return () => el.close();
   }, []);
   return (
-    <dialog
-      aria-labelledby={heading}
-      className={title === "Room preview" ? "expanded" : undefined}
-      ref={ref}
-      onCancel={close}
-      onClick={(e) => {
-        if (e.target === ref.current) close();
-      }}
-    >
-      <div className="sheet">
-        <div className="drawer-head">
+    <dialog aria-labelledby={heading} className="modal-dialog" ref={ref}
+      onCancel={(e) => { e.preventDefault(); close(); }}
+      onClick={(e) => { if (e.target === ref.current) close(); }}>
+      <div className="modal-panel">
+        <div className="sheet-head">
           <h2 id={heading}>{title}</h2>
-          <button onClick={close} aria-label="Close details">
-            <X />
-          </button>
+          <button className="icon-btn" onClick={close} aria-label="Close"><X /></button>
         </div>
         {children}
       </div>
     </dialog>
   );
 }
+
 export function useSaved<T>(key: string, initial: T) {
   const [value, set] = useState<T>(initial),
     [ready, loaded] = useState(false);

@@ -1,7 +1,5 @@
-import Workspace from "../../components/Workspace";
-import { activeWorld } from "../../lib/active-world";
-
-export const dynamic = "force-dynamic";
-export default async function Page() {
-  return <Workspace world={await activeWorld()} />;
+import { redirect } from "next/navigation";
+import { DEMO_PROJECT } from "../../lib/demo";
+export default function Page() {
+  redirect(`/projects/${DEMO_PROJECT}`);
 }

@@ -29,9 +29,20 @@ Google DeepMind (Gemini) · Gradium · ClickHouse · Aikido. Also World Labs Atl
 - Analyses (German): [checklist](docs/checklist-analysis.md), [checklist in plain words](docs/checklist-plain.md), [transcripts](docs/transcript-analysis.md), plus detailed versions for agents and tests
 - Track data: [data/reonic](data/reonic/), [track brief](data/track-media/ad07e4f51869.md)
 
-## Running the office demo
+## Running the demo
 
-Run `npm ci` and `npm run dev`, then open `/workspace`. The included office scan, upright capture still and floorplan are local assets. Drag to look, use WASD, the arrow keys or the touch pad to walk, and select Reset view to return to capture frame 51. Select the floorplan to expand it. The checklist and heating proposal contain the existing boiler-room demo material.
+Run `npm ci` and `npm run dev`, then open `/projects`.
+
+- **Projects** (`/projects`): all customer projects with stage, checklist progress and open flags. Only Lindenstraße 24 has full review data; the others are overview examples.
+- **Project** (`/projects/lindenstrasse-24`): a heat pump project with tabs for Rooms, Checklist, Recording and Proposal. `?view=checklist` opens a tab directly.
+  - Rooms: the technical room is the imported 3D world. **Show result** places the planned heat pump (indoor unit + hot-water cylinder) in the corner the homeowner points at in the video and flies the camera there.
+  - Checklist: the Reonic checklist scoped to the heat pump (PV sections are listed as out of scope), with flags, evidence chips and corrections.
+  - Recording: the demo video with transcript. The line where the heat pump spot is mentioned carries a "Heat pump detected" chip that opens the 3D result.
+- **Share** (button in the project header): copies a customer link to `/share/lindenstrasse-24`, a page without the app chrome showing the room today and with the heat pump, plus the items the customer still needs to send. `?result=0` or `?ask=0` hide either part.
+- **Site visit agent** (`/agent`): upload videos, audio, transcripts or photos (or use the demo recording) and watch the simulated pipeline build the project, including the 3D placement step.
+- **Capture** (`/record`) and **Video to 3D** (`/upload`).
+
+The scripted story (rooms, clips, transcript, AI suggestions, flags, the heat pump placement) lives in [lib/demo.ts](lib/demo.ts). The placement is in world coordinates of the `1e154f07…` world; another world needs new coordinates. Models are in `public/models/` (CC BY, see [CREDITS](public/models/CREDITS.md)).
 
 ## Running the backend
 
@@ -45,7 +56,7 @@ uv run uvicorn app.main:app --reload     # http://localhost:8000/docs
 uv run pytest -q                         # runs against a throwaway database, dropped afterwards
 ```
 
-With the backend on port 8000, `npm run dev` proxies `/api/*` to it (`BACKEND_URL`), and `/workspace` loads checklist statuses from ClickHouse and saves corrections there. Without the backend, the workspace falls back to the scripted local data.
+With the backend on port 8000, `npm run dev` proxies `/api/*` to it (`BACKEND_URL`), and the project page loads checklist statuses from ClickHouse and saves corrections there. Without the backend, the workspace falls back to the scripted local data.
 
 All tables are append-only ([schema.sql](backend/app/schema.sql)). A human correction always outranks AI suggestions, including later reruns, and keeps the full history. Pipeline stages that aren't connected yet report `skipped`.
 

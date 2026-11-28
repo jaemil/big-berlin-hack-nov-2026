@@ -1,0 +1,147 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { Box, ClipboardList, FileText, Film, RotateCcw, Share2, Upload } from "lucide-react";
+import type { World } from "../../lib/world";
+import { DEMO_PROJECT, clips, projects, resultPlacement, rooms as fixtureRooms, scanRoom, stageLabel, type ClipId, type RoomId } from "../../lib/demo";
+import ShareDialog from "./ShareDialog";
+import { useReview } from "../useReview";
+import { Ring } from "../ui";
+import RoomsView from "./RoomsView";
+import ChecklistView from "./ChecklistView";
+import RecordingView from "./RecordingView";
+import ProposalView from "./ProposalView";
+import FieldSheet from "./FieldSheet";
+
+export type View = "rooms" | "checklist" | "recording" | "proposal";
+export type Nav = {
+  openField: (key: string) => void;
+  showInRoom: (room: RoomId, marker?: string) => void;
+  playAt: (clip: ClipId, t: number) => void;
+  setView: (v: View) => void;
+  showResult: () => void;
+};
+
+const views: { id: View; label: string; Icon: typeof Box }[] = [
+  { id: "rooms", label: "Rooms", Icon: Box },
+  { id: "checklist", label: "Checklist", Icon: ClipboardList },
+  { id: "recording", label: "Recording", Icon: Film },
+  { id: "proposal", label: "Proposal", Icon: FileText },
+];
+
+export default function Project({ id, world, initialView }: { id: string; world: World; initialView?: string }) {
+  const project = projects.find((p) => p.id === id);
+  if (!project) return <main className="page"><h1>Project not found</h1><Link className="btn" href="/projects">Back to projects</Link></main>;
+  if (id !== DEMO_PROJECT) return <ProjectStub id={id} />;
+  return <DemoProject world={world} initialView={initialView} />;
+}
+
+function DemoProject({ world, initialView }: { world: World; initialView?: string }) {
+  const project = projects[0];
+  const review = useReview();
+  const rooms = useMemo(() => [scanRoom(world), ...fixtureRooms], [world]);
+  const placement = useMemo(() => resultPlacement(world), [world]);
+  const [showResult, setShowResult] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const [view, setViewState] = useState<View>(views.some((v) => v.id === initialView) ? (initialView as View) : "rooms");
+  const [room, setRoom] = useState<RoomId>("scan");
+  const [marker, setMarker] = useState<string>();
+  const [field, setField] = useState<string | null>(null);
+  const [seek, setSeek] = useState<{ clip: ClipId; t: number; n: number }>({ clip: "visit", t: 0, n: 0 });
+
+  function setView(v: View) {
+    setViewState(v);
+    const url = new URL(window.location.href);
+    url.searchParams.set("view", v);
+    window.history.replaceState(null, "", url);
+  }
+  const nav: Nav = {
+    openField: setField,
+    setView,
+    showInRoom: (r, m) => { setField(null); setRoom(r); setMarker(m); setView("rooms"); },
+    playAt: (clip, t) => { setField(null); setSeek((s) => ({ clip, t, n: s.n + 1 })); setView("recording"); },
+    showResult: () => { setField(null); setRoom("scan"); setView("rooms"); setShowResult(true); },
+  };
+  useEffect(() => { if (marker) { const id = setTimeout(() => setMarker(undefined), 4000); return () => clearTimeout(id); } }, [marker]);
+
+  const stage = review.openFlags.length ? "review" : "ready";
+  return (
+    <main className="project">
+      <header className="project-head">
+        <div className="crumbs"><Link href="/projects">Projects</Link><span>/</span><span>{project.customer}</span></div>
+        <div className="project-title">
+          <img className="project-thumb" src={project.thumb} alt="" />
+          <div className="project-name">
+            <h1>{project.address}</h1>
+            <p>
+              <span>{project.customer}</span><span>{project.city}</span><span>Visit {project.visit}</span>
+              <span className={"stage " + stage}><i />{stageLabel[stage]}</span>
+            </p>
+          </div>
+          <div className="head-metrics">
+            <div className="metric">
+              <Ring value={review.done} total={review.total} />
+              <span><b>{review.done} of {review.total}</b><small>required tasks · {review.signatures} signatures on site</small></span>
+            </div>
+            <div className="metric flags">
+              <b>{review.openFlags.length}</b><small>open flags</small>
+            </div>
+            <button className="btn primary" onClick={() => setSharing(true)}><Share2 />Share</button>
+            <button className="icon-btn" title="Reset demo corrections" aria-label="Reset demo corrections" onClick={() => { if (confirm("Reset all corrections in this demo?")) review.reset(); }}><RotateCcw /></button>
+          </div>
+        </div>
+        <nav className="view-tabs" role="tablist" aria-label="Project views">
+          {views.map(({ id, label, Icon }) => (
+            <button key={id} role="tab" aria-selected={view === id} onClick={() => setView(id)}>
+              <Icon />{label}
+              {id === "checklist" && <span className="count">{review.attention.length}</span>}
+              {id === "rooms" && <span className="count muted">{rooms.length}</span>}
+              {id === "recording" && <span className="count muted">{clips.length}</span>}
+            </button>
+          ))}
+          <span className="tabs-spacer" />
+          <span className={"sync " + (review.online ? "on" : review.online === false ? "off" : "")}>
+            <i />{review.online ? "Synced with ClickHouse" : review.online === false ? "Local demo data" : "Connecting…"}
+          </span>
+        </nav>
+      </header>
+      <div className={"project-body view-" + view}>
+        {view === "rooms" && <RoomsView rooms={rooms} room={room} setRoom={setRoom} marker={marker} world={world} review={review} nav={nav}
+          placement={placement} showResult={showResult} setShowResult={setShowResult} share={() => setSharing(true)} />}
+        {view === "checklist" && <ChecklistView review={review} nav={nav} />}
+        {view === "recording" && <RecordingView seek={seek} review={review} nav={nav} />}
+        {view === "proposal" && <ProposalView review={review} nav={nav} />}
+      </div>
+      {sharing && <ShareDialog review={review} close={() => setSharing(false)} />}
+      {field && <FieldSheet key={field} fieldKey={field} review={review} nav={nav} close={() => setField(null)} />}
+    </main>
+  );
+}
+
+function ProjectStub({ id }: { id: string }) {
+  const p = projects.find((x) => x.id === id)!;
+  return (
+    <main className="page">
+      <div className="crumbs"><Link href="/projects">Projects</Link><span>/</span><span>{p.customer}</span></div>
+      <div className="stub">
+        <img src={p.thumb} alt="" />
+        <div>
+          <span className={"stage " + p.stage}><i />{stageLabel[p.stage]}</span>
+          <h1>{p.address}</h1>
+          <p className="lede">{p.customer} · {p.city} · {p.products.join(", ")}</p>
+          {p.stage === "scheduled" ? (
+            <>
+              <p>The visit is planned for {p.visit}. Upload the recording afterwards and the agent builds the checklist.</p>
+              <Link className="btn primary" href="/agent"><Upload /> Upload visit recording</Link>
+            </>
+          ) : (
+            <>
+              <p>This is an example project for the overview. The full review is prepared for Lindenstraße 24.</p>
+              <Link className="btn primary" href={`/projects/${DEMO_PROJECT}`}>Open Lindenstraße 24</Link>
+            </>
+          )}
+        </div>
+      </div>
+    </main>
+  );
+}
