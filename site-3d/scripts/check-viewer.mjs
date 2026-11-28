@@ -5,15 +5,22 @@
 //   3. clicking another scene switches the viewer to it (title, active card, splats loaded).
 // Headless Chromium renders WebGL in software, so the viewer runs with ?lowpower (a
 // level-of-detail subset of the splats, few frames per change).
-// Usage: node scripts/check-viewer.mjs [viewer-url] [screenshot-dir]
+// Usage: node scripts/check-viewer.mjs [viewer-url] [screenshot-dir] [--first <sceneId>] [--no-switch]
+//   --first      also check that this scene is listed (and opens) first
+//   --no-switch  skip step 3, so only one world is rendered (software WebGL is slow)
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
 
-const base = process.argv[2] ?? "http://127.0.0.1:4173/";
+const argv = process.argv.slice(2);
+const firstAt = argv.indexOf("--first");
+const expectFirst = firstAt >= 0 ? argv[firstAt + 1] : undefined;
+const noSwitch = argv.includes("--no-switch");
+const positional = argv.filter((a, i) => !a.startsWith("--") && (firstAt < 0 || i !== firstAt + 1));
+const base = positional[0] ?? "http://127.0.0.1:4173/";
 const url = new URL(base);
 url.searchParams.set("lowpower", ""); // render only a few frames after each change
-const outDir = path.resolve(process.argv[3] ?? "check-output");
+const outDir = path.resolve(positional[1] ?? "check-output");
 fs.mkdirSync(outDir, { recursive: true });
 
 const browser = await chromium.launch({
@@ -88,12 +95,18 @@ try {
     );
   }
 
+  if (expectFirst) {
+    if (ids[0] !== expectFirst) fail(`first scene is ${ids[0]}, expected ${expectFirst}`);
+    else console.log(`PASS ${expectFirst} is listed first`);
+  }
+
   // 1-2. First scene renders.
   await sceneLoaded(ids[0]);
   await expectRendered(ids[0], `scene-1-${ids[0]}.png`);
 
   // 3. Scene switching via the sidebar.
-  if (ids.length < 2) fail("only one scene, cannot test switching");
+  if (noSwitch) console.log("skip switch (--no-switch)");
+  else if (ids.length < 2) fail("only one scene, cannot test switching");
   else {
     const target = ids[ids.length - 1];
     const before = await page.textContent("#scene-title");

@@ -65,6 +65,7 @@ html, body { margin: 0; height: 100%; background: var(--bg); overflow: hidden; }
 }
 .scene-card:hover { border-color: #3d4a5c; }
 .scene-card.active { border-color: var(--accent); background: #232b36; }
+.scene-card.united { border-left: 3px solid var(--accent); }
 .scene-card.pending { cursor: default; opacity: 0.55; border-style: dashed; }
 .scene-card.pending:hover { border-color: var(--line); }
 .scene-card.pending img { filter: grayscale(1); }

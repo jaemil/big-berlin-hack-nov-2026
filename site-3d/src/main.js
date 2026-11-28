@@ -98,7 +98,10 @@ function renderSceneList() {
     const m = document.createElement("div");
     m.className = "m";
     const n = 1 + (s.related?.length ?? 0);
-    m.textContent = `${s.group} · ${n} photo${n === 1 ? "" : "s"} in group`;
+    m.textContent = s.united
+      ? `${s.group} · ${s.photos.length} real photos → one world`
+      : `${s.group} · ${n} photo${n === 1 ? "" : "s"} in group`;
+    if (s.united) btn.classList.add("united");
     txt.append(t, m);
     btn.append(img, txt);
     btn.addEventListener("click", () => selectScene(i));
@@ -126,10 +129,10 @@ function renderSceneList() {
   }
 }
 
-// Photo panel tabs: the photo the world was generated from, the views Atlas generated around it,
-// and the other example photos of the same kind of place (same checklist group).
+// Photo panel tabs: the photo the world was generated from (all photos of a united world), the views
+// Atlas generated around it, and the other example photos of the same kind of place (same checklist group).
 const TABS = {
-  source: { label: () => "Source photo", list: (s) => s.photos },
+  source: { label: (s) => (s.photos.length > 1 ? `Source photos (${s.photos.length})` : "Source photo"), list: (s) => s.photos },
   views: { label: (s) => `Atlas views (${s.views?.length ?? 0})`, list: (s) => s.views ?? [] },
   related: { label: (s) => `Photo group (${s.related?.length ?? 0})`, list: (s) => s.related ?? [] },
 };
@@ -163,7 +166,7 @@ function renderSources(s) {
     box.append(img);
   });
   const notes = {
-    source: s.description ?? "",
+    source: [s.description, s.credit].filter(Boolean).join(" "),
     views:
       "View 00 is the posed photo; the rest are new viewpoints Atlas generated around it, reconstructed together into the 3D world.",
     related: "Other example photos of this kind of place from the track data (different houses, not used for this world).",

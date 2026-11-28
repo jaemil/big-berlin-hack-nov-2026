@@ -1,9 +1,116 @@
 {
   "site": {
     "title": "Site 3D Scan",
-    "note": "Places a consultant photographs on a site visit. Five are walkable 3D worlds made with World Labs Atlas from one of the track's example photos; the meter cabinet and heat pump location are pending (Atlas credits ran out). The other photos of each place are shown beside it."
+    "note": "Scene 1 is one real home made into a single walkable 3D world: Atlas posed 64 real photos of a kitchen-to-backyard walk-through together and fused them into one world. The other scenes are places a consultant photographs on a site visit, each a separate Atlas world made from one of the track's example photos; the meter cabinet and heat pump location are pending (Atlas credits ran out). The other photos of each place are shown beside it."
   },
   "scenes": [
+    {
+      "id": "alameda",
+      "title": "Alameda house (one real home)",
+      "group": "Whole home",
+      "description": "One real single-family house as one walkable world: the kitchen, the family room, then out through the patio door to the backyard, patio pergola, rear facade and outdoor AC unit. Atlas posed all 64 real photos of this walk-through together and fused them into a single 3D world, so the rooms and the garden connect. Public Zip-NeRF capture (a US home), not a German site visit.",
+      "photos": [
+        "worlds/alameda/frames/DSC07061.jpg",
+        "worlds/alameda/frames/DSC07074.jpg",
+        "worlds/alameda/frames/DSC07088.jpg",
+        "worlds/alameda/frames/DSC07101.jpg",
+        "worlds/alameda/frames/DSC07115.jpg",
+        "worlds/alameda/frames/DSC07128.jpg",
+        "worlds/alameda/frames/DSC07141.jpg",
+        "worlds/alameda/frames/DSC07155.jpg",
+        "worlds/alameda/frames/DSC07169.jpg",
+        "worlds/alameda/frames/DSC07183.jpg",
+        "worlds/alameda/frames/DSC07196.jpg",
+        "worlds/alameda/frames/DSC07210.jpg",
+        "worlds/alameda/frames/DSC07223.jpg",
+        "worlds/alameda/frames/DSC07236.jpg",
+        "worlds/alameda/frames/DSC07250.jpg",
+        "worlds/alameda/frames/DSC07263.jpg",
+        "worlds/alameda/frames/DSC07277.jpg",
+        "worlds/alameda/frames/DSC07290.jpg",
+        "worlds/alameda/frames/DSC07303.jpg",
+        "worlds/alameda/frames/DSC07317.jpg",
+        "worlds/alameda/frames/DSC07330.jpg",
+        "worlds/alameda/frames/DSC07345.jpg",
+        "worlds/alameda/frames/DSC07358.jpg",
+        "worlds/alameda/frames/DSC07371.jpg",
+        "worlds/alameda/frames/DSC07385.jpg",
+        "worlds/alameda/frames/DSC07402.jpg",
+        "worlds/alameda/frames/DSC07416.jpg",
+        "worlds/alameda/frames/DSC07429.jpg",
+        "worlds/alameda/frames/DSC07443.jpg",
+        "worlds/alameda/frames/DSC07456.jpg",
+        "worlds/alameda/frames/DSC07469.jpg",
+        "worlds/alameda/frames/DSC07485.jpg",
+        "worlds/alameda/frames/DSC07546.jpg",
+        "worlds/alameda/frames/DSC07560.jpg",
+        "worlds/alameda/frames/DSC07573.jpg",
+        "worlds/alameda/frames/DSC07586.jpg",
+        "worlds/alameda/frames/DSC07600.jpg",
+        "worlds/alameda/frames/DSC07613.jpg",
+        "worlds/alameda/frames/DSC07627.jpg",
+        "worlds/alameda/frames/DSC07640.jpg",
+        "worlds/alameda/frames/DSC07654.jpg",
+        "worlds/alameda/frames/DSC07667.jpg",
+        "worlds/alameda/frames/DSC07680.jpg",
+        "worlds/alameda/frames/DSC07694.jpg",
+        "worlds/alameda/frames/DSC07707.jpg",
+        "worlds/alameda/frames/DSC07721.jpg",
+        "worlds/alameda/frames/DSC07734.jpg",
+        "worlds/alameda/frames/DSC07747.jpg",
+        "worlds/alameda/frames/DSC07761.jpg",
+        "worlds/alameda/frames/DSC07774.jpg",
+        "worlds/alameda/frames/DSC07788.jpg",
+        "worlds/alameda/frames/DSC07801.jpg",
+        "worlds/alameda/frames/DSC07814.jpg",
+        "worlds/alameda/frames/DSC07828.jpg",
+        "worlds/alameda/frames/DSC07841.jpg",
+        "worlds/alameda/frames/DSC07855.jpg",
+        "worlds/alameda/frames/DSC07868.jpg",
+        "worlds/alameda/frames/DSC07882.jpg",
+        "worlds/alameda/frames/DSC07895.jpg",
+        "worlds/alameda/frames/DSC07908.jpg",
+        "worlds/alameda/frames/DSC07922.jpg",
+        "worlds/alameda/frames/DSC07935.jpg",
+        "worlds/alameda/frames/DSC07949.jpg",
+        "worlds/alameda/frames/DSC07962.jpg"
+      ],
+      "related": [],
+      "splat": "worlds/alameda/world-2000000.spz",
+      "views": [],
+      "thumbnail": "worlds/alameda/frames/DSC07627.jpg",
+      "united": true,
+      "credit": "Zip-NeRF alameda scene, (c) Google, CC-BY 4.0 (Barron et al. 2023), via smerf-3d.github.io",
+      "camera": {
+        "position": [
+          6.435957431793213,
+          1.3652886152267456,
+          2.670517683029175
+        ],
+        "quaternion": [
+          -0.02033619762300791,
+          0.8509921996681394,
+          0.009907280850488117,
+          0.5246909194529378
+        ],
+        "fov": 66.72,
+        "orbitTarget": [
+          3.1786,
+          1.2259,
+          4.3098
+        ],
+        "sceneDepth": 6.08203125
+      },
+      "atlas": {
+        "mode": "refined",
+        "splatCount": 2000000,
+        "operations": {
+          "pose": "99398a3c8c5a4ff1867edaf99db1aa2f",
+          "splatsDraft": "69a14972a2734424ab6660952b462629",
+          "splats": "b23c22b6b0f64e4087f21c8039c079fd"
+        }
+      }
+    },
     {
       "id": "exterior",
       "title": "House exterior & roof",

@@ -5,15 +5,20 @@
 //   1. images2PosedRGBD  - estimate camera + depth for the source photo (1280x720 grid)
 //   2. atlasGenerate     - generate extra posed RGBD views around the photo's viewpoint
 //   3. posedImages2Splats - reconstruct the photo + views into one SPZ splat file
+// A scene with "frames" (many overlapping photos of one place) instead poses all of them in one
+// images2PosedRGBD call and fuses them into one splat, with no generated views; see
+// generateMultiPhotoScene.
 // Every task and its result is recorded in atlas/runs.json, so a re-run resumes where it stopped
 // and never re-submits a task that was already accepted. The viewer manifest
 // (public/worlds/manifest.json) is rebuilt from runs.json at the end.
 //
 // Usage: node scripts/generate-worlds.mjs [--only <sceneId,...>] [--views-only] [--draft] [--max-worlds N]
 //   --views-only  pose + generate views, then stop so the views can be reviewed (no splat charge)
+//   --draft       $0.50 draft splat instead of the $5 refined one (multi-photo: at most 32 frames)
 //        node scripts/generate-worlds.mjs --manifest-only
 // Needs WORLDLABS_API_KEY in the environment or in site-3d/.env (never commit it).
 
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -259,6 +264,7 @@ function saveRuns() {
 }
 
 async function generateScene(scene) {
+  if (scene.frames) return generateMultiPhotoScene(scene);
   const run = (runsDoc.runs[scene.id] ??= { id: scene.id });
   delete run.lastError;
   run.sourcePhotos = scene.photos;
@@ -339,33 +345,7 @@ async function generateScene(scene) {
   run.priceCredits = run.mode === "draft" ? PRICE_CREDITS.posedImages2SplatsDraft : PRICE_CREDITS.posedImages2Splats;
 
   // 4. Download assets.
-  run.files ??= {};
-  const choices = Object.entries(splats.response.refinedSplats ?? {})
-    .map(([count, a]) => ({ count: Number(count), asset: a }))
-    .sort((a, b) => a.count - b.count);
-  if (splats.response.draftSplat) choices.push({ count: 0, asset: splats.response.draftSplat, draft: true });
-  run.splatOptions = choices.map((c) => ({ count: c.count || null, assetId: c.asset.assetId, draft: !!c.draft }));
-  if (!run.files.splat) {
-    // Prefer the largest splat that is still under the size cap.
-    for (const c of [...choices].reverse()) {
-      const url = await freshUrl(c.asset);
-      const head = await fetch(url, { method: "HEAD" }).catch(() => null);
-      const size = Number(head?.headers.get("content-length") ?? 0);
-      if (size && size > MAX_DOWNLOAD_BYTES) {
-        log(`  splat ${c.count} is ${(size / 1e6).toFixed(1)} MB, too big to commit`);
-        run.remoteSplat = { count: c.count, assetId: c.asset.assetId, bytes: size };
-        continue;
-      }
-      const name = `world-${c.draft ? "draft" : c.count}.spz`;
-      const buf = await download(url, path.join(outDir, name));
-      run.files.splat = `worlds/${scene.id}/${name}`;
-      run.splatCount = c.count || null;
-      run.splatBytes = buf.length;
-      log(`  saved ${name} (${(buf.length / 1e6).toFixed(1)} MB)`);
-      break;
-    }
-    if (!run.files.splat) log("  no splat under the size cap; viewer will need the remote URL");
-  }
+  await saveSplat(run, scene, outDir, splats.response);
   await saveViewImages(run, scene, outDir, frame0, views);
   run.cameras = [frame0.camera, ...views.response.frames.map((f) => f.camera)];
   run.promptUsed = views.response.promptUsed;
@@ -373,10 +353,141 @@ async function generateScene(scene) {
   saveRuns();
 }
 
+// Multi-photo scene: many overlapping real photos of ONE place become ONE world. All frames are
+// posed jointly in a single images2PosedRGBD call (one shared coordinate frame, bundle-adjusted
+// with refinePoses), atlasGenerate is skipped because the real photos already give the views, and
+// every posed frame goes into one posedImages2Splats run. --draft runs the $0.50 draft on at most
+// 32 evenly spaced frames as a geometry check; a run without --draft makes the refined world from
+// all frames and replaces the draft. scene.frames are paths under public/ (committed photos).
+async function generateMultiPhotoScene(scene) {
+  const run = (runsDoc.runs[scene.id] ??= { id: scene.id });
+  delete run.lastError;
+  run.sourcePhotos = scene.frames;
+  const outDir = path.join(WORLDS_DIR, scene.id);
+  log(`scene ${scene.id}: ${scene.title} (${scene.frames.length} photos, one world)`);
+  if (scene.frames.length < 2 || scene.frames.length > 64) {
+    throw new Error(`a multi-photo scene needs 2-64 frames (images2PosedRGBD limit), got ${scene.frames.length}`);
+  }
+
+  // 1. Upload each photo once as a project asset (one inline request each, so no request is huge).
+  run.uploads ??= {};
+  for (const [i, rel] of scene.frames.entries()) {
+    if (run.uploads[rel]) continue;
+    const bytes = fs.readFileSync(path.join(ROOT, "public", rel));
+    const digest = crypto.createHash("sha256").update(bytes).digest("hex").slice(0, 16);
+    const a = await api(
+      "POST",
+      "/assets",
+      { asset: { displayName: path.basename(rel), base64: bytes.toString("base64") } },
+      { idempotencyKey: `${scene.id}-upload-${digest}` },
+    );
+    run.uploads[rel] = a.id;
+    saveRuns();
+    if ((i + 1) % 16 === 0 || i + 1 === scene.frames.length) log(`  uploaded ${i + 1}/${scene.frames.length} photos`);
+  }
+
+  // 2. Pose all photos together.
+  const pose = await step(
+    run,
+    "pose",
+    async () => ({
+      frames: scene.frames.map((rel) => ({ imageAsset: { assetId: run.uploads[rel] } })),
+      targetResolution: GRID,
+      refinePoses: true,
+    }),
+    { task: "images2PosedRGBD" },
+  );
+  const frames = pose.response.frames;
+  run.poseRefinementAccepted = pose.response.poseRefinementAccepted ?? null;
+  run.cameras = frames.map((f) => f.camera);
+  // The viewer opens at the camera of scene.startFrame; its depth sets the orbit pivot and walk speed.
+  const startIndex = scene.startFrame ?? 0;
+  if (!run.depthStats || run.startFrame !== startIndex) {
+    const exr = await download(await freshUrl(frames[startIndex].depth.depthAsset), path.join(outDir, "_depth0.exr"));
+    run.depthStats = medianSceneDepth(exr);
+    fs.rmSync(path.join(outDir, "_depth0.exr"));
+    log(`  depth: median ${run.depthStats.median.toFixed(2)}, p20 ${run.depthStats.p20.toFixed(2)}`);
+  }
+  run.startFrame = startIndex;
+  saveRuns();
+  const posed = frames
+    .filter((f) => f.depth?.depthAsset)
+    .map((f) => ({
+      imageAsset: { assetId: f.imageAsset.assetId },
+      depth: { depthAsset: { assetId: f.depth.depthAsset.assetId } },
+      camera: f.camera,
+    }));
+  if (posed.length < frames.length) log(`  ${frames.length - posed.length} frame(s) came back without depth; left out`);
+
+  // 3. One splat from all posed photos (draft: at most 32, evenly spaced).
+  const name = DRAFT ? "splatsDraft" : "splats";
+  const worldCount = Object.values(runsDoc.runs).filter((r) => r.steps?.splats?.operationId).length;
+  if (!DRAFT && !run.steps?.splats?.operationId && worldCount >= MAX_WORLDS) {
+    throw new Error(`world budget reached (${worldCount}/${MAX_WORLDS}); not submitting ${scene.id}`);
+  }
+  const subset =
+    DRAFT && posed.length > 32
+      ? Array.from({ length: 32 }, (_, i) => posed[Math.round((i * (posed.length - 1)) / 31)])
+      : posed;
+  const splats = await step(
+    run,
+    name,
+    async () => ({ posedFrames: subset, ...(scene.prompt ? { prompt: scene.prompt } : {}), ...(DRAFT ? { refine: false } : {}) }),
+    { task: "posedImages2Splats" },
+  );
+  run.mode = run.steps.splats?.done ? "refined" : "draft";
+  run.priceCredits =
+    (run.steps.splatsDraft?.done ? PRICE_CREDITS.posedImages2SplatsDraft : 0) +
+    (run.steps.splats?.done ? PRICE_CREDITS.posedImages2Splats : 0);
+  await saveSplat(run, scene, outDir, splats.response);
+  run.completedAt = new Date().toISOString();
+  saveRuns();
+}
+
+// Downloads the largest splat that is still under the size cap into public/worlds/<scene>/.
+// A refined result replaces an earlier draft of the same scene; otherwise a saved splat is kept.
+async function saveSplat(run, scene, outDir, response) {
+  run.files ??= {};
+  const choices = Object.entries(response.refinedSplats ?? {})
+    .map(([count, a]) => ({ count: Number(count), asset: a }))
+    .sort((a, b) => a.count - b.count);
+  if (response.draftSplat) choices.push({ count: 0, asset: response.draftSplat, draft: true });
+  const isRefined = choices.some((c) => !c.draft);
+  const savedDraft = run.files.splat?.endsWith("/world-draft.spz");
+  if (run.files.splat && !(savedDraft && isRefined)) return;
+  run.splatOptions = choices.map((c) => ({ count: c.count || null, assetId: c.asset.assetId, draft: !!c.draft }));
+  const previous = run.files.splat;
+  delete run.files.splat;
+  for (const c of [...choices].reverse()) {
+    const url = await freshUrl(c.asset);
+    const head = await fetch(url, { method: "HEAD" }).catch(() => null);
+    const size = Number(head?.headers.get("content-length") ?? 0);
+    if (size && size > MAX_DOWNLOAD_BYTES) {
+      log(`  splat ${c.count} is ${(size / 1e6).toFixed(1)} MB, too big to commit`);
+      run.remoteSplat = { count: c.count, assetId: c.asset.assetId, bytes: size };
+      continue;
+    }
+    const name = `world-${c.draft ? "draft" : c.count}.spz`;
+    const buf = await download(url, path.join(outDir, name));
+    run.files.splat = `worlds/${scene.id}/${name}`;
+    run.splatCount = c.count || null;
+    run.splatBytes = buf.length;
+    log(`  saved ${name} (${(buf.length / 1e6).toFixed(1)} MB)`);
+    break;
+  }
+  if (!run.files.splat) {
+    run.files.splat = previous;
+    log("  no splat under the size cap; viewer will need the remote URL");
+  } else if (previous && previous !== run.files.splat) {
+    fs.rmSync(path.join(WORLDS_DIR, "..", previous), { force: true });
+  }
+  saveRuns();
+}
+
 // The viewer starts at the camera that took the photo (Atlas worlds share the cameras' RUB, Y-up
 // frame) and orbits around the scene's median depth along its view direction.
 function startCamera(run) {
-  const cam = run.cameras?.[0];
+  const cam = run.cameras?.[run.startFrame ?? 0];
   if (!cam) return undefined;
   const { position, quaternion } = cam.extrinsics;
   const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(new THREE.Quaternion(...quaternion));
@@ -415,11 +526,13 @@ function buildManifest(scenesDoc) {
         title: s.title,
         group: s.group,
         description: s.description,
-        photos: s.photos.map((p) => `photos/${p}`),
+        // A multi-photo scene lists its committed frames; a one-photo scene its track photo.
+        photos: s.frames ?? s.photos.map((p) => `photos/${p}`),
         related: (s.related ?? []).map((p) => `photos/${p}`),
         splat: r.files.splat,
         views: r.files.views ?? [],
-        thumbnail: `photos/${s.photos[0]}`,
+        thumbnail: s.frames?.[s.startFrame ?? 0] ?? `photos/${s.photos[0]}`,
+        ...(s.frames ? { united: true, credit: s.credit } : {}),
         camera: startCamera(r),
         atlas: {
           mode: r.mode,
@@ -434,7 +547,7 @@ function buildManifest(scenesDoc) {
     .map((s) => {
       const err = runsDoc.runs[s.id]?.lastError ?? "";
       const reason = /CREDITS_UNAVAILABLE|HTTP 402/.test(err) ? "Not generated yet: Atlas credits ran out" : "Not generated yet";
-      return { id: s.id, title: s.title, group: s.group, thumbnail: `photos/${s.photos[0]}`, reason };
+      return { id: s.id, title: s.title, group: s.group, thumbnail: s.frames?.[0] ?? `photos/${s.photos[0]}`, reason };
     });
   writeJson(path.join(WORLDS_DIR, "manifest.json"), { site: scenesDoc.site, scenes, pending });
   log(`manifest: ${scenes.length} scene(s) with worlds, ${pending.length} pending`);

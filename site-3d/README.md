@@ -5,7 +5,12 @@ A walkable 3D version of the site-visit photos, made with the
 three.js + [Spark](https://sparkjs.dev) Gaussian-splat viewer. It is part of the team's
 Reonic "Site Visit Copilot" entry (Big Berlin Hack, Nov 2026).
 
-The plan covers seven scenes a consultant photographs on a visit: house exterior, roof,
+The first scene is **one real home as one united world**: 64 overlapping photos of a single
+house, from the kitchen through the family room and out to the backyard, patio and rear facade,
+are posed together and fused into one 3D world, so the rooms and the garden connect (see
+[One united world from many photos](#one-united-world-from-many-photos)).
+
+After it, the plan covers seven scenes a consultant photographs on a visit: house exterior, roof,
 meter cabinet, boiler room, heat-pump spot, wall opening and garage. Each scene opens at the
 exact viewpoint of its source photo. You can walk or orbit through it and switch between scenes.
 For each scene the side panel shows the source photo, the views Atlas generated, and the other
@@ -15,6 +20,7 @@ track photos of the same kind of place.
 
 | Scene | Source photo | World |
 |---|---|---|
+| Alameda house (one real home) | 64 Zip-NeRF photos | generated (refined, 2M splats), one world from all 64 photos |
 | House exterior & roof | `1q04fs` | generated (refined, 2M splats) |
 | On the roof | `n1y805` | generated (refined, 2M splats) |
 | Boiler room | `2lwd9u` | generated (refined, 2M splats) |
@@ -58,7 +64,8 @@ Add `?lowpower` to the URL to render only a few frames after each change, for so
 ## How the worlds were generated
 
 `npm run generate` (`scripts/generate-worlds.mjs`) runs three Atlas Developer API v2 tasks for
-each scene in `atlas/scenes.json`:
+each one-photo scene in `atlas/scenes.json` (multi-photo scenes are described in
+[One united world from many photos](#one-united-world-from-many-photos)):
 
 1. **`images2PosedRGBD`** estimates the camera and a depth map for the source photo, on a
    1280×720 grid.
@@ -85,6 +92,60 @@ Cost (Atlas list prices, 1,000 credits = 1 USD): a refined splat reconstruction 
 ($5). A draft is 500 credits. The Atlas operation API does not report what each task cost;
 the account's usage page has the real totals.
 
+## One united world from many photos
+
+The track's photos come from many different houses, so they cannot form one world. To show what
+a real site visit could produce, the first scene uses a public capture of one real house
+instead: the Zip-NeRF "alameda" scene, a US single-family home photographed as a continuous
+walk-through. Treat it as one home's walk-through, not a German site visit: it has no meter
+cabinet or boiler room.
+
+A scene with `frames` in `atlas/scenes.json` takes a different path through
+`generate-worlds.mjs`:
+
+1. Each of the 64 photos is uploaded once as an Atlas asset.
+2. **One `images2PosedRGBD` call** poses all 64 photos together (`refinePoses: true`
+   bundle-adjusts the cameras), so they share one coordinate frame.
+3. `atlasGenerate` is skipped: the real photos already cover the place.
+4. **One `posedImages2Splats` run** fuses every posed photo into a single splat world.
+   `--draft` first makes a $0.50 draft from 32 evenly spaced photos to check the geometry; a run
+   without `--draft` makes the refined world from all 64 photos and replaces the draft.
+
+```sh
+cd site-3d
+npm run generate -- --only alameda --draft   # pose + draft splat
+npm run generate -- --only alameda           # refined splat (reuses the pose)
+```
+
+Photos: 64 of the scene's 1,734 photos, evenly spaced in capture order over DSC07061–DSC07962,
+leaving out the playpen and shelf close-ups (DSC07490–DSC07535). Neighbouring photos overlap,
+and photos taken on the patio look back in through the patio door, which ties the inside to the
+garden. They are committed at 1280×728 in `public/worlds/alameda/frames/`, and the viewer shows
+them in the photo panel.
+
+The result is one connected world: the family room, dining table and kitchen, the patio
+door, the patio, the lawn and the garden borders all sit in one coordinate frame. The viewer
+opens in the backyard (photo DSC07627). Below is a top-down view of the refined world's splats
+from floor height to 2 m, with the ceilings cut away:
+
+![Top-down view of the Alameda world: rooms, patio and garden in one piece](docs/alameda-topdown.jpg)
+
+Cost of this world, with Atlas list prices (1,000 credits = 1 USD):
+
+| Step | Atlas task | Cost |
+|---|---|---|
+| Pose 64 photos (pose refinement accepted) | `images2PosedRGBD` | not in the docs; see the account's usage page |
+| Draft splat from 32 photos (geometry check) | `posedImages2Splats`, `refine: false` | 500 credits ($0.50) |
+| Refined splat from 64 photos (2M splats, 31.8 MB) | `posedImages2Splats` | 5,000 credits ($5) |
+
+Total: $5.50 plus the pose fee. Atlas publishes the pose price only on the platform rate card,
+not in the docs or the API. The pose took about 2.5 minutes, the draft about 1 minute and the
+refined run about 19 minutes.
+
+Attribution: Zip-NeRF alameda scene, (c) Google, CC-BY 4.0 (Barron et al. 2023), via
+smerf-3d.github.io. Details and the changes made are in
+[`public/worlds/alameda/ATTRIBUTION.md`](public/worlds/alameda/ATTRIBUTION.md).
+
 ## Which photos, and why one world per scene
 
 The 48 photos in `data/hackathon-images/` are AI-generated examples from the track. The track
@@ -98,7 +159,9 @@ outpainted edges were not used for generation.
 
 ## Limitations
 
-- Each world comes from a single photo. Everything outside that photo's view is invented by
+- The Alameda world is reconstructed from real photos, so it holds up along the photographed
+  route. Places no photo saw, such as the upstairs and the front of the house, are missing.
+- Each of the other worlds comes from a single photo. Everything outside that photo's view is invented by
   Atlas, so the worlds look best near the starting viewpoint. Walking far away or turning
   around shows blurry or made-up geometry.
 - The seven scenes come from seven different houses, so they don't connect spatially. The
@@ -114,5 +177,6 @@ outpainted edges were not used for generation.
 `npm run check -- http://127.0.0.1:4173/ /tmp/site-3d-check`) opens the viewer in headless
 Chromium (Playwright). It checks that the scenes are listed and that the first scene renders a
 non-blank canvas (with a screenshot). It then clicks another scene and checks that the viewer
-switched to it and loaded its splats. Headless Chromium renders WebGL in software, so only the
-first scene is checked pixel by pixel. Even that takes a few minutes for a 2M-splat world.
+switched to it and loaded its splats. `--first alameda` also checks that the united world is
+listed and opened first, and `--no-switch` skips the scene switch so only one world is rendered.
+Headless Chromium renders WebGL in software, so only the first scene is checked pixel by pixel. Even that takes a few minutes for a 2M-splat world.
