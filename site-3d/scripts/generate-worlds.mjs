@@ -142,6 +142,9 @@ async function step(run, name, buildRequest, { task, onDone }) {
     try {
       op = await api("POST", `/tasks:${task}`, body, { idempotencyKey: rec.idempotencyKey });
     } catch (err) {
+      // Only a definitive client refusal (e.g. 402) means no task exists, so the next run needs a fresh key.
+      // After network/5xx/404/408/409/429 the first POST may have been accepted: keep the key so a resume
+      // gets the original operation back instead of paying for a second one.
       if (err.status >= 400 && err.status < 500 && ![404, 408, 409, 429].includes(err.status)) {
         delete rec.idempotencyKey;
         delete rec.submittedAt;
