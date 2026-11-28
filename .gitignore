@@ -13,3 +13,8 @@ data/videos/
 node_modules/
 .next/
 *.tsbuildinfo
+
+# Python backend
+.venv/
+__pycache__/
+.pytest_cache/
