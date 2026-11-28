@@ -121,7 +121,7 @@ Photos: 64 of the scene's 1,734 photos, evenly spaced in capture order over DSC0
 leaving out the playpen and shelf close-ups (DSC07490–DSC07535). Neighbouring photos overlap,
 and photos taken on the patio look back in through the patio door, which ties the inside to the
 garden. They are committed at 1280×728 in `public/worlds/alameda/frames/`, and the viewer shows
-them in the photo panel.
+them in the photo panel, starting with the photo the world opens at.
 
 The result is one connected world: the family room, dining table and kitchen, the patio
 door, the patio, the lawn and the garden borders all sit in one coordinate frame. The viewer
@@ -179,4 +179,5 @@ Chromium (Playwright). It checks that the scenes are listed and that the first s
 non-blank canvas (with a screenshot). It then clicks another scene and checks that the viewer
 switched to it and loaded its splats. `--first alameda` also checks that the united world is
 listed and opened first, and `--no-switch` skips the scene switch so only one world is rendered.
-Headless Chromium renders WebGL in software, so only the first scene is checked pixel by pixel. Even that takes a few minutes for a 2M-splat world.
+Headless Chromium renders WebGL in software, so only the first scene is checked pixel by pixel.
+Even that takes a few minutes for a 2M-splat world.
