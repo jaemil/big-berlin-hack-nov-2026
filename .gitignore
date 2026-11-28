@@ -1,3 +1,11 @@
 .DS_Store
 __MACOSX/
 ._*
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Local test footage (large media)
+data/videos/
