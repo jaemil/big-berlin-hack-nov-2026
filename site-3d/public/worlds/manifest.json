@@ -1,0 +1,321 @@
+{
+  "site": {
+    "title": "Site 3D Scan",
+    "note": "Seven places a consultant photographs on a site visit, each turned into a walkable 3D world with World Labs Atlas from one of the track's example photos. The other photos of each place are shown beside it."
+  },
+  "scenes": [
+    {
+      "id": "exterior",
+      "title": "House exterior & roof",
+      "group": "House exterior",
+      "description": "The whole house from the garden: roof pitch, tile type, chimney and existing PV panels for the roof-planning questions.",
+      "photos": [
+        "photos/Gemini_Generated_Image_1q04fs1q04fs1q04.jpeg"
+      ],
+      "related": [
+        "photos/Gemini_Generated_Image_7y7qae7y7qae7y7q.jpeg",
+        "photos/Gemini_Generated_Image_2ev91n2ev91n2ev9.jpeg",
+        "photos/Gemini_Generated_Image_6rqpx36rqpx36rqp.jpeg",
+        "photos/Gemini_Generated_Image_boe3nlboe3nlboe3.jpeg",
+        "photos/Gemini_Generated_Image_g965f0g965f0g965.jpeg",
+        "photos/Gemini_Generated_Image_lvx4omlvx4omlvx4.jpeg",
+        "photos/Gemini_Generated_Image_qonin4qonin4qoni.jpeg",
+        "photos/Gemini_Generated_Image_63anpk63anpk63an.jpeg",
+        "photos/Gemini_Generated_Image_fyapcnfyapcnfyap.jpeg"
+      ],
+      "splat": "worlds/exterior/world-2000000.spz",
+      "views": [
+        "worlds/exterior/views/view-00.jpg",
+        "worlds/exterior/views/view-01.jpg",
+        "worlds/exterior/views/view-02.jpg",
+        "worlds/exterior/views/view-03.jpg",
+        "worlds/exterior/views/view-04.jpg",
+        "worlds/exterior/views/view-05.jpg",
+        "worlds/exterior/views/view-06.jpg",
+        "worlds/exterior/views/view-07.jpg",
+        "worlds/exterior/views/view-08.jpg",
+        "worlds/exterior/views/view-09.jpg",
+        "worlds/exterior/views/view-10.jpg"
+      ],
+      "thumbnail": "photos/Gemini_Generated_Image_1q04fs1q04fs1q04.jpeg",
+      "camera": {
+        "position": [
+          0,
+          2.032862663269043,
+          0
+        ],
+        "quaternion": [
+          0.041841325855603156,
+          0.00012244082803830448,
+          -0.0029237379247653,
+          0.9991199828926635
+        ],
+        "fov": 36.05,
+        "orbitTarget": [
+          0,
+          2.7207,
+          -8.1978
+        ],
+        "sceneDepth": 13.7109375
+      },
+      "atlas": {
+        "mode": "refined",
+        "splatCount": 2000000,
+        "operations": {
+          "pose": "e0ebe02b4a454101b610d2eb19d50a4b",
+          "views": "62aedb3376ad4f7eb565e58abe096cbf",
+          "splats": "0b59cb5df4ee4b3da124b526f021432f"
+        }
+      }
+    },
+    {
+      "id": "roof",
+      "title": "On the roof",
+      "group": "Roof",
+      "description": "Roof surface with existing solar-thermal collectors: tile condition, obstructions and free area for PV.",
+      "photos": [
+        "photos/Gemini_Generated_Image_n1y805n1y805n1y8.jpeg"
+      ],
+      "related": [
+        "photos/Gemini_Generated_Image_89lk0k89lk0k89lk.jpeg",
+        "photos/Gemini_Generated_Image_j2dsl7j2dsl7j2ds.jpeg",
+        "photos/Gemini_Generated_Image_n3dyrxn3dyrxn3dy.jpeg",
+        "photos/Gemini_Generated_Image_qsucfrqsucfrqsuc.jpeg",
+        "photos/Gemini_Generated_Image_ud0zlwud0zlwud0z.jpeg",
+        "photos/Gemini_Generated_Image_x5hsetx5hsetx5hs.jpeg"
+      ],
+      "splat": "worlds/roof/world-2000000.spz",
+      "views": [
+        "worlds/roof/views/view-00.jpg",
+        "worlds/roof/views/view-01.jpg",
+        "worlds/roof/views/view-02.jpg",
+        "worlds/roof/views/view-03.jpg",
+        "worlds/roof/views/view-04.jpg",
+        "worlds/roof/views/view-05.jpg",
+        "worlds/roof/views/view-06.jpg",
+        "worlds/roof/views/view-07.jpg",
+        "worlds/roof/views/view-08.jpg",
+        "worlds/roof/views/view-09.jpg",
+        "worlds/roof/views/view-10.jpg"
+      ],
+      "thumbnail": "photos/Gemini_Generated_Image_n1y805n1y805n1y8.jpeg",
+      "camera": {
+        "position": [
+          0,
+          4.209829807281494,
+          0
+        ],
+        "quaternion": [
+          -0.007410105075108729,
+          0.0000606575831530681,
+          0.008185293562933744,
+          0.9999390419584196
+        ],
+        "fov": 40.89,
+        "orbitTarget": [
+          0,
+          4.1697,
+          -2.7091
+        ],
+        "sceneDepth": 4.515625
+      },
+      "atlas": {
+        "mode": "refined",
+        "splatCount": 2000000,
+        "operations": {
+          "pose": "245367a149fa45829850e940d1954ce8",
+          "views": "96f2e75e74c14dedae1aeed055a0f0fd",
+          "splats": "0c04c7ba3eae4352becade8a4e51a180"
+        }
+      }
+    },
+    {
+      "id": "boiler",
+      "title": "Boiler room",
+      "group": "Heating",
+      "description": "Existing oil heating in the basement: boiler, flue, tanks and the space a heat-pump indoor unit and storage tank would need.",
+      "photos": [
+        "photos/Gemini_Generated_Image_2lwd9u2lwd9u2lwd.jpeg"
+      ],
+      "related": [
+        "photos/Gemini_Generated_Image_xue694xue694xue6.jpeg",
+        "photos/Gemini_Generated_Image_b30evsb30evsb30e.jpeg",
+        "photos/Gemini_Generated_Image_dp3avydp3avydp3a.jpeg",
+        "photos/Gemini_Generated_Image_lzqddulzqddulzqd.jpeg",
+        "photos/Gemini_Generated_Image_3pcwxa3pcwxa3pcw.jpeg",
+        "photos/Gemini_Generated_Image_y6e1xey6e1xey6e1.jpeg",
+        "photos/Gemini_Generated_Image_vytndzvytndzvytn.jpeg"
+      ],
+      "splat": "worlds/boiler/world-2000000.spz",
+      "views": [
+        "worlds/boiler/views/view-00.jpg",
+        "worlds/boiler/views/view-01.jpg",
+        "worlds/boiler/views/view-02.jpg",
+        "worlds/boiler/views/view-03.jpg",
+        "worlds/boiler/views/view-04.jpg",
+        "worlds/boiler/views/view-05.jpg",
+        "worlds/boiler/views/view-06.jpg",
+        "worlds/boiler/views/view-07.jpg",
+        "worlds/boiler/views/view-08.jpg",
+        "worlds/boiler/views/view-09.jpg",
+        "worlds/boiler/views/view-10.jpg"
+      ],
+      "thumbnail": "photos/Gemini_Generated_Image_2lwd9u2lwd9u2lwd.jpeg",
+      "camera": {
+        "position": [
+          0,
+          1.4842585325241089,
+          0
+        ],
+        "quaternion": [
+          -0.0859376901516742,
+          0.0002588380846369342,
+          0.003000771208114518,
+          0.9962959609405215
+        ],
+        "fov": 42.83,
+        "orbitTarget": [
+          0,
+          1.1028,
+          -2.1948
+        ],
+        "sceneDepth": 3.712890625
+      },
+      "atlas": {
+        "mode": "refined",
+        "splatCount": 2000000,
+        "operations": {
+          "pose": "6504155c40ac448293d382f1d2ea467c",
+          "views": "59ea360b765a4bf3af527373f2afa2d9",
+          "splats": "86e844bc5310457986dccf1775838249"
+        }
+      }
+    },
+    {
+      "id": "wall",
+      "title": "Wall penetration",
+      "group": "Wall opening",
+      "description": "Where the heat-pump pipes go through the basement wall, with the core-drill point marked.",
+      "photos": [
+        "photos/Gemini_Generated_Image_djus69djus69djus.jpeg"
+      ],
+      "related": [
+        "photos/Gemini_Generated_Image_ts3bdcts3bdcts3b.jpeg"
+      ],
+      "splat": "worlds/wall/world-2000000.spz",
+      "views": [
+        "worlds/wall/views/view-00.jpg",
+        "worlds/wall/views/view-01.jpg",
+        "worlds/wall/views/view-02.jpg",
+        "worlds/wall/views/view-03.jpg",
+        "worlds/wall/views/view-04.jpg",
+        "worlds/wall/views/view-05.jpg",
+        "worlds/wall/views/view-06.jpg",
+        "worlds/wall/views/view-07.jpg",
+        "worlds/wall/views/view-08.jpg",
+        "worlds/wall/views/view-09.jpg",
+        "worlds/wall/views/view-10.jpg"
+      ],
+      "thumbnail": "photos/Gemini_Generated_Image_djus69djus69djus.jpeg",
+      "camera": {
+        "position": [
+          0,
+          0.9044222831726074,
+          0
+        ],
+        "quaternion": [
+          -0.05953733156974636,
+          0.00003892333083013139,
+          0.0006526035832024324,
+          0.9982258655951024
+        ],
+        "fov": 43.78,
+        "orbitTarget": [
+          0,
+          0.6465,
+          -2.1549
+        ],
+        "sceneDepth": 3.6171875
+      },
+      "atlas": {
+        "mode": "refined",
+        "splatCount": 2000000,
+        "operations": {
+          "pose": "ea2df8dc94c1456fa70dbf08b038d34a",
+          "views": "5bf86d1c0b654ef7a2d7dcb833aa81ca",
+          "splats": "310b697e11a44844baa8c8498e75d7f8"
+        }
+      }
+    },
+    {
+      "id": "garage",
+      "title": "Garage & wallbox",
+      "group": "Garage",
+      "description": "Garage with an EV wallbox: cable route and available wall space.",
+      "photos": [
+        "photos/Gemini_Generated_Image_lqvh9llqvh9llqvh.jpeg"
+      ],
+      "related": [],
+      "splat": "worlds/garage/world-2000000.spz",
+      "views": [
+        "worlds/garage/views/view-00.jpg",
+        "worlds/garage/views/view-01.jpg",
+        "worlds/garage/views/view-02.jpg",
+        "worlds/garage/views/view-03.jpg",
+        "worlds/garage/views/view-04.jpg",
+        "worlds/garage/views/view-05.jpg",
+        "worlds/garage/views/view-06.jpg",
+        "worlds/garage/views/view-07.jpg",
+        "worlds/garage/views/view-08.jpg",
+        "worlds/garage/views/view-09.jpg",
+        "worlds/garage/views/view-10.jpg"
+      ],
+      "thumbnail": "photos/Gemini_Generated_Image_lqvh9llqvh9llqvh.jpeg",
+      "camera": {
+        "position": [
+          0,
+          1.226584553718567,
+          0
+        ],
+        "quaternion": [
+          -0.06328265396037085,
+          0.00027736237579047124,
+          0.004374085894298222,
+          0.9979860200175319
+        ],
+        "fov": 44.44,
+        "orbitTarget": [
+          0,
+          0.9819,
+          -1.9216
+        ],
+        "sceneDepth": 3.228515625
+      },
+      "atlas": {
+        "mode": "refined",
+        "splatCount": 2000000,
+        "operations": {
+          "pose": "2ccb1f598bf845d3922d5a17a992a570",
+          "views": "ac3ffdbc4f6a439cad6b5f37f4e76248",
+          "splats": "07d0786a76f84257993f8572ee68655f"
+        }
+      }
+    }
+  ],
+  "pending": [
+    {
+      "id": "meter",
+      "title": "Meter cabinet (hallway)",
+      "group": "Meter cabinet",
+      "thumbnail": "photos/Gemini_Generated_Image_rmd9u5rmd9u5rmd9.jpeg",
+      "reason": "Not generated yet: Atlas credits ran out"
+    },
+    {
+      "id": "heatpump",
+      "title": "Heat pump location",
+      "group": "Heat pump spot",
+      "thumbnail": "photos/Gemini_Generated_Image_qodve7qodve7qodv.jpeg",
+      "reason": "Not generated yet: Atlas credits ran out"
+    }
+  ]
+}

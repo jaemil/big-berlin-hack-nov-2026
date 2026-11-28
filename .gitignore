@@ -1,3 +1,10 @@
 .DS_Store
 __MACOSX/
 ._*
+
+# secrets: only the example env file is committed
+.env*
+!.env.example
+
+node_modules/
+dist/

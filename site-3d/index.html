@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Site 3D Scan</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <aside id="sidebar">
+        <header class="brand">
+          <div class="brand-mark">◆</div>
+          <div>
+            <h1>Site 3D Scan</h1>
+            <p class="sub">Site Visit Copilot · World Labs Atlas</p>
+          </div>
+        </header>
+        <p class="note" id="site-note"></p>
+        <nav id="scene-list" aria-label="Scenes"></nav>
+        <footer class="disclaimer">
+          The photos are AI-generated examples from the Reonic track, not a real home, and they don't
+          belong to the same site visit. Each scene is a separate Atlas world generated from one photo
+          group. Shown together, they make up "the site".
+        </footer>
+      </aside>
+
+      <main id="stage">
+        <canvas id="viewport" aria-label="3D scene viewport"></canvas>
+
+        <div id="topbar">
+          <div class="scene-heading">
+            <span id="scene-kicker">Scene</span>
+            <h2 id="scene-title">Loading…</h2>
+          </div>
+          <div class="mode-toggle" role="group" aria-label="Navigation mode">
+            <button id="mode-walk" class="active" data-mode="walk" title="Walk mode: WASD to move, drag to look">Walk</button>
+            <button id="mode-orbit" data-mode="orbit" title="Orbit mode: drag to orbit, scroll to zoom">Orbit</button>
+            <button id="reset-view" title="Back to the photo viewpoint">Reset view</button>
+          </div>
+        </div>
+
+        <div id="loading" class="overlay-msg">Loading 3D world…</div>
+        <div id="error" class="overlay-msg error" hidden></div>
+
+        <section id="sources" aria-label="Photos for this scene">
+          <div class="sources-head">
+            <div class="tabs" role="tablist">
+              <button role="tab" data-tab="source" class="active">Source photo</button>
+              <button role="tab" data-tab="views">Atlas views</button>
+              <button role="tab" data-tab="related">Same place</button>
+            </div>
+            <button id="sources-toggle" title="Hide photos" aria-label="Hide photos">–</button>
+          </div>
+          <div id="source-photos"></div>
+          <p id="scene-desc"></p>
+        </section>
+
+        <div id="hint">
+          <span class="walk-only"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move · <kbd>Q</kbd>/<kbd>E</kbd> down/up · drag to look</span>
+          <span class="orbit-only">drag to orbit · right-drag to pan · scroll to zoom</span>
+          · <kbd>1</kbd>–<kbd>9</kbd> switch scene
+        </div>
+      </main>
+    </div>
+
+    <dialog id="lightbox">
+      <img id="lightbox-img" alt="" />
+      <form method="dialog"><button aria-label="Close">×</button></form>
+    </dialog>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
