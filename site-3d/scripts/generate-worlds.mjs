@@ -136,7 +136,16 @@ async function step(run, name, buildRequest, { task, onDone }) {
     rec.submittedAt = new Date().toISOString();
     rec.request = redactRequest(body);
     saveRuns();
-    const op = await api("POST", `/tasks:${task}`, body, { idempotencyKey: rec.idempotencyKey });
+    let op;
+    try {
+      op = await api("POST", `/tasks:${task}`, body, { idempotencyKey: rec.idempotencyKey });
+    } catch (err) {
+      delete rec.idempotencyKey;
+      delete rec.submittedAt;
+      delete rec.request;
+      saveRuns();
+      throw err;
+    }
     rec.operationId = op.id;
     saveRuns();
     log(`  ${name}: submitted ${task} -> operation ${op.id}`);
