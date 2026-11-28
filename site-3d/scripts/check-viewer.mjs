@@ -15,6 +15,10 @@ import { chromium } from "playwright";
 const argv = process.argv.slice(2);
 const firstAt = argv.indexOf("--first");
 const expectFirst = firstAt >= 0 ? argv[firstAt + 1] : undefined;
+if (firstAt >= 0 && (!expectFirst || expectFirst.startsWith("--"))) {
+  console.error("usage: check-viewer.mjs [viewer-url] [screenshot-dir] [--first <sceneId>] [--no-switch]\n--first needs a scene id");
+  process.exit(2);
+}
 const noSwitch = argv.includes("--no-switch");
 const positional = argv.filter((a, i) => !a.startsWith("--") && (firstAt < 0 || i !== firstAt + 1));
 const base = positional[0] ?? "http://127.0.0.1:4173/";

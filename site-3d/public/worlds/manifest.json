@@ -10,6 +10,7 @@
       "group": "Whole home",
       "description": "One real single-family house as one walkable world: the kitchen, the family room, then out through the patio door to the backyard, patio pergola, rear facade and outdoor AC unit. Atlas posed all 64 real photos of this walk-through together and fused them into a single 3D world, so the rooms and the garden connect. Public Zip-NeRF capture (a US home), not a German site visit.",
       "photos": [
+        "worlds/alameda/frames/DSC07627.jpg",
         "worlds/alameda/frames/DSC07061.jpg",
         "worlds/alameda/frames/DSC07074.jpg",
         "worlds/alameda/frames/DSC07088.jpg",
@@ -48,7 +49,6 @@
         "worlds/alameda/frames/DSC07586.jpg",
         "worlds/alameda/frames/DSC07600.jpg",
         "worlds/alameda/frames/DSC07613.jpg",
-        "worlds/alameda/frames/DSC07627.jpg",
         "worlds/alameda/frames/DSC07640.jpg",
         "worlds/alameda/frames/DSC07654.jpg",
         "worlds/alameda/frames/DSC07667.jpg",

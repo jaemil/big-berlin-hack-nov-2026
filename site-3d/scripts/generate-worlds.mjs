@@ -439,8 +439,9 @@ async function generateMultiPhotoScene(scene) {
   run.priceCredits =
     (run.steps.splatsDraft?.done ? PRICE_CREDITS.posedImages2SplatsDraft : 0) +
     (run.steps.splats?.done ? PRICE_CREDITS.posedImages2Splats : 0);
+  const previousSplat = run.files?.splat;
   await saveSplat(run, scene, outDir, splats.response);
-  run.completedAt = new Date().toISOString();
+  if (!run.completedAt || run.files.splat !== previousSplat) run.completedAt = new Date().toISOString();
   saveRuns();
 }
 
@@ -521,17 +522,19 @@ function buildManifest(scenesDoc) {
     .filter((s) => runsDoc.runs[s.id]?.files?.splat)
     .map((s) => {
       const r = runsDoc.runs[s.id];
+      const photos = s.frames ?? s.photos.map((p) => `photos/${p}`);
+      const thumbnail = photos[s.startFrame ?? 0];
       return {
         id: s.id,
         title: s.title,
         group: s.group,
         description: s.description,
-        // A multi-photo scene lists its committed frames; a one-photo scene its track photo.
-        photos: s.frames ?? s.photos.map((p) => `photos/${p}`),
+        // A multi-photo scene lists its committed frames, start frame first; a one-photo scene its track photo.
+        photos: [thumbnail, ...photos.filter((p) => p !== thumbnail)],
         related: (s.related ?? []).map((p) => `photos/${p}`),
         splat: r.files.splat,
         views: r.files.views ?? [],
-        thumbnail: s.frames?.[s.startFrame ?? 0] ?? `photos/${s.photos[0]}`,
+        thumbnail,
         ...(s.frames ? { united: true, credit: s.credit } : {}),
         camera: startCamera(r),
         atlas: {
@@ -547,7 +550,7 @@ function buildManifest(scenesDoc) {
     .map((s) => {
       const err = runsDoc.runs[s.id]?.lastError ?? "";
       const reason = /CREDITS_UNAVAILABLE|HTTP 402/.test(err) ? "Not generated yet: Atlas credits ran out" : "Not generated yet";
-      return { id: s.id, title: s.title, group: s.group, thumbnail: s.frames?.[0] ?? `photos/${s.photos[0]}`, reason };
+      return { id: s.id, title: s.title, group: s.group, thumbnail: s.frames?.[s.startFrame ?? 0] ?? `photos/${s.photos[0]}`, reason };
     });
   writeJson(path.join(WORLDS_DIR, "manifest.json"), { site: scenesDoc.site, scenes, pending });
   log(`manifest: ${scenes.length} scene(s) with worlds, ${pending.length} pending`);
