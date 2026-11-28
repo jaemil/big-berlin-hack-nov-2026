@@ -1,0 +1,22 @@
+{
+  "name": "site-3d",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "3D scan of the site-visit photos, generated with World Labs Atlas and shown in a Gaussian-splat viewer",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "generate": "node scripts/generate-worlds.mjs",
+    "check": "node scripts/check-viewer.mjs"
+  },
+  "dependencies": {
+    "@sparkjsdev/spark": "^2.4.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.63.0",
+    "vite": "^8.4.0"
+  }
+}
