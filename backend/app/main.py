@@ -78,42 +78,52 @@ def add_media(visit_id: str, body: MediaCreate, s: StoreDep) -> Media:
 
 
 @app.post("/api/visits/{visit_id}/upload", status_code=201)
-async def upload_media(
+def upload_media(
     visit_id: str,
     s: StoreDep,
     files: list[UploadFile] = File(...),
 ) -> list[Media]:
     """Upload one or more visit files (video, audio, photos, or transcript JSON/TXT/VTT)."""
     visit_or_404(s, visit_id)
-    # Validate the entire batch before writing any file or ClickHouse row.
-    staged: list[tuple[str, str, str, bytes, list[dict] | None]] = []
-    for up in files:
-        data = await up.read()
-        if not data:
-            continue
-        if len(data) > MAX_UPLOAD_BYTES:
-            raise HTTPException(413, f"file {up.filename} exceeds upload limit")
-        filename = up.filename or "upload"
-        kind, mime = storage.classify_upload(filename, up.content_type)
-        segs: list[dict] | None = None
-        if kind == "transcript":
+    # Stream and validate the entire batch before writing any ClickHouse row; roll back staged files on error.
+    staged: list[tuple[str, str, str, str, object, int, list[dict] | None]] = []
+    try:
+        for up in files:
+            filename = up.filename or "upload"
+            kind, mime = storage.classify_upload(filename, up.content_type)
+            media_id = new_id("media")
             try:
-                segs = storage.parse_transcript_bytes(data, filename, strict=True)
-            except ValueError as exc:
-                raise HTTPException(422, f"{filename}: {exc}") from exc
-        staged.append((filename, kind, mime, data, segs))
+                path, size_bytes = storage.save_upload_stream(
+                    visit_id, media_id, filename, up.file, MAX_UPLOAD_BYTES
+                )
+            except OverflowError as exc:
+                raise HTTPException(413, f"file {filename} exceeds upload limit") from exc
+            finally:
+                up.file.close()
+            if size_bytes == 0:
+                continue
+            segs: list[dict] | None = None
+            if kind == "transcript":
+                try:
+                    segs = storage.parse_transcript_bytes(path.read_bytes(), filename, strict=True)
+                except ValueError as exc:
+                    path.unlink(missing_ok=True)
+                    raise HTTPException(422, f"{filename}: {exc}") from exc
+            staged.append((media_id, filename, kind, mime, path, size_bytes, segs))
+    except BaseException:
+        for _, _, _, _, p, _, _ in staged:
+            p.unlink(missing_ok=True)  # type: ignore[union-attr]
+        raise
 
     created: list[Media] = []
-    for filename, kind, mime, data, segs in staged:
-        media_id = new_id("media")
-        path = storage.save_upload(visit_id, media_id, filename, data)
+    for media_id, filename, kind, mime, path, size_bytes, segs in staged:
         media = s.add_media(
             visit_id,
             MediaCreate(
                 kind=kind,  # type: ignore[arg-type]
                 uri=f"/api/media/{visit_id}/{media_id}",
                 mime=mime,
-                meta={"local_path": str(path), "filename": filename, "size_bytes": len(data)},
+                meta={"local_path": str(path), "filename": filename, "size_bytes": size_bytes},
             ),
             media_id=media_id,
         )
@@ -222,7 +232,14 @@ def process(
         # The background task never starts on an error response; free the visit.
         pipeline.ACTIVE.discard(visit_id)
         raise
-    tasks.add_task(pipeline.run, s, visit_id, run_id, body.products if body else None)
+    tasks.add_task(
+        pipeline.run,
+        s,
+        visit_id,
+        run_id,
+        body.products if body else None,
+        body.customer if body else "",
+    )
     return result
 
 

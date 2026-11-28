@@ -103,7 +103,7 @@ function Compose({ start }: { start: (r: Run) => void }) {
   const [drag, setDrag] = useState(false);
   const [customer, setCustomer] = useState("");
   const [address, setAddress] = useState("");
-  const [products, setProducts] = useState<Product[]>(["PV", "Heat pump"]);
+  const [products, setProducts] = useState<Product[]>(["Heat pump"]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -172,7 +172,7 @@ function Compose({ start }: { start: (r: Run) => void }) {
             <p>Videos (MP4, MOV), audio (MP3, M4A, WAV), transcripts (JSON, TXT, VTT, SRT), photos (JPG, PNG, WEBP) and PDFs — mix and match freely.</p>
             <div className="drop-actions">
               <button className="btn primary" type="button" onClick={() => input.current?.click()}>Choose files</button>
-              <button className="btn" type="button" onClick={() => setSources((s) => [...s.filter((x) => !x.sample), ...demoSources])}><Sparkles />Use demo recording</button>
+              <button className="btn" type="button" onClick={() => { setSources((s) => [...s.filter((x) => !x.sample), ...demoSources]); setProducts(["Heat pump"]); }}><Sparkles />Use demo recording</button>
             </div>
             <input ref={input} type="file" multiple hidden accept="video/*,audio/*,image/*,.json,.txt,.md,.vtt,.srt,.pdf"
               onChange={(e) => { if (e.target.files) add(e.target.files); e.target.value = ""; }} />
@@ -259,7 +259,9 @@ function RunView({ visitId, run, onFinish }: { visitId: string; run?: Run; onFin
         }
       } catch (e) {
         if (!active) return;
-        setErr(e instanceof Error ? e.message : "Failed to load pipeline progress");
+        const msg = e instanceof Error ? e.message : "Failed to load pipeline progress";
+        setErr(msg);
+        if (msg.includes(": 404")) return;
       }
       timer = setTimeout(poll, 1400);
     }
@@ -355,7 +357,7 @@ function RunView({ visitId, run, onFinish }: { visitId: string; run?: Run; onFin
             <h3>Transcript <span>{transcript.length}</span></h3>
             <div className="mini-transcript">
               {transcript.slice(0, 12).map((l) => (
-                <p key={l.segment_id} className="appear">
+                <p key={`${l.media_id}:${l.segment_id}`} className="appear">
                   <span className={"avatar xs " + (l.speaker || "homeowner").toLowerCase().split(" ")[0]}>{(l.speaker || "?")[0]}</span>
                   <time>{stamp(l.start_s)}</time>
                   {l.text}
@@ -403,9 +405,9 @@ function RunView({ visitId, run, onFinish }: { visitId: string; run?: Run; onFin
             )}
           </div>
 
-          {done && (
+          {(done || failed) && (
             <Link className="btn primary block big" href={`/projects/${encodeURIComponent(visitId)}?view=checklist`}>
-              Open project <ArrowRight />
+              {failed ? "Inspect partial project" : "Open project"} <ArrowRight />
             </Link>
           )}
         </section>

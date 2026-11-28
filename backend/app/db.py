@@ -176,12 +176,15 @@ class Store:
             ],
         )
 
-    def list_facts(self, visit_id: str) -> list[FactRecord]:
-        rows = self.ch.query(
+    def list_facts(self, visit_id: str, latest_only: bool = True) -> list[FactRecord]:
+        sql = (
             "SELECT fact_id, item_id, part_id, value, quote, speaker, media_id, ts_s, confidence "
-            "FROM facts WHERE visit_id = {v:String} ORDER BY created_at",
-            parameters={"v": visit_id},
-        ).named_results()
+            "FROM facts WHERE visit_id = {v:String}"
+        )
+        if latest_only:
+            sql += " AND created_at = (SELECT max(created_at) FROM facts WHERE visit_id = {v:String})"
+        sql += " ORDER BY created_at, fact_id"
+        rows = self.ch.query(sql, parameters={"v": visit_id}).named_results()
         return [
             FactRecord(
                 fact_id=r["fact_id"],
@@ -297,6 +300,16 @@ class Store:
         self._insert_flags([
             [visit_id, fid or new_id("flag"), iid, pid, sev, kind, msg, 0, t]
             for fid, iid, pid, sev, kind, msg in flags
+        ])
+
+    def resolve_flags(self, visit_id: str, flags: list[Flag]) -> None:
+        """Append resolved=1 rows for stale flags from previous runs."""
+        if not flags:
+            return
+        t = now()
+        self._insert_flags([
+            [visit_id, f.flag_id, f.item_id, f.part_id, f.severity, f.kind, f.message, 1, t]
+            for f in flags
         ])
 
     def _insert_flags(self, rows: list[list]) -> None:

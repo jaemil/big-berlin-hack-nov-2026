@@ -4,6 +4,7 @@ import asyncio
 import json
 import logging
 from pathlib import Path
+import subprocess
 import time
 from typing import Any, TypeVar
 
@@ -17,6 +18,20 @@ from .config import get_settings
 logger = logging.getLogger(__name__)
 
 T = TypeVar("T", bound=BaseModel)
+
+SUPPORTED_VISION_MIMES: frozenset[str] = frozenset(
+    {
+        "image/jpeg",
+        "image/png",
+        "image/webp",
+        "image/gif",
+        "image/heic",
+        "image/heif",
+        "application/pdf",
+    }
+)
+MAX_INLINE_IMAGE_BYTES = 1_200_000
+MAX_INLINE_AUDIO_BYTES = 12 * 1024 * 1024
 
 # Domain vocabulary for site visits (used to guide transcription fallback)
 DOMAIN_KEYWORDS = (
@@ -78,9 +93,60 @@ def generate_structured(
     raise RuntimeError(f"Gemini call failed: {last_err}")
 
 
+def is_vision_supported(path: Path, mime_type: str | None = None) -> bool:
+    mime = (mime_type or _guess_image_mime(path) or "").split(";", 1)[0].strip().lower()
+    if mime in SUPPORTED_VISION_MIMES:
+        return True
+    if mime == "image/bmp":
+        return True
+    return False
+
+
+def _downscale_image_bytes(path: Path, max_dim: int = 1600) -> bytes | None:
+    """Downscale an image to a <=max_dim JPEG via ffmpeg so inline requests stay under Gemini's limit."""
+    res = subprocess.run(
+        [
+            "ffmpeg",
+            "-v",
+            "error",
+            "-i",
+            str(path),
+            "-frames:v",
+            "1",
+            "-vf",
+            f"scale='min({max_dim},iw)':-2",
+            "-q:v",
+            "4",
+            "-f",
+            "image2pipe",
+            "-vcodec",
+            "mjpeg",
+            "pipe:1",
+        ],
+        capture_output=True,
+        check=False,
+    )
+    if res.returncode == 0 and len(res.stdout) > 100:
+        return res.stdout
+    return None
+
+
+def prepare_vision_part(path: Path, mime_type: str | None = None) -> tuple[types.Part, int]:
+    """Build a Gemini Part for an image/PDF, downscaling large photos to keep batches well under 20 MB."""
+    mime = (mime_type or _guess_image_mime(path)).split(";", 1)[0].strip().lower()
+    if mime != "application/pdf":
+        size = path.stat().st_size
+        if size > MAX_INLINE_IMAGE_BYTES or mime in {"image/bmp", "image/heic", "image/heif"}:
+            scaled = _downscale_image_bytes(path)
+            if scaled is not None:
+                return types.Part.from_bytes(data=scaled, mime_type="image/jpeg"), len(scaled)
+    data = path.read_bytes()
+    return types.Part.from_bytes(data=data, mime_type=mime), len(data)
+
+
 def image_part(path: Path, mime_type: str | None = None) -> types.Part:
-    mime = mime_type or _guess_image_mime(path)
-    return types.Part.from_bytes(data=path.read_bytes(), mime_type=mime)
+    part, _ = prepare_vision_part(path, mime_type)
+    return part
 
 
 def _guess_image_mime(path: Path) -> str:
@@ -91,8 +157,11 @@ def _guess_image_mime(path: Path) -> str:
         ".png": "image/png",
         ".webp": "image/webp",
         ".gif": "image/gif",
+        ".heic": "image/heic",
+        ".heif": "image/heif",
+        ".bmp": "image/bmp",
         ".pdf": "application/pdf",
-    }.get(ext, "image/jpeg")
+    }.get(ext, "")
 
 
 def group_gradium_timestamps(tokens: list[Any], full_text: str = "") -> list[dict]:
@@ -192,9 +261,58 @@ def transcribe_audio_gradium(wav_path: Path, language: str = "en,de") -> list[di
     return group_gradium_timestamps(res.text_with_timestamps, res.text)
 
 
+def _compress_audio_mp3(audio_path: Path) -> bytes | None:
+    """Compress long WAV audio to 16 kHz mono 32 kbps MP3 (~240 KB/min) for Gemini fallback."""
+    res = subprocess.run(
+        [
+            "ffmpeg",
+            "-v",
+            "error",
+            "-i",
+            str(audio_path),
+            "-vn",
+            "-ac",
+            "1",
+            "-ar",
+            "16000",
+            "-c:a",
+            "libmp3lame",
+            "-b:a",
+            "32k",
+            "-f",
+            "mp3",
+            "pipe:1",
+        ],
+        capture_output=True,
+        check=False,
+    )
+    if res.returncode == 0 and len(res.stdout) > 200:
+        return res.stdout
+    return None
+
+
 def transcribe_audio_gemini(audio_path: Path, mime_type: str = "audio/wav") -> list[dict]:
     """Fallback multimodal audio transcription using Gemini when Gradium is unavailable."""
-    part = types.Part.from_bytes(data=audio_path.read_bytes(), mime_type=mime_type)
+    audio_bytes: bytes
+    send_mime = mime_type
+    if audio_path.stat().st_size > MAX_INLINE_AUDIO_BYTES:
+        compressed = _compress_audio_mp3(audio_path)
+        if compressed is not None:
+            audio_bytes = compressed
+            send_mime = "audio/mp3"
+        else:
+            audio_bytes = audio_path.read_bytes()
+    else:
+        audio_bytes = audio_path.read_bytes()
+
+    uploaded_file: Any = None
+    client = _gemini_client()
+    if len(audio_bytes) > 18 * 1024 * 1024:
+        uploaded_file = client.files.upload(file=str(audio_path))
+        part: Any = uploaded_file
+    else:
+        part = types.Part.from_bytes(data=audio_bytes, mime_type=send_mime)
+
     prompt = (
         "Transcribe this residential solar/heat-pump site-visit audio verbatim with accurate start_s and end_s "
         "timestamps in seconds. Keep the original spoken language (English or German). "
@@ -202,12 +320,19 @@ def transcribe_audio_gemini(audio_path: Path, mime_type: str = "audio/wav") -> l
         f"Domain terms to spell accurately: {DOMAIN_KEYWORDS}. "
         "If there is no speech (only ambient noise/silence), return an empty segments list."
     )
-    out = generate_structured(
-        system_instruction="You are an accurate verbatim speech-to-text transcriber.",
-        contents=[part, prompt],
-        response_model=_GeminiTranscriptOut,
-        temperature=0.0,
-    )
+    try:
+        out = generate_structured(
+            system_instruction="You are an accurate verbatim speech-to-text transcriber.",
+            contents=[part, prompt],
+            response_model=_GeminiTranscriptOut,
+            temperature=0.0,
+        )
+    finally:
+        if uploaded_file is not None and getattr(uploaded_file, "name", None):
+            try:
+                client.files.delete(name=uploaded_file.name)
+            except Exception:  # noqa: BLE001
+                pass
     return [
         {
             "segment_id": f"seg_{i:04d}",

@@ -327,3 +327,20 @@ def test_photo_quality_requires_multiple_angles_and_relevant_photos():
     assert by_item[resolver.ID_QUALITY_PV].status == "needs_human"
     assert len(by_item[resolver.ID_QUALITY_PV].value["options"]) == 3
     assert resolver.ID_QUALITY_HP not in by_item
+
+
+def test_vision_mime_filter_and_streaming_upload_limit(tmp_path):
+    from io import BytesIO
+    import pytest
+
+    assert llm.is_vision_supported(tmp_path / "photo.jpg", "image/jpeg")
+    assert llm.is_vision_supported(tmp_path / "doc.pdf", "application/pdf")
+    assert not llm.is_vision_supported(tmp_path / "data.csv", "text/csv")
+    assert not llm.is_vision_supported(tmp_path / "vec.svg", "image/svg+xml")
+    assert not llm.is_vision_supported(tmp_path / "blob.bin", "application/octet-stream")
+
+    with pytest.raises(OverflowError):
+        storage.save_upload_stream("visit_limit_test", "m1", "big.bin", BytesIO(b"x" * 2048), max_bytes=1024, chunk_size=512)
+    # Partial file must be cleaned up on overflow
+    visit_dir = storage.visit_upload_dir("visit_limit_test")
+    assert list(visit_dir.glob("m1_*")) == []

@@ -11,6 +11,7 @@ Stages (matching docs/concept.md §6):
 
 from collections.abc import Callable
 from dataclasses import dataclass, field
+import hashlib
 import logging
 from pathlib import Path
 import subprocess
@@ -176,6 +177,7 @@ class _FlagVerificationOut(BaseModel):
 class RunContext:
     visit_id: str
     products: list[str] | None = None
+    customer: str = ""
     extracted_audio: dict[str, Path] = field(default_factory=dict)  # clip_media_id -> wav path
     speaker_roles: dict[str, str] = field(default_factory=dict)
     vision_analyses: list[_ImageAnalysisOut] = field(default_factory=list)
@@ -430,11 +432,11 @@ def stage_spaces(store: Store, ctx: RunContext) -> str:
         if m.kind not in ("photo", "frame"):
             continue
         path = storage.resolve_media_path(m)
-        if path is not None:
+        if path is not None and llm.is_vision_supported(path, m.mime or None):
             visual_media.append((m, path))
 
     if not visual_media:
-        raise SkippedStage("No photos or video frames uploaded (transcript-only visit)")
+        raise SkippedStage("No supported photos or video frames uploaded (transcript-only visit)")
 
     # Cap total frames sent to Gemini to keep latency predictable (keep all uploaded photos + up to 16 frames)
     photos = [(m, p) for m, p in visual_media if m.kind == "photo"]
@@ -455,10 +457,36 @@ def stage_spaces(store: Store, ctx: RunContext) -> str:
     slot_catalog = checklist.serialize_image_slots_for_prompt()
     text_schema = checklist.serialize_text_fields_for_prompt()
 
-    batch_size = 12
+    # Downscale large photos and batch by BOTH count (<=12) and inline payload size (<=14 MB).
+    max_batch_items = 12
+    max_batch_bytes = 14 * 1024 * 1024
+    max_single_bytes = 18 * 1024 * 1024
+    batches: list[list[tuple[Media, Path, Any]]] = []
+    cur_batch: list[tuple[Media, Path, Any]] = []
+    cur_bytes = 0
+    for m, p in selected:
+        try:
+            part, nbytes = llm.prepare_vision_part(p, m.mime or None)
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("Skipping unreadable visual media %s: %s", m.media_id, exc)
+            continue
+        if nbytes > max_single_bytes:
+            logger.warning("Skipping oversized visual media %s (%d bytes)", m.media_id, nbytes)
+            continue
+        if cur_batch and (len(cur_batch) >= max_batch_items or cur_bytes + nbytes > max_batch_bytes):
+            batches.append(cur_batch)
+            cur_batch = []
+            cur_bytes = 0
+        cur_batch.append((m, p, part))
+        cur_bytes += nbytes
+    if cur_batch:
+        batches.append(cur_batch)
+
+    if not batches:
+        raise SkippedStage("No readable photos or video frames within inline size limit")
+
     all_analyses: list[_ImageAnalysisOut] = []
-    for start in range(0, len(selected), batch_size):
-        batch = selected[start : start + batch_size]
+    for batch in batches:
         manifest = [
             {
                 "media_id": m.media_id,
@@ -466,12 +494,10 @@ def stage_spaces(store: Store, ctx: RunContext) -> str:
                 "kind": m.kind,
                 "ts_s": (m.meta or {}).get("ts_s"),
             }
-            for m, p in batch
+            for m, p, _ in batch
         ]
         prompt_text = prompts.vision_analysis_prompt(manifest, slot_catalog, text_schema, tx_ctx)
-        contents: list[Any] = [prompt_text]
-        for m, p in batch:
-            contents.append(llm.image_part(p, m.mime or None))
+        contents: list[Any] = [prompt_text, *(part for _, _, part in batch)]
         out = llm.generate_structured(
             system_instruction=prompts.VISION_ANALYSIS_SYSTEM,
             contents=contents,
@@ -678,6 +704,7 @@ def stage_checklist(store: Store, ctx: RunContext) -> str:
             text_fields_schema=text_schema,
             slot_catalog=slot_catalog,
             products_hint=ctx.products,
+            customer_hint=ctx.customer,
         )
         extracted = llm.generate_structured(
             system_instruction=prompts.FACT_EXTRACTION_SYSTEM,
@@ -778,7 +805,7 @@ def stage_checklist(store: Store, ctx: RunContext) -> str:
                 temperature=0.1,
                 thinking_budget=512,
             )
-            for idx, cf in enumerate(verified.additional_flags[:8]):
+            for cf in verified.additional_flags[:8]:
                 fid = checklist.resolve_item_id(cf.item_id)
                 if not fid:
                     continue
@@ -786,25 +813,49 @@ def stage_checklist(store: Store, ctx: RunContext) -> str:
                 pid = ""
                 if item["type"] == "Image":
                     pid = checklist.resolve_part_id(fid, cf.part_id) or (item["parts"][0]["id"] if item.get("parts") else "")
+                msg = cf.message[:260]
+                sig = hashlib.sha1(f"{fid}:{pid}:{cf.kind}:{msg.strip().lower()}".encode()).hexdigest()[:10]
                 extra_flags.append(
                     resolver.ProposedFlag(
-                        flag_id=f"flag_ai_{fid[:8]}_{idx}",
+                        flag_id=f"flag_ai_{fid[:8]}_{sig}",
                         item_id=fid,
                         part_id=pid,
                         severity=cf.severity,
                         kind=cf.kind,
-                        message=cf.message[:260],
+                        message=msg,
                     )
                 )
         except Exception as exc:  # noqa: BLE001
             logger.warning("Flag verification pass failed (keeping deterministic flags): %s", exc)
 
-    # Step 4d: Persist curated flags in one batch first (so db._recheck_flags_bulk keeps them over generic auto flags),
-    # then persist all field suggestions!
+    # Step 4d: Reconcile curated flags on re-runs: close stale open curated flags from prior runs,
+    # never reopen a flag a human already resolved on a human-corrected field, then persist field suggestions.
     all_flags = res.flags + extra_flags
+    existing_flags = store.flags(ctx.visit_id, open_only=False)
+    existing_by_id = {f.flag_id: f for f in existing_flags}
+    human_fields = {(f.item_id, f.part_id) for f in store.fields(ctx.visit_id) if f.current.source == "human"}
+    new_flag_ids = {fl.flag_id for fl in all_flags}
+
+    stale_flags = [
+        f
+        for f in existing_flags
+        if not f.resolved and not f.flag_id.startswith("auto_") and f.flag_id not in new_flag_ids
+    ]
+    if stale_flags:
+        store.resolve_flags(ctx.visit_id, stale_flags)
+
+    flags_to_insert = [
+        fl
+        for fl in all_flags
+        if not (
+            (prev := existing_by_id.get(fl.flag_id)) is not None
+            and prev.resolved
+            and (fl.item_id, fl.part_id) in human_fields
+        )
+    ]
     store.add_flags(
         ctx.visit_id,
-        [(fl.flag_id, fl.item_id, fl.part_id, fl.severity, fl.kind, fl.message) for fl in all_flags],
+        [(fl.flag_id, fl.item_id, fl.part_id, fl.severity, fl.kind, fl.message) for fl in flags_to_insert],
     )
 
     store.add_suggestions(ctx.visit_id, res.suggestions)
@@ -930,15 +981,27 @@ def start_run(store: Store, visit_id: str) -> str | None:
         raise
 
 
-def run(store: Store, visit_id: str, run_id: str, products: list[str] | None = None) -> None:
+def run(
+    store: Store,
+    visit_id: str,
+    run_id: str,
+    products: list[str] | None = None,
+    customer: str = "",
+) -> None:
     try:
-        _run(store, visit_id, run_id, products=products)
+        _run(store, visit_id, run_id, products=products, customer=customer)
     finally:
         ACTIVE.discard(visit_id)
 
 
-def _run(store: Store, visit_id: str, run_id: str, products: list[str] | None = None) -> None:
-    ctx = RunContext(visit_id=visit_id, products=products)
+def _run(
+    store: Store,
+    visit_id: str,
+    run_id: str,
+    products: list[str] | None = None,
+    customer: str = "",
+) -> None:
+    ctx = RunContext(visit_id=visit_id, products=products, customer=customer)
     failed = False
     for key, _, fn, required in STAGES:
         store.add_event(visit_id, run_id, key, "running")

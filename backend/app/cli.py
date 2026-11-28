@@ -92,7 +92,12 @@ def seed(s: Store, visit_id: str = DEMO_VISIT) -> None:
     print(f"seeded {visit_id}: {len(demo['fields'])} fields, {len(demo['flags'])} flags")
 
 
-def process_files(s: Store, paths: list[str], address: str = "CLI Site Visit") -> None:
+def process_files(
+    s: Store,
+    paths: list[str],
+    address: str = "CLI Site Visit",
+    products: list[str] | None = None,
+) -> None:
     visit = s.create_visit(address, "imported")
     for raw in paths:
         p = Path(raw).resolve()
@@ -100,23 +105,25 @@ def process_files(s: Store, paths: list[str], address: str = "CLI Site Visit") -
             raise SystemExit(f"file not found: {raw}")
         kind, mime = storage.classify_upload(p.name)
         mid = new_id("media")
+        data = p.read_bytes()
+        saved = storage.save_upload(visit.visit_id, mid, p.name, data)
         m = s.add_media(
             visit.visit_id,
             MediaCreate(
                 kind=kind,
                 uri=f"/api/media/{visit.visit_id}/{mid}",
                 mime=mime,
-                meta={"local_path": str(p), "filename": p.name},
+                meta={"local_path": str(saved), "filename": p.name, "size_bytes": len(data)},
             ),
             media_id=mid,
         )
         if kind == "transcript":
-            segs = storage.parse_transcript_bytes(p.read_bytes(), p.name)
+            segs = storage.parse_transcript_bytes(data, p.name)
             if segs:
                 s.add_transcript_segments(visit.visit_id, m.media_id, segs)
     run_id = pipeline.start_run(s, visit.visit_id)
     assert run_id is not None
-    pipeline.run(s, visit.visit_id, run_id)
+    pipeline.run(s, visit.visit_id, run_id, products=products)
     fields = s.fields(visit.visit_id)
     flags = s.flags(visit.visit_id, open_only=True)
     filled = sum(1 for f in fields if f.current.status == "filled")

@@ -190,3 +190,23 @@ def test_upload_invalid_transcript_returns_422_without_partial_writes(client):
     # Entire batch rolled back: neither media nor transcript segments saved
     assert client.get(f"/api/visits/{vid}/media").json() == []
     assert client.get(f"/api/visits/{vid}/transcript").json() == []
+
+
+def test_facts_latest_run_only_and_flag_reconciliation(client):
+    from app.models import FactRecord
+
+    store = app.dependency_overrides[db.store]()
+    vid = client.post("/api/visits", json={"address": "Rerunstraße 9"}).json()["visit_id"]
+
+    # Two sequential fact batches -> GET /facts returns only the latest batch (no duplicates)
+    store.add_facts(vid, [FactRecord(item_id=CABINET, value={"text": "run1"}, quote="run1")])
+    store.add_facts(vid, [FactRecord(item_id=CABINET, value={"text": "run2"}, quote="run2")])
+    facts = client.get(f"/api/visits/{vid}/facts").json()
+    assert [f["quote"] for f in facts] == ["run2"]
+
+    # Stale curated flags can be resolved cleanly
+    store.add_flags(vid, [("flag_old_stale", CABINET, "", "review", "overlooked", "Old flag")])
+    open_before = store.flags(vid, open_only=True)
+    assert any(f.flag_id == "flag_old_stale" for f in open_before)
+    store.resolve_flags(vid, open_before)
+    assert store.flags(vid, open_only=True) == []

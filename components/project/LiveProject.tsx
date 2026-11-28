@@ -98,6 +98,12 @@ export default function LiveProject({ id, world, initialView }: { id: string; wo
 
   useEffect(() => { load(); }, [load]);
 
+  useEffect(() => {
+    if (!visit || (visit.status !== "processing" && visit.status !== "created")) return;
+    const timer = setInterval(() => { load(); }, 2500);
+    return () => clearInterval(timer);
+  }, [visit?.status, load]);
+
   const byKey = useMemo(() => {
     const map = new Map<string, RemoteField>();
     for (const f of checklist?.fields ?? []) map.set(`${f.item_id}:${f.part_id}`, f);
@@ -622,7 +628,7 @@ function LiveRecordingTab({
           {transcript.map((l) => {
             const playable = clipIds.has(l.media_id);
             return (
-              <div key={l.segment_id} className="line line">
+              <div key={`${l.media_id}:${l.segment_id}`} className="line">
                 <span className={"avatar sm " + (l.speaker || "homeowner").toLowerCase().split(" ")[0]}>{(l.speaker || "?")[0]}</span>
                 <div>
                   <div className="line-head">

@@ -5,6 +5,7 @@ import math
 import mimetypes
 from pathlib import Path
 import re
+from typing import BinaryIO
 
 from .config import REPO_ROOT, get_settings
 from .models import Media, MediaKind
@@ -72,6 +73,35 @@ def save_upload(visit_id: str, media_id: str, filename: str, data: bytes) -> Pat
     dest = visit_upload_dir(visit_id) / f"{safe_filename(media_id)}_{safe_filename(filename)}"
     dest.write_bytes(data)
     return dest
+
+
+def save_upload_stream(
+    visit_id: str,
+    media_id: str,
+    filename: str,
+    src: BinaryIO,
+    max_bytes: int,
+    chunk_size: int = 1024 * 1024,
+) -> tuple[Path, int]:
+    """Stream an upload to disk in chunks, enforcing max_bytes without buffering the whole file in RAM."""
+    dest = visit_upload_dir(visit_id) / f"{safe_filename(media_id)}_{safe_filename(filename)}"
+    total = 0
+    try:
+        with dest.open("wb") as out:
+            while True:
+                chunk = src.read(chunk_size)
+                if not chunk:
+                    break
+                total += len(chunk)
+                if total > max_bytes:
+                    raise OverflowError(f"file {filename} exceeds upload limit")
+                out.write(chunk)
+    except BaseException:
+        dest.unlink(missing_ok=True)
+        raise
+    if total == 0:
+        dest.unlink(missing_ok=True)
+    return dest, total
 
 
 def resolve_media_path(media: Media, *, for_http: bool = False) -> Path | None:

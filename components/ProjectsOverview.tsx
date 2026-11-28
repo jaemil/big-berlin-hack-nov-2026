@@ -30,8 +30,8 @@ export default function ProjectsOverview() {
   const all: Project[] = useMemo(() => {
     const remoteById = new Map(remoteVisits.map((v) => [v.visit_id, v]));
     const seen = new Set<string>();
-    const fromRuns: Project[] = runs.map((r) => {
-      const id = r.visitId ?? r.id;
+    const fromRuns: Project[] = runs.filter((r) => Boolean(r.visitId)).map((r) => {
+      const id = r.visitId!;
       seen.add(id);
       const remote = remoteById.get(id);
       const isProcessing = remote ? remote.status === "processing" || remote.status === "created" : !r.finished;

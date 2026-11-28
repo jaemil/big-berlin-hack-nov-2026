@@ -201,15 +201,17 @@ def fact_extraction_prompt(
     text_fields_schema: str,
     slot_catalog: str,
     products_hint: list[str] | None = None,
+    customer_hint: str = "",
 ) -> str:
     roles_txt = ", ".join(f"{k} = {v}" for k, v in speaker_roles.items()) or "Inferred per segment"
     hint_txt = f"\nUser-selected product scope hint: {', '.join(products_hint)}" if products_hint else ""
+    customer_txt = f"\nUser-provided customer hint: {customer_hint}" if customer_hint else ""
     transcript_lines = []
     for i, s in enumerate(segments):
         sp = s.get("speaker") or "Unknown"
         role = speaker_roles.get(sp, sp)
         transcript_lines.append(f"[{i}] ({s.get('start_s', 0):.1f}s) {sp} [{role}]: {s.get('text', '')}")
-    return f"""Speaker roles: {roles_txt}{hint_txt}
+    return f"""Speaker roles: {roles_txt}{hint_txt}{customer_txt}
 
 Checklist Text/Choice Fields (use exact 8-char `item_id` and `option_id` values):
 {text_fields_schema}
