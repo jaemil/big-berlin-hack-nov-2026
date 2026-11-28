@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useContext, useState, type ReactNode } from "react";
-import { LayoutDashboard, ScanLine, Settings } from "lucide-react";
+import { LayoutDashboard, ScanLine, Settings, Video } from "lucide-react";
 import { Drawer, useSaved } from "./Shared";
 
 const Profile = createContext({ name: "Surveyor", openSettings: () => {} });
@@ -31,6 +31,9 @@ export default function AppShell({ children }: { children: ReactNode }) {
             </Link>
             <Link href="/record" aria-label="Capture" title="Capture" aria-current={path === "/record" ? "page" : undefined}>
               <ScanLine /><span>Capture</span>
+            </Link>
+            <Link href="/upload" aria-label="Upload video" title="Upload video" aria-current={path === "/upload" ? "page" : undefined}>
+              <Video /><span>Upload video</span>
             </Link>
           </nav>
           <button className="settings-link" aria-label="Settings" title="Settings" onClick={openSettings}>

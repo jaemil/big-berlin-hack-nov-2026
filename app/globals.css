@@ -992,3 +992,18 @@ dialog.expanded .detail-photo {
   .walk-pad { gap: 1px; grid-template-columns: repeat(3, 36px); }
   .walk-pad button { height: 36px; }
 }
+
+.upload-page { max-width: 640px; }
+.upload-card, .upload-job { padding: 20px; }
+.upload-card form { gap: 14px; }
+.upload-card .warning { margin-top: 12px; }
+.upload-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: end; font-size: 14px; }
+.upload-note { margin: 14px 2px 0; color: var(--muted); font-size: 13px; }
+.upload-jobs { display: grid; gap: 12px; margin-top: 18px; }
+.upload-job { display: grid; gap: 9px; }
+.upload-job-head { display: flex; align-items: center; gap: 12px; }
+.upload-job-head h2 { min-width: 0; overflow-wrap: anywhere; font-size: 17px; }
+.upload-job code { font-size: 12px; overflow-wrap: anywhere; }
+.upload-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
+.upload-actions .primary, .upload-actions .secondary { padding: 8px 13px; }
+@media (max-width: 720px) { .upload-fields { grid-template-columns: 1fr; } }
