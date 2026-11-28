@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, ChevronRight, Loader2, Plus, Search, Sparkles } from "lucide-react";
 import { projects, stageLabel, type Project, type Stage } from "../lib/demo";
+import { listVisits, VISIT_ID, type RemoteVisit } from "../lib/backend";
 import { useReview } from "./useReview";
 import { useRuns } from "./runs";
 import { Bar } from "./ui";
@@ -18,19 +19,47 @@ const tabs: { id: Stage | "all"; label: string }[] = [
 export default function ProjectsOverview() {
   const review = useReview();
   const [runs] = useRuns();
+  const [remoteVisits, setRemoteVisits] = useState<RemoteVisit[]>([]);
   const [tab, setTab] = useState<Stage | "all">("all");
   const [query, setQuery] = useState("");
 
+  useEffect(() => {
+    listVisits().then(setRemoteVisits, () => {});
+  }, []);
+
   const all: Project[] = useMemo(() => {
-    const fromRuns: Project[] = runs.map((r) => ({
-      id: r.id, customer: r.customer || "New site visit", address: r.address || "Address from recording", city: "",
-      products: r.products, stage: r.finished ? "review" : "processing", visit: new Date(r.started).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }),
-      consultant: "You", thumb: r.thumb ?? "/rooms/utility/overview.webp", rooms: r.finished ? 2 : 0, progress: r.finished ? 100 : 40,
-    }));
-    return [...fromRuns, ...projects].map((p) =>
+    const remoteById = new Map(remoteVisits.map((v) => [v.visit_id, v]));
+    const seen = new Set<string>();
+    const fromRuns: Project[] = runs.map((r) => {
+      const id = r.visitId ?? r.id;
+      seen.add(id);
+      const remote = remoteById.get(id);
+      const isProcessing = remote ? remote.status === "processing" || remote.status === "created" : !r.finished;
+      return {
+        id, customer: r.customer || "Site visit", address: remote?.address || r.address || "Address from recording", city: "",
+        products: r.products, stage: isProcessing ? "processing" : "review",
+        visit: new Date(remote?.created_at ?? r.started).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }),
+        consultant: "You", thumb: r.thumb ?? "/rooms/utility/overview.webp", rooms: isProcessing ? 0 : 2, progress: isProcessing ? 40 : 100,
+      };
+    });
+    const fromBackend: Project[] = remoteVisits
+      .filter((v) => v.visit_id !== VISIT_ID && !seen.has(v.visit_id))
+      .map((v) => ({
+        id: v.visit_id,
+        customer: "Site visit",
+        address: v.address,
+        city: "",
+        products: ["PV", "Heat pump"],
+        stage: v.status === "processing" || v.status === "created" ? "processing" : "review",
+        visit: new Date(v.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }),
+        consultant: "Agent",
+        thumb: "/rooms/utility/overview.webp",
+        rooms: 0,
+      }));
+    return [...fromRuns, ...fromBackend, ...projects].map((p) =>
       p.demo ? { ...p, done: review.done, total: review.total, flags: review.openFlags.length, stage: review.ready ? "ready" : "review" } : p,
     );
-  }, [runs, review.done, review.total, review.openFlags.length, review.ready]);
+  }, [runs, remoteVisits, review.done, review.total, review.openFlags.length, review.ready]);
 
   const visible = all.filter((p) => (tab === "all" || p.stage === tab) &&
     `${p.customer} ${p.address} ${p.city}`.toLowerCase().includes(query.trim().toLowerCase()));
@@ -101,7 +130,7 @@ function Stat({ label, value, hint, tone }: { label: string; value: number; hint
 }
 
 function Row({ p, run }: { p: Project; run: boolean }) {
-  const href = run ? `/agent?run=${p.id}` : `/projects/${p.id}`;
+  const href = p.stage === "processing" && run ? `/agent?run=${encodeURIComponent(p.id)}` : `/projects/${encodeURIComponent(p.id)}`;
   return (
     <Link href={href} className={"ptable-row" + (p.demo ? " featured" : "")} role="row">
       <span className="cust" role="cell">

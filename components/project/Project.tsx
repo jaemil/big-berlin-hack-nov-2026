@@ -12,6 +12,7 @@ import ChecklistView from "./ChecklistView";
 import RecordingView from "./RecordingView";
 import ProposalView from "./ProposalView";
 import FieldSheet from "./FieldSheet";
+import LiveProject from "./LiveProject";
 
 export type View = "rooms" | "checklist" | "recording" | "proposal";
 export type Nav = {
@@ -30,10 +31,10 @@ const views: { id: View; label: string; Icon: typeof Box }[] = [
 ];
 
 export default function Project({ id, world, initialView }: { id: string; world: World; initialView?: string }) {
+  if (id === DEMO_PROJECT) return <DemoProject world={world} initialView={initialView} />;
   const project = projects.find((p) => p.id === id);
-  if (!project) return <main className="page"><h1>Project not found</h1><Link className="btn" href="/projects">Back to projects</Link></main>;
-  if (id !== DEMO_PROJECT) return <ProjectStub id={id} />;
-  return <DemoProject world={world} initialView={initialView} />;
+  if (project) return <ProjectStub id={id} />;
+  return <LiveProject id={id} world={world} initialView={initialView} />;
 }
 
 function DemoProject({ world, initialView }: { world: World; initialView?: string }) {

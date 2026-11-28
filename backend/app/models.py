@@ -25,6 +25,11 @@ class VisitCreate(BaseModel):
     source: Literal["scripted", "recorded", "imported"] = "recorded"
 
 
+class ProcessRequest(BaseModel):
+    products: list[str] | None = None
+    customer: str = ""
+
+
 class Visit(BaseModel):
     visit_id: str
     address: str
@@ -55,6 +60,18 @@ class TranscriptSegment(BaseModel):
     end_s: float
     speaker: str = ""
     text: str
+
+
+class FactRecord(BaseModel):
+    fact_id: str = ""
+    item_id: str
+    part_id: str = ""
+    value: Any = None
+    quote: str = ""
+    speaker: str = ""
+    media_id: str = ""
+    ts_s: float | None = None
+    confidence: float = 0.5
 
 
 class FieldSuggestion(BaseModel):

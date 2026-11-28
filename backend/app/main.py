@@ -1,19 +1,22 @@
 from typing import Annotated
 
-from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Query
+from fastapi import BackgroundTasks, Body, Depends, FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 
-from . import checklist, pipeline
-from .config import get_settings
-from .db import Store, store
+from . import checklist, pipeline, storage
+from .config import REPO_ROOT, get_settings
+from .db import Store, new_id, store
 from .models import (
     Checklist,
     Correction,
+    FactRecord,
     FieldResult,
     FieldSuggestion,
     FieldVersion,
     Media,
     MediaCreate,
+    ProcessRequest,
     Progress,
     StageProgress,
     TranscriptSegment,
@@ -30,6 +33,8 @@ app.add_middleware(
 )
 
 StoreDep = Annotated[Store, Depends(store)]
+
+MAX_UPLOAD_BYTES = 250 * 1024 * 1024  # 250 MB per file
 
 
 def visit_or_404(s: Store, visit_id: str) -> Visit:
@@ -67,7 +72,100 @@ def get_visit(visit_id: str, s: StoreDep) -> Visit:
 @app.post("/api/visits/{visit_id}/media", status_code=201)
 def add_media(visit_id: str, body: MediaCreate, s: StoreDep) -> Media:
     visit_or_404(s, visit_id)
-    return s.add_media(visit_id, body)
+    # Public callers must not register arbitrary server filesystem paths.
+    safe_meta = {k: v for k, v in (body.meta or {}).items() if k != "local_path"}
+    return s.add_media(visit_id, body.model_copy(update={"meta": safe_meta}))
+
+
+@app.post("/api/visits/{visit_id}/upload", status_code=201)
+async def upload_media(
+    visit_id: str,
+    s: StoreDep,
+    files: list[UploadFile] = File(...),
+) -> list[Media]:
+    """Upload one or more visit files (video, audio, photos, or transcript JSON/TXT/VTT)."""
+    visit_or_404(s, visit_id)
+    # Validate the entire batch before writing any file or ClickHouse row.
+    staged: list[tuple[str, str, str, bytes, list[dict] | None]] = []
+    for up in files:
+        data = await up.read()
+        if not data:
+            continue
+        if len(data) > MAX_UPLOAD_BYTES:
+            raise HTTPException(413, f"file {up.filename} exceeds upload limit")
+        filename = up.filename or "upload"
+        kind, mime = storage.classify_upload(filename, up.content_type)
+        segs: list[dict] | None = None
+        if kind == "transcript":
+            try:
+                segs = storage.parse_transcript_bytes(data, filename, strict=True)
+            except ValueError as exc:
+                raise HTTPException(422, f"{filename}: {exc}") from exc
+        staged.append((filename, kind, mime, data, segs))
+
+    created: list[Media] = []
+    for filename, kind, mime, data, segs in staged:
+        media_id = new_id("media")
+        path = storage.save_upload(visit_id, media_id, filename, data)
+        media = s.add_media(
+            visit_id,
+            MediaCreate(
+                kind=kind,  # type: ignore[arg-type]
+                uri=f"/api/media/{visit_id}/{media_id}",
+                mime=mime,
+                meta={"local_path": str(path), "filename": filename, "size_bytes": len(data)},
+            ),
+            media_id=media_id,
+        )
+        if segs:
+            s.add_transcript_segments(visit_id, media.media_id, segs)
+        created.append(media)
+    return created
+
+
+@app.post("/api/visits/{visit_id}/attach-demo", status_code=201)
+def attach_demo_media(visit_id: str, s: StoreDep) -> list[Media]:
+    """Attach the repository's sample heat-pump recording and utility photos so the real pipeline runs on them."""
+    visit_or_404(s, visit_id)
+    demo_assets: list[tuple[str, str, str, str]] = [
+        ("clip", "public/media/site-visit.mp4", "video/mp4", "technical_room"),
+        ("clip", "public/media/utility-walkin.mp4", "video/mp4", "boiler_room"),
+        ("photo", "public/rooms/utility/meter-cabinet.webp", "image/webp", "meter_cabinet"),
+        ("photo", "public/rooms/utility/left-wall.webp", "image/webp", "boiler_room"),
+        ("photo", "public/rooms/utility/connection-box.webp", "image/webp", "meter_cabinet"),
+    ]
+    created: list[Media] = []
+    for kind, rel, mime, space in demo_assets:
+        full = REPO_ROOT / rel
+        if not full.is_file():
+            continue
+        media_id = new_id("media")
+        created.append(
+            s.add_media(
+                visit_id,
+                MediaCreate(
+                    kind=kind,  # type: ignore[arg-type]
+                    uri=f"/api/media/{visit_id}/{media_id}",
+                    mime=mime,
+                    space=space,
+                    meta={"local_path": str(full), "filename": full.name, "sample": True},
+                ),
+                media_id=media_id,
+            )
+        )
+    return created
+
+
+@app.get("/api/media/{visit_id}/{media_id}")
+def serve_media(visit_id: str, media_id: str, s: StoreDep) -> FileResponse:
+    visit_or_404(s, visit_id)
+    media = s.get_media(visit_id, media_id)
+    if media is None:
+        raise HTTPException(404, f"media {media_id} not found")
+    path = storage.resolve_media_path(media, for_http=True)
+    if path is None:
+        raise HTTPException(404, f"media file for {media_id} is not available locally")
+    return FileResponse(path, media_type=media.mime or None, filename=path.name)
 
 
 @app.get("/api/visits/{visit_id}/media")
@@ -80,6 +178,12 @@ def list_media(visit_id: str, s: StoreDep, kind: str | None = None) -> list[Medi
 def list_scenes(visit_id: str, s: StoreDep) -> list[Media]:
     visit_or_404(s, visit_id)
     return s.list_media(visit_id, "splat")
+
+
+@app.get("/api/visits/{visit_id}/facts")
+def list_facts(visit_id: str, s: StoreDep) -> list[FactRecord]:
+    visit_or_404(s, visit_id)
+    return s.list_facts(visit_id)
 
 
 @app.post("/api/visits/{visit_id}/media/{media_id}/segments", status_code=201)
@@ -98,7 +202,12 @@ def transcript(visit_id: str, s: StoreDep) -> list[dict]:
 
 
 @app.post("/api/visits/{visit_id}/process", status_code=202)
-def process(visit_id: str, s: StoreDep, tasks: BackgroundTasks) -> Progress:
+def process(
+    visit_id: str,
+    s: StoreDep,
+    tasks: BackgroundTasks,
+    body: ProcessRequest | None = Body(default=None),
+) -> Progress:
     visit_or_404(s, visit_id)
     run_id = pipeline.start_run(s, visit_id)
     if run_id is None:
@@ -109,7 +218,7 @@ def process(visit_id: str, s: StoreDep, tasks: BackgroundTasks) -> Progress:
         # The background task never starts on an error response; free the visit.
         pipeline.ACTIVE.discard(visit_id)
         raise
-    tasks.add_task(pipeline.run, s, visit_id, run_id)
+    tasks.add_task(pipeline.run, s, visit_id, run_id, body.products if body else None)
     return result
 
 
