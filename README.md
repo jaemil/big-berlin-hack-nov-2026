@@ -45,6 +45,8 @@ uv run uvicorn app.main:app --reload     # http://localhost:8000/docs
 uv run pytest -q                         # runs against a throwaway database, dropped afterwards
 ```
 
+With the backend on port 8000, `npm run dev` proxies `/api/*` to it (`BACKEND_URL`), and `/workspace` loads checklist statuses from ClickHouse and saves corrections there. Without the backend, the workspace falls back to the scripted local data.
+
 All tables are append-only ([schema.sql](backend/app/schema.sql)). A human correction always outranks AI suggestions, including later reruns, and keeps the full history. Pipeline stages that aren't connected yet report `skipped`.
 
 ## Importing a world

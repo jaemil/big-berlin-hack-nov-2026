@@ -12,15 +12,56 @@ import {
 import Proposal from "./Proposal";
 import ScanViewer from "./ScanViewer";
 import WorkspaceTools, { type RoomId } from "./WorkspaceTools";
+import { useProfile } from "./AppShell";
 import type { World } from "../lib/world";
-type Edit = {
-  answer: string;
-  option?: string;
-  attachment?: string;
-  status: Status;
-};
+import {
+  fetchFields,
+  fieldKey,
+  saveCorrection,
+  toAnswer,
+  toValue,
+  type Answer as Edit,
+  type RemoteField,
+} from "../lib/backend";
 export default function Workspace({ world }: { world: World }) {
   const [edits, save] = useSaved<Record<string, Edit>>("copilot:review:v1", {});
+  // Checklist state from the backend: undefined while loading, null when unreachable.
+  // Without a backend value, the scripted fixture and local edits are used.
+  const [remote, setRemote] = useState<Record<string, RemoteField> | null>();
+  const { name } = useProfile();
+  useEffect(() => {
+    fetchFields().then(
+      // Corrections saved while loading are newer than the fetched checklist.
+      (fields) => setRemote((r) => ({ ...fields, ...r })),
+      (e) => {
+        console.warn("Backend unavailable, using local demo data", e);
+        setRemote((r) => r ?? null);
+      },
+    );
+  }, []);
+  const remoteFor = (f: Finding) => (f.itemId && remote?.[fieldKey(f.itemId, f.partId)]) || undefined;
+  const editFor = (f: Finding): Edit | undefined => {
+    const r = remoteFor(f);
+    if (r?.current.source !== "human") return r ? undefined : edits[f.key];
+    return toAnswer(r, (id) => optionsFor(f.itemId).find((o) => o.id === id)?.text);
+  };
+  const persist = (f: Finding, edit: Edit) => {
+    save((e) => ({ ...e, [f.key]: edit }));
+    if (remote === null || !f.itemId) return;
+    const key = fieldKey(f.itemId, f.partId);
+    saveCorrection(f.itemId, f.partId, toValue(f.itemId, edit), edit.status, name).then(
+      (field) => setRemote((r) => ({ ...r, [key]: field })),
+      (e) => {
+        console.error("Correction not saved to backend; keeping it locally", e);
+        // Drop the stale backend value so the local edit shows.
+        setRemote((r) => {
+          if (!r) return r;
+          const { [key]: _, ...rest } = r;
+          return rest;
+        });
+      },
+    );
+  };
   const [panel, open] = useState<string | null>(null),
     [photo, setPhoto] = useState("");
   const [room, setRoom] = useSaved<RoomId>("plenum:room", "scan");
@@ -45,8 +86,11 @@ export default function Workspace({ world }: { world: World }) {
     },
     [photo],
   );
-  const status = (f: Finding): Status =>
-    f.key === "box" && !photo ? "missing" : (edits[f.key]?.status ?? f.status);
+  const status = (f: Finding): Status => {
+    const r = remoteFor(f);
+    if (r) return r.current.status;
+    return f.key === "box" && !photo ? "missing" : (edits[f.key]?.status ?? f.status);
+  };
   const complete = checklist.filter((f) => status(f) === "filled").length;
   const selected = checklist.find((f) => f.key === panel);
   const sorted = [...checklist].sort(
@@ -109,23 +153,21 @@ export default function Workspace({ world }: { world: World }) {
         <FindingDetail
           key={selected.key}
           f={selected}
-          edit={edits[selected.key]}
+          edit={editFor(selected)}
           photo={selected.key === "box" ? photo : ""}
           close={() => open(null)}
           save={(edit) => {
-            save((e) => ({ ...e, [selected.key]: edit }));
+            persist(selected, edit);
             open(null);
           }}
           attach={(file) => {
             setPhoto(URL.createObjectURL(file));
-            save((e) => ({
-              ...e,
-              box: {
-                answer: file.name,
-                status: "filled",
-                attachment: file.name,
-              },
-            }));
+            // Only the file name is recorded; the photo itself stays in this tab.
+            persist(selected, {
+              answer: file.name,
+              status: "filled",
+              attachment: file.name,
+            });
           }}
         />
       )}
