@@ -3,26 +3,34 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  ArrowRight, AudioLines, Box, Check, CheckCircle2, ClipboardList, FileText, Film, Flag, ImageIcon,
-  Loader2, Sparkles, Trash2, UploadCloud, Users, Wand2,
+  AlertTriangle, ArrowRight, AudioLines, Box, Check, CheckCircle2, ClipboardList, FileText, Film, Flag, ImageIcon,
+  Loader2, Sparkles, Trash2, UploadCloud, Wand2,
 } from "lucide-react";
-import { DEMO_PROJECT, clips, flags, rooms as fixtureRooms, scanRoom, stamp, type Product } from "../lib/demo";
-
-const rooms = [scanRoom({ title: "", still: "/rooms/tech/room.webp" }), ...fixtureRooms];
+import { clips, stamp, type Product } from "../lib/demo";
+import { automatable, resolved } from "../lib/checklist";
+import {
+  attachDemoMedia, createVisit, fetchChecklist, fetchMedia, fetchProgress, fetchTranscript, startProcessing,
+  uploadVisitFiles, type RemoteChecklist, type RemoteMedia, type RemoteProgress, type RemoteTranscriptSegment,
+} from "../lib/backend";
 import { useRuns, type Run, type Source, type SourceKind } from "./runs";
-import { useReview } from "./useReview";
 import { Ring } from "./ui";
 
 const kindOf = (f: File): SourceKind | undefined =>
-  f.type.startsWith("video/") ? "video" : f.type.startsWith("audio/") ? "audio" : f.type.startsWith("image/") ? "photo"
-    : /\.(json|txt|vtt|srt)$/i.test(f.name) ? "transcript" : undefined;
+  f.type.startsWith("video/") ? "video"
+    : f.type.startsWith("audio/") ? "audio"
+    : f.type.startsWith("image/") || f.type === "application/pdf" || /\.pdf$/i.test(f.name) ? "photo"
+    : /\.(json|txt|md|vtt|srt)$/i.test(f.name) || f.type === "application/json" || f.type.startsWith("text/") ? "transcript"
+    : undefined;
+
 const KindIcon = { video: Film, audio: AudioLines, transcript: FileText, photo: ImageIcon };
 const size = (b: number) => (b > 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1e3))} KB`);
 
-async function inspect(f: File): Promise<Source | undefined> {
+type PendingSource = Source & { file?: File };
+
+async function inspect(f: File): Promise<PendingSource | undefined> {
   const kind = kindOf(f);
   if (!kind) return;
-  const src: Source = { name: f.name, kind, size: f.size };
+  const src: PendingSource = { name: f.name, kind, size: f.size, file: f };
   if (kind === "video" || kind === "audio") {
     src.duration = await new Promise<number | undefined>((done) => {
       const el = document.createElement(kind);
@@ -45,56 +53,103 @@ async function inspect(f: File): Promise<Source | undefined> {
   return src;
 }
 
-const demoSources: Source[] = clips.map((c) => ({
-  name: c.src.split("/").pop()!, kind: "video", size: { visit: 3_600_000, basement: 1_800_000, garden: 2_100_000 }[c.id], duration: c.duration, sample: true,
+const demoSources: PendingSource[] = clips.map((c) => ({
+  name: c.src.split("/").pop()!,
+  kind: "video",
+  size: { visit: 3_600_000, basement: 1_800_000, garden: 2_100_000 }[c.id] ?? 1_500_000,
+  duration: c.duration,
+  sample: true,
 }));
 
-// --- the simulated pipeline (mirrors docs/concept.md §6)
-type Step = { id: string; title: string; tech: string; ms: number; Icon: typeof Film; log: (r: Run) => string };
-const lineCount = clips.reduce((n, c) => n + c.lines.length, 0);
-const steps: Step[] = [
-  { id: "ingest", title: "Ingest recording", tech: "ffmpeg", ms: 1400, Icon: Film,
-    log: (r) => `${r.sources.length} sources · audio extracted · frames sampled at 2 fps` },
-  { id: "stt", title: "Transcribe conversation", tech: "Gradium", ms: 2200, Icon: AudioLines, log: () => `${lineCount} segments · English` },
-  { id: "speakers", title: "Attribute speakers", tech: "Gemini", ms: 1200, Icon: Users, log: () => "Consultant and homeowner separated" },
-  { id: "rooms", title: "Find rooms in the video", tech: "Gemini", ms: 1600, Icon: Box, log: () => `${rooms.length} rooms: ${rooms.map((r) => r.name).join(", ")}` },
-  { id: "place", title: "Place heat pump in the 3D scan", tech: "Gemini + PlayCanvas", ms: 1500, Icon: Box,
-    log: () => "“the heat pump in this corner” at 0:16 → back-right corner" },
-  { id: "facts", title: "Extract facts with provenance", tech: "Gemini", ms: 2000, Icon: Sparkles, log: () => "Quotes, measurements and observations linked to timestamps" },
-  { id: "photos", title: "Fill photo slots", tech: "Gemini", ms: 1600, Icon: ImageIcon, log: () => "Best stills per slot · blur, reflection and finger check" },
-  { id: "resolve", title: "Resolve checklist fields", tech: "Rules", ms: 1300, Icon: ClipboardList, log: () => "Reonic checklist · heat pump scope" },
-  { id: "flags", title: "Flag gaps, conflicts and risks", tech: "Gemini + rules", ms: 1200, Icon: Flag,
-    log: () => `${flags.length} flags · ${flags.filter((f) => f.severity === "critical").length} critical` },
-  { id: "save", title: "Save project", tech: "ClickHouse", ms: 800, Icon: Check, log: () => "Append-only field versions written" },
+const STAGE_META: Record<string, { tech: string; Icon: typeof Film }> = {
+  prepare: { tech: "ffmpeg", Icon: Film },
+  transcribe: { tech: "Gradium + Gemini", Icon: AudioLines },
+  spaces: { tech: "Gemini 4 Neon Vision", Icon: ImageIcon },
+  checklist: { tech: "Gemini 4 Neon + Rules + ClickHouse", Icon: ClipboardList },
+  scenes: { tech: "SpAItial Echo 3", Icon: Box },
+};
+
+const PREVIEW_STEPS = [
+  { id: "prepare", title: "Preparing recording", tech: "ffmpeg", Icon: Film },
+  { id: "transcribe", title: "Transcribing & attributing speakers", tech: "Gradium + Gemini", Icon: AudioLines },
+  { id: "spaces", title: "Finding spaces, annotating photos & OCR", tech: "Gemini 4 Neon Vision", Icon: ImageIcon },
+  { id: "checklist", title: "Extracting facts, resolving conflicts & flags", tech: "Gemini 4 Neon + Rules + ClickHouse", Icon: ClipboardList },
+  { id: "scenes", title: "Preparing 3D spaces", tech: "SpAItial Echo 3", Icon: Box },
 ];
-const totalMs = steps.reduce((s, x) => s + x.ms, 0);
 
 export default function AgentView() {
   const params = useSearchParams();
   const runId = params.get("run");
   const [runs, setRuns] = useRuns();
-  const run = runs.find((r) => r.id === runId);
-  return run ? <RunView run={run} finish={(id) => setRuns((rs) => rs.map((r) => (r.id === id ? { ...r, finished: Date.now() } : r)))} />
-    : <Compose start={(r) => setRuns((rs) => [r, ...rs])} />;
+  const run = runs.find((r) => r.id === runId || r.visitId === runId);
+
+  if (runId) {
+    return (
+      <RunView
+        visitId={run?.visitId ?? runId}
+        run={run}
+        onFinish={(id, thumb) =>
+          setRuns((rs) => rs.map((r) => (r.id === id || r.visitId === id ? { ...r, finished: r.finished ?? Date.now(), thumb: thumb || r.thumb } : r)))
+        }
+      />
+    );
+  }
+  return <Compose start={(r) => setRuns((rs) => [r, ...rs.filter((x) => x.id !== r.id)])} />;
 }
 
 function Compose({ start }: { start: (r: Run) => void }) {
   const router = useRouter();
-  const [sources, setSources] = useState<Source[]>([]);
+  const [sources, setSources] = useState<PendingSource[]>([]);
   const [drag, setDrag] = useState(false);
   const [customer, setCustomer] = useState("");
   const [address, setAddress] = useState("");
   const [products, setProducts] = useState<Product[]>(["Heat pump"]);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
 
   async function add(files: FileList | File[]) {
-    const found = (await Promise.all(Array.from(files).map(inspect))).filter(Boolean) as Source[];
+    const found = (await Promise.all(Array.from(files).map(inspect))).filter(Boolean) as PendingSource[];
     setSources((s) => [...s, ...found]);
+    setError(null);
   }
-  function go() {
-    const id = `visit-${Date.now().toString(36)}`;
-    start({ id, customer: customer.trim(), address: address.trim(), products, sources, started: Date.now(), thumb: "/rooms/utility/overview.webp" });
-    router.push(`/agent?run=${id}`);
+
+  async function go() {
+    if (!sources.length || submitting) return;
+    setSubmitting(true);
+    setError(null);
+    try {
+      const label = [address.trim(), customer.trim()].filter(Boolean).join(" · ") || "Uploaded site visit";
+      const realFiles = sources.map((s) => s.file).filter((f): f is File => Boolean(f));
+      const hasDemo = sources.some((s) => s.sample);
+      const visit = await createVisit(label, hasDemo && !realFiles.length ? "scripted" : "recorded");
+
+      if (realFiles.length > 0) {
+        await uploadVisitFiles(visit.visit_id, realFiles);
+      }
+      if (hasDemo) {
+        await attachDemoMedia(visit.visit_id);
+      }
+      await startProcessing(visit.visit_id, {
+        products: products.length ? products : undefined,
+        customer: customer.trim(),
+      });
+
+      start({
+        id: visit.visit_id,
+        visitId: visit.visit_id,
+        customer: customer.trim(),
+        address: address.trim() || label,
+        products,
+        sources: sources.map(({ file: _f, ...meta }) => meta),
+        started: Date.now(),
+        thumb: "/rooms/utility/overview.webp",
+      });
+      router.push(`/agent?run=${encodeURIComponent(visit.visit_id)}`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not reach the Site Visit backend API.");
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -102,8 +157,8 @@ function Compose({ start }: { start: (r: Run) => void }) {
       <header className="page-head">
         <div>
           <div className="eyebrow"><Wand2 /> Site visit agent</div>
-          <h1>Turn a visit into a project</h1>
-          <p className="lede">Upload the glasses or phone recording, meeting audio or a transcript. The agent finds the rooms, fills the Reonic checklist with evidence and flags what is missing.</p>
+          <h1>Turn any visit files into a project</h1>
+          <p className="lede">Upload videos (MP4/MOV), audio (MP3/WAV/M4A), transcripts (JSON/TXT/VTT), photos or PDFs. The agent organizes everything, runs Gradium + Gemini + rules, fills the Reonic checklist with evidence, and queues 3D capture.</p>
         </div>
       </header>
 
@@ -113,27 +168,33 @@ function Compose({ start }: { start: (r: Run) => void }) {
             onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)}
             onDrop={(e) => { e.preventDefault(); setDrag(false); add(e.dataTransfer.files); }}>
             <span className="drop-icon"><UploadCloud /></span>
-            <h2>Drop the visit recording here</h2>
-            <p>Videos (MP4, MOV), audio (M4A, MP3, WAV), transcripts (JSON, TXT, VTT) and extra photos. Several clips per visit are fine.</p>
+            <h2>Drop all visit files here</h2>
+            <p>Videos (MP4, MOV), audio (MP3, M4A, WAV), transcripts (JSON, TXT, VTT, SRT), photos (JPG, PNG, WEBP) and PDFs — mix and match freely.</p>
             <div className="drop-actions">
-              <button className="btn primary" onClick={() => input.current?.click()}>Choose files</button>
-              <button className="btn" onClick={() => setSources((s) => [...s.filter((x) => !x.sample), ...demoSources])}><Sparkles />Use demo recording</button>
+              <button className="btn primary" type="button" onClick={() => input.current?.click()}>Choose files</button>
+              <button className="btn" type="button" onClick={() => { setSources((s) => [...s.filter((x) => !x.sample), ...demoSources]); setProducts(["Heat pump"]); }}><Sparkles />Use demo recording</button>
             </div>
-            <input ref={input} type="file" multiple hidden accept="video/*,audio/*,image/*,.json,.txt,.vtt,.srt"
+            <input ref={input} type="file" multiple hidden accept="video/*,audio/*,image/*,.json,.txt,.md,.vtt,.srt,.pdf"
               onChange={(e) => { if (e.target.files) add(e.target.files); e.target.value = ""; }} />
           </div>
+
+          {error && (
+            <div className="flag-line static critical" style={{ marginTop: 12 }}>
+              <AlertTriangle size={15} /> {error}
+            </div>
+          )}
 
           {sources.length > 0 && (
             <ul className="sources">
               {sources.map((s, i) => {
                 const Icon = KindIcon[s.kind];
                 return (
-                  <li key={i}>
+                  <li key={`${s.name}-${i}`}>
                     <span className={"src-icon " + s.kind}><Icon /></span>
                     <span className="src-name"><b>{s.name}</b>
                       <small>{s.kind}{s.duration ? ` · ${stamp(s.duration)}` : ""}{s.lines ? ` · ${s.lines} lines` : ""} · {size(s.size)}{s.sample ? " · demo" : ""}</small>
                     </span>
-                    <button className="icon-btn" aria-label={`Remove ${s.name}`} onClick={() => setSources((v) => v.filter((_, j) => j !== i))}><Trash2 /></button>
+                    <button className="icon-btn" type="button" aria-label={`Remove ${s.name}`} onClick={() => setSources((v) => v.filter((_, j) => j !== i))}><Trash2 /></button>
                   </li>
                 );
               })}
@@ -153,9 +214,11 @@ function Compose({ start }: { start: (r: Run) => void }) {
             </div>
           </div>
           <label className="field">Checklist<select defaultValue="reonic"><option value="reonic">Reonic · PV + heat pump site visit</option></select></label>
-          <button className="btn primary block" disabled={!sources.length} onClick={go}><Sparkles />Generate project<ArrowRight /></button>
+          <button className="btn primary block" disabled={!sources.length || submitting} onClick={go}>
+            {submitting ? <><Loader2 className="spin" />Uploading & starting agent…</> : <><Sparkles />Generate project<ArrowRight /></>}
+          </button>
           <ol className="pipeline-preview">
-            {steps.map((s) => <li key={s.id}><s.Icon />{s.title}<span>{s.tech}</span></li>)}
+            {PREVIEW_STEPS.map((s) => <li key={s.id}><s.Icon />{s.title}<span>{s.tech}</span></li>)}
           </ol>
         </aside>
       </div>
@@ -163,110 +226,189 @@ function Compose({ start }: { start: (r: Run) => void }) {
   );
 }
 
-function RunView({ run, finish }: { run: Run; finish: (id: string) => void }) {
-  const review = useReview();
-  const [now, setNow] = useState(Date.now());
-  const elapsed = run.finished ? totalMs : Math.min(totalMs, now - run.started);
-  useEffect(() => {
-    if (run.finished) return;
-    const id = setInterval(() => setNow(Date.now()), 120);
-    return () => clearInterval(id);
-  }, [run.finished]);
-  useEffect(() => { if (!run.finished && elapsed >= totalMs) finish(run.id); }, [elapsed, run.finished, run.id, finish]);
+function RunView({ visitId, run, onFinish }: { visitId: string; run?: Run; onFinish: (id: string, thumb?: string) => void }) {
+  const [progress, setProgress] = useState<RemoteProgress | null>(null);
+  const [transcript, setTranscript] = useState<RemoteTranscriptSegment[]>([]);
+  const [media, setMedia] = useState<RemoteMedia[]>([]);
+  const [checklist, setChecklist] = useState<RemoteChecklist | null>(null);
+  const [err, setErr] = useState<string | null>(null);
 
-  const bounds = useMemo(() => {
-    let t = 0;
-    return steps.map((s) => { const b = { start: t, end: t + s.ms }; t += s.ms; return b; });
-  }, []);
-  const current = bounds.findIndex((b) => elapsed < b.end);
-  const at = current === -1 ? steps.length : current;
-  const reached = (id: string) => at > steps.findIndex((s) => s.id === id);
-  const share = elapsed / totalMs;
-  const lines = clips[0].lines;
-  const shown = reached("stt") ? lines.length : at === 1 ? Math.floor(((elapsed - bounds[1].start) / steps[1].ms) * lines.length) : 0;
-  const ri = steps.findIndex((s) => s.id === "resolve");
-  const filled = reached("resolve") ? review.done : at === ri ? Math.floor(((elapsed - bounds[ri].start) / steps[ri].ms) * review.done) : 0;
-  const done = at === steps.length;
+  useEffect(() => {
+    let active = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    async function poll() {
+      try {
+        const [prog, tx, med, cl] = await Promise.all([
+          fetchProgress(visitId),
+          fetchTranscript(visitId).catch(() => []),
+          fetchMedia(visitId).catch(() => []),
+          fetchChecklist(visitId).catch(() => null),
+        ]);
+        if (!active) return;
+        setProgress(prog);
+        setTranscript(tx);
+        setMedia(med);
+        setChecklist(cl);
+        setErr(null);
+
+        if (prog.status === "ready" || prog.status === "failed") {
+          const firstStill = med.find((m) => m.kind === "still" || m.kind === "photo");
+          onFinish(visitId, firstStill?.uri);
+          return;
+        }
+      } catch (e) {
+        if (!active) return;
+        const msg = e instanceof Error ? e.message : "Failed to load pipeline progress";
+        setErr(msg);
+        if (msg.includes(": 404")) return;
+      }
+      timer = setTimeout(poll, 1400);
+    }
+
+    poll();
+    return () => { active = false; if (timer) clearTimeout(timer); };
+  }, [visitId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const stages = progress?.stages ?? [];
+  const completedStages = stages.filter((s) => s.status === "done" || s.status === "skipped").length;
+  const activeStage = stages.find((s) => s.status === "running");
+  const done = progress?.status === "ready";
+  const failed = progress?.status === "failed";
+  const share = stages.length ? completedStages / stages.length : 0;
+
+  const stills = useMemo(() => {
+    const picked = media.filter((m) => m.kind === "still");
+    return picked.length ? picked : media.filter((m) => m.kind === "photo");
+  }, [media]);
+
+  const groupedSpaces = useMemo(() => {
+    const map = new Map<string, RemoteMedia[]>();
+    for (const s of stills) {
+      const sp = s.space || "general";
+      const list = map.get(sp) ?? [];
+      list.push(s);
+      map.set(sp, list);
+    }
+    return Array.from(map.entries());
+  }, [stills]);
+
+  const requiredKeys = useMemo(() => new Set(automatable.map((f) => f.key)), []);
+  const filledRequired = useMemo(() => {
+    if (!checklist) return 0;
+    return checklist.fields.filter((f) => requiredKeys.has(`${f.item_id}:${f.part_id}`) && resolved(f.current.status)).length;
+  }, [checklist, requiredKeys]);
+  const openFlags = useMemo(() => (checklist?.flags ?? []).filter((f) => !f.resolved), [checklist]);
 
   return (
     <main className="page agent">
-      <div className="crumbs"><Link href="/agent">Site visit agent</Link><span>/</span><span>{run.customer || "New site visit"}</span></div>
+      <div className="crumbs"><Link href="/agent">Site visit agent</Link><span>/</span><span>{run?.customer || run?.address || visitId}</span></div>
       <header className="run-head">
         <div>
-          <h1>{run.customer || run.address || "New site visit"}</h1>
-          <p className="lede">{run.sources.length} sources · {run.products.join(", ")} · started {new Date(run.started).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</p>
+          <h1>{run?.customer || run?.address || visitId}</h1>
+          <p className="lede">
+            {run ? `${run.sources.length} sources · ${run.products.join(", ")}` : `Visit ${visitId}`}
+            {" · "}Live backend pipeline (ClickHouse)
+          </p>
         </div>
         <div className="run-progress">
-          <span>{done ? <><CheckCircle2 /> Project ready</> : <><Loader2 className="spin" /> Step {at + 1} of {steps.length} · {steps[at].title}</>}</span>
-          <span className="bar big"><i style={{ width: `${share * 100}%` }} /></span>
+          <span>
+            {done ? <><CheckCircle2 /> Project ready</>
+              : failed ? <><AlertTriangle /> Pipeline failed</>
+              : activeStage ? <><Loader2 className="spin" /> {activeStage.label}</>
+              : <><Loader2 className="spin" /> Starting pipeline…</>}
+          </span>
+          <span className="bar big"><i style={{ width: `${Math.round((done ? 1 : share) * 100)}%` }} /></span>
         </div>
       </header>
+
+      {err && <div className="flag-line static critical" style={{ marginBottom: 16 }}><AlertTriangle size={15} /> {err}</div>}
 
       <div className="run-grid">
         <section className="card steps">
           <ol>
-            {steps.map((s, i) => {
-              const state = i < at ? "done" : i === at ? "running" : "pending";
+            {(stages.length ? stages : PREVIEW_STEPS.map((s) => ({ stage: s.id, label: s.title, status: "pending" as const, message: "", at: null }))).map((s) => {
+              const meta = STAGE_META[s.stage] ?? { tech: "Agent", Icon: Sparkles };
+              const Icon = meta.Icon;
+              const cls = s.status === "skipped" ? "done" : s.status;
               return (
-                <li key={s.id} className={state}>
-                  <span className="step-icon">{state === "done" ? <Check /> : state === "running" ? <Loader2 className="spin" /> : <s.Icon />}</span>
+                <li key={s.stage} className={cls}>
+                  <span className="step-icon">
+                    {s.status === "done" || s.status === "skipped" ? <Check />
+                      : s.status === "running" ? <Loader2 className="spin" />
+                      : s.status === "failed" ? <AlertTriangle />
+                      : <Icon />}
+                  </span>
                   <div>
-                    <div className="step-title"><b>{s.title}</b><span className="tech">{s.tech}</span></div>
-                    {state !== "pending" && <small>{state === "done" ? s.log(run) : "Working…"}</small>}
+                    <div className="step-title"><b>{s.label}</b><span className="tech">{meta.tech}</span></div>
+                    {s.status !== "pending" && (
+                      <small>{s.message || (s.status === "running" ? "Working…" : s.status === "skipped" ? "Skipped" : "Done")}</small>
+                    )}
                   </div>
                 </li>
               );
             })}
           </ol>
-          <p className="hint">Simulated run for the demo. Results come from the prepared visit at Lindenstraße 24.</p>
+          <p className="hint">Real multi-stage run persisted append-only to ClickHouse (`visit_id: {visitId}`).</p>
         </section>
 
         <section className="run-results">
           <div className="card">
-            <h3>Transcript <span>{shown}/{lines.length}</span></h3>
+            <h3>Transcript <span>{transcript.length}</span></h3>
             <div className="mini-transcript">
-              {lines.slice(0, shown).map((l, i) => (
-                <p key={i} className="appear"><span className={"avatar xs " + l.speaker.toLowerCase()}>{l.speaker[0]}</span><time>{stamp(l.t)}</time>{reached("speakers") ? null : <em>Speaker ?</em>}{l.text}</p>
+              {transcript.slice(0, 12).map((l) => (
+                <p key={`${l.media_id}:${l.segment_id}`} className="appear">
+                  <span className={"avatar xs " + (l.speaker || "homeowner").toLowerCase().split(" ")[0]}>{(l.speaker || "?")[0]}</span>
+                  <time>{stamp(l.start_s)}</time>
+                  {l.text}
+                </p>
               ))}
-              {!shown && <p className="muted">Waiting for audio…</p>}
+              {transcript.length > 12 && <p className="muted">… and {transcript.length - 12} more segments</p>}
+              {!transcript.length && <p className="muted">{done ? "No speech in uploaded files." : "Waiting for transcription…"}</p>}
             </div>
           </div>
+
           <div className="card">
-            <h3>Rooms found <span>{reached("rooms") ? rooms.length : 0}</span></h3>
-            <div className="found-rooms">
-              {rooms.map((r, i) => (
-                <div key={r.id} className={"found-room" + (reached("rooms") ? " appear" : " ghost")} style={{ animationDelay: `${i * 120}ms` }}>
-                  {reached("rooms") ? <img src={r.cover} alt="" /> : <span />}
-                  <b>{reached("rooms") ? r.name : "…"}</b>
-                  <small>{reached("rooms") ? r.purpose : ""}</small>
-                </div>
-              ))}
-            </div>
+            <h3>Spaces & photos <span>{stills.length}</span></h3>
+            {groupedSpaces.length > 0 ? (
+              <div className="found-rooms">
+                {groupedSpaces.slice(0, 6).map(([sp, items]) => (
+                  <div key={sp} className="found-room appear">
+                    <img src={items[0].uri} alt={sp} />
+                    <b>{sp.replace(/_/g, " ")}</b>
+                    <small>{items.length} {items.length === 1 ? "image" : "images"}</small>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="muted">{done ? "No photos or video frames in this visit." : "Analyzing photos and video frames…"}</p>
+            )}
           </div>
-          <div className={"card result-live" + (reached("place") ? " appear" : "")}>
-            <h3>3D result</h3>
-            {reached("place") ? (
-              <>
-                <img src="/rooms/tech/result.webp" alt="Heat pump placed in the 3D scan" />
-                <p><b>Heat pump placed</b> in the back-right corner, from “{clips[0].lines[5].text.split(". ")[0]}”</p>
-              </>
-            ) : <p className="muted">Generated when the conversation mentions an installation spot.</p>}
-          </div>
+
           <div className="card checklist-live">
-            <Ring value={filled} total={review.total} size={72} />
+            <Ring value={filledRequired} total={automatable.length} size={72} />
             <div>
               <h3>Checklist</h3>
-              <p><b>{filled} of {review.total}</b> required tasks filled</p>
-              <small>{review.signatures} signatures stay with people on site</small>
+              <p><b>{filledRequired} of {automatable.length}</b> required tasks resolved</p>
+              <small>{checklist ? `${checklist.fields.length} total fields evaluated` : "Extracting facts & resolving conflicts…"}</small>
             </div>
           </div>
+
           <div className="card">
-            <h3>Flags <span>{reached("flags") ? flags.length : 0}</span></h3>
-            {reached("flags") ? flags.map((f) => <div key={f.id} className={"flag-line static " + f.severity}><i />{f.title}</div>)
-              : <p className="muted">Checked after the fields are resolved.</p>}
+            <h3>Flags <span>{openFlags.length}</span></h3>
+            {openFlags.length > 0 ? openFlags.slice(0, 8).map((f) => (
+              <div key={f.flag_id} className={"flag-line static " + (f.severity === "review" ? "warning" : f.severity)}>
+                <i />{f.message}
+              </div>
+            )) : (
+              <p className="muted">{done ? "No open flags." : "Checked after fields are resolved."}</p>
+            )}
           </div>
-          {done && (
-            <Link className="btn primary block big" href={`/projects/${DEMO_PROJECT}?view=checklist`}>Open project <ArrowRight /></Link>
+
+          {(done || failed) && (
+            <Link className="btn primary block big" href={`/projects/${encodeURIComponent(visitId)}?view=checklist`}>
+              {failed ? "Inspect partial project" : "Open project"} <ArrowRight />
+            </Link>
           )}
         </section>
       </div>

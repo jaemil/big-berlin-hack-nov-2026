@@ -15,6 +15,7 @@ from .config import Settings, get_settings
 from .models import (
     Correction,
     EvidenceRef,
+    FactRecord,
     FieldResult,
     FieldSuggestion,
     FieldVersion,
@@ -129,6 +130,76 @@ class Store:
         ).named_results()
         return [Media(**{**r, "meta": json.loads(r["meta"] or "{}")}) for r in rows]
 
+    def get_media(self, visit_id: str, media_id: str) -> Media | None:
+        rows = self.ch.query(
+            "SELECT * FROM media WHERE visit_id = {v:String} AND media_id = {m:String} LIMIT 1",
+            parameters={"v": visit_id, "m": media_id},
+        ).named_results()
+        row = next(iter(rows), None)
+        return Media(**{**row, "meta": json.loads(row["meta"] or "{}")}) if row else None
+
+    def add_facts(self, visit_id: str, facts: list[FactRecord]) -> None:
+        if not facts:
+            return
+        t = now()
+        rows = [
+            [
+                visit_id,
+                f.fact_id or new_id("fact"),
+                f.item_id,
+                f.part_id,
+                json.dumps(f.value),
+                f.quote,
+                f.speaker,
+                f.media_id,
+                f.ts_s,
+                float(f.confidence),
+                t,
+            ]
+            for f in facts
+        ]
+        self.ch.insert(
+            "facts",
+            rows,
+            column_names=[
+                "visit_id",
+                "fact_id",
+                "item_id",
+                "part_id",
+                "value",
+                "quote",
+                "speaker",
+                "media_id",
+                "ts_s",
+                "confidence",
+                "created_at",
+            ],
+        )
+
+    def list_facts(self, visit_id: str, latest_only: bool = True) -> list[FactRecord]:
+        sql = (
+            "SELECT fact_id, item_id, part_id, value, quote, speaker, media_id, ts_s, confidence "
+            "FROM facts WHERE visit_id = {v:String}"
+        )
+        if latest_only:
+            sql += " AND created_at = (SELECT max(created_at) FROM facts WHERE visit_id = {v:String})"
+        sql += " ORDER BY created_at, fact_id"
+        rows = self.ch.query(sql, parameters={"v": visit_id}).named_results()
+        return [
+            FactRecord(
+                fact_id=r["fact_id"],
+                item_id=r["item_id"],
+                part_id=r["part_id"],
+                value=json.loads(r["value"]) if r["value"] else None,
+                quote=r["quote"],
+                speaker=r["speaker"],
+                media_id=r["media_id"],
+                ts_s=r["ts_s"],
+                confidence=float(r["confidence"]),
+            )
+            for r in rows
+        ]
+
     def add_transcript_segments(self, visit_id: str, media_id: str, segments: list[dict]) -> None:
         t = now()
         self.ch.insert(
@@ -140,8 +211,10 @@ class Store:
 
     def transcript(self, visit_id: str) -> list[dict]:
         return list(self.ch.query(
-            "SELECT media_id, segment_id, start_s, end_s, speaker, text FROM transcript_segments "
-            "WHERE visit_id = {v:String} ORDER BY media_id, start_s",
+            "SELECT media_id, segment_id, any(start_s) AS start_s, any(end_s) AS end_s, "
+            "argMax(speaker, created_at) AS speaker, argMax(text, created_at) AS text "
+            "FROM transcript_segments WHERE visit_id = {v:String} "
+            "GROUP BY media_id, segment_id ORDER BY media_id, start_s, segment_id",
             parameters={"v": visit_id},
         ).named_results())
 
@@ -159,15 +232,15 @@ class Store:
             self._insert_fields(rows)
             # Flags follow the effective value, so a human correction keeps its flags closed.
             current = {(f.item_id, f.part_id): f.current.status for f in self.fields(visit_id)}
-            for key in dict.fromkeys((s.item_id, s.part_id) for s in suggestions):
-                self._recheck_flags(visit_id, *key, current[key])
+            keys = list(dict.fromkeys((s.item_id, s.part_id) for s in suggestions))
+            self._recheck_flags_bulk(visit_id, [(k[0], k[1], current[k]) for k in keys], from_human=False)
 
     def add_correction(self, visit_id: str, item_id: str, c: Correction) -> FieldResult:
         checklist.validate_field(item_id, c.part_id)
         self._insert_fields([self._field_row(visit_id, item_id, c.part_id, c.value, c.status, "human",
                                              None, [], c.note, c.author)])
         # Partial recompute: only the corrected field's flags, not the whole visit.
-        self._recheck_flags(visit_id, item_id, c.part_id, c.status)
+        self._recheck_flags_bulk(visit_id, [(item_id, c.part_id, c.status)], from_human=True)
         return next(f for f in self.fields(visit_id) if f.item_id == item_id and f.part_id == c.part_id)
 
     def _field_row(self, visit_id, item_id, part_id, value, status, source, confidence, evidence, note, author):
@@ -216,13 +289,35 @@ class Store:
     def add_flag(self, visit_id: str, item_id: str, part_id: str, severity: str, kind: str,
                  message: str, flag_id: str | None = None) -> str:
         flag_id = flag_id or new_id("flag")
-        self._insert_flag(visit_id, flag_id, item_id, part_id, severity, kind, message, 0)
+        self._insert_flags([[visit_id, flag_id, item_id, part_id, severity, kind, message, 0, now()]])
         return flag_id
 
-    def _insert_flag(self, visit_id, flag_id, item_id, part_id, severity, kind, message, resolved):
+    def add_flags(self, visit_id: str, flags: list[tuple[str, str, str, str, str, str]]) -> None:
+        """Batch-insert (flag_id, item_id, part_id, severity, kind, message) rows."""
+        if not flags:
+            return
+        t = now()
+        self._insert_flags([
+            [visit_id, fid or new_id("flag"), iid, pid, sev, kind, msg, 0, t]
+            for fid, iid, pid, sev, kind, msg in flags
+        ])
+
+    def resolve_flags(self, visit_id: str, flags: list[Flag]) -> None:
+        """Append resolved=1 rows for stale flags from previous runs."""
+        if not flags:
+            return
+        t = now()
+        self._insert_flags([
+            [visit_id, f.flag_id, f.item_id, f.part_id, f.severity, f.kind, f.message, 1, t]
+            for f in flags
+        ])
+
+    def _insert_flags(self, rows: list[list]) -> None:
+        if not rows:
+            return
         self.ch.insert(
             "flags",
-            [[visit_id, flag_id, item_id, part_id, severity, kind, message, resolved, now()]],
+            rows,
             column_names=["visit_id", "flag_id", "item_id", "part_id", "severity", "kind", "message",
                           "resolved", "version_at"],
         )
@@ -235,24 +330,46 @@ class Store:
         ).named_results()
         return [Flag(**{**r, "resolved": bool(r["resolved"])}) for r in rows]
 
-    def _recheck_flags(self, visit_id: str, item_id: str, part_id: str, status: str) -> None:
-        auto_id = f"auto_{item_id}_{part_id}"
-        mine = [f for f in self.flags(visit_id, open_only=True) if f.item_id == item_id and f.part_id == part_id]
-        curated = [f for f in mine if f.flag_id != auto_id]
-        if status not in OPEN_STATUSES:
-            for f in mine:
-                self._insert_flag(visit_id, f.flag_id, f.item_id, f.part_id, f.severity, f.kind, f.message, 1)
-        elif curated:
-            # A curated finding already covers this field; drop the generic one.
-            for f in mine:
-                if f.flag_id == auto_id:
-                    self._insert_flag(visit_id, f.flag_id, f.item_id, f.part_id, f.severity, f.kind, f.message, 1)
-        else:
-            # Same id every time, so a status change replaces the old message.
-            kind = {"missing": "missing", "conflict": "conflict"}.get(status, "overlooked")
-            title = checklist.items()[item_id]["title"]
-            self.add_flag(visit_id, item_id, part_id, "review", kind, f"{title}: {status.replace('_', ' ')}",
-                          flag_id=auto_id)
+    def _recheck_flags_bulk(
+        self,
+        visit_id: str,
+        updates: list[tuple[str, str, str]],
+        *,
+        from_human: bool,
+    ) -> None:
+        if not updates:
+            return
+        open_flags = self.flags(visit_id, open_only=True)
+        by_field: dict[tuple[str, str], list[Flag]] = {}
+        for f in open_flags:
+            by_field.setdefault((f.item_id, f.part_id), []).append(f)
+
+        t = now()
+        out_rows: list[list] = []
+        items_map = checklist.items()
+
+        for item_id, part_id, status in updates:
+            auto_id = f"auto_{item_id}_{part_id}"
+            mine = by_field.get((item_id, part_id), [])
+            curated = [f for f in mine if f.flag_id != auto_id]
+            if status not in OPEN_STATUSES:
+                for f in mine:
+                    # Curated domain risk flags (kind="overlooked", e.g. asbestos / old cabinet / <5m)
+                    # stay open when AI fills the field, and only close on human review/correction.
+                    if not from_human and f.flag_id != auto_id and f.kind == "overlooked":
+                        continue
+                    out_rows.append([visit_id, f.flag_id, f.item_id, f.part_id, f.severity, f.kind, f.message, 1, t])
+            elif curated:
+                for f in mine:
+                    if f.flag_id == auto_id:
+                        out_rows.append([visit_id, f.flag_id, f.item_id, f.part_id, f.severity, f.kind, f.message, 1, t])
+            else:
+                kind = {"missing": "missing", "conflict": "conflict"}.get(status, "overlooked")
+                title = items_map[item_id]["title"]
+                out_rows.append([visit_id, auto_id, item_id, part_id, "review", kind,
+                                 f"{title}: {status.replace('_', ' ')}", 0, t])
+
+        self._insert_flags(out_rows)
 
     # Processing
 

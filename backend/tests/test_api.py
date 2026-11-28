@@ -123,3 +123,90 @@ def test_field_keys_are_unambiguous(client):
     assert r.status_code == 422
     r = client.post(f"/api/visits/{DEMO_VISIT}/fields/{BOX}/corrections", json={"status": "filled"})
     assert r.status_code == 422
+
+
+def test_upload_and_serve_media_and_facts(client):
+    vid = client.post("/api/visits", json={"address": "Uploadstraße 4"}).json()["visit_id"]
+    payload = b'{"segments":[{"timeSeconds":1.0,"speaker":"Speaker 1","text":"Test line"}]}'
+    r = client.post(
+        f"/api/visits/{vid}/upload",
+        files=[("files", ("visit.json", payload, "application/json"))],
+    )
+    assert r.status_code == 201
+    uploaded = r.json()
+    assert len(uploaded) == 1
+    assert uploaded[0]["kind"] == "transcript"
+    media_id = uploaded[0]["media_id"]
+
+    # Transcript segments were automatically parsed and saved on upload
+    tx = client.get(f"/api/visits/{vid}/transcript").json()
+    assert [s["text"] for s in tx] == ["Test line"]
+
+    # Media endpoint serves back the exact uploaded bytes
+    served = client.get(f"/api/media/{vid}/{media_id}")
+    assert served.status_code == 200
+    assert served.content == payload
+
+    # Facts endpoint returns empty list before processing
+    assert client.get(f"/api/visits/{vid}/facts").json() == []
+
+
+def test_media_serving_blocks_repo_and_cross_visit_paths(client):
+    vid1 = client.post("/api/visits", json={"address": "Sec A"}).json()["visit_id"]
+    vid2 = client.post("/api/visits", json={"address": "Sec B"}).json()["visit_id"]
+
+    # Upload a legitimate file to visit 1
+    up = client.post(
+        f"/api/visits/{vid1}/upload",
+        files=[("files", ("secret.txt", b"Homeowner: private note", "text/plain"))],
+    ).json()[0]
+    visit1_local = up["meta"]["local_path"]
+
+    # Attempt to register .env and visit 1's local path under visit 2 via public /media API
+    m_env = client.post(
+        f"/api/visits/{vid2}/media",
+        json={"kind": "photo", "uri": ".env", "meta": {"local_path": ".env"}},
+    ).json()
+    m_other = client.post(
+        f"/api/visits/{vid2}/media",
+        json={"kind": "photo", "uri": visit1_local, "meta": {"local_path": visit1_local}},
+    ).json()
+    assert "local_path" not in m_env["meta"]
+    assert client.get(f"/api/media/{vid2}/{m_env['media_id']}").status_code == 404
+    assert client.get(f"/api/media/{vid2}/{m_other['media_id']}").status_code == 404
+
+
+def test_upload_invalid_transcript_returns_422_without_partial_writes(client):
+    vid = client.post("/api/visits", json={"address": "Bad Upload"}).json()["visit_id"]
+    r = client.post(
+        f"/api/visits/{vid}/upload",
+        files=[
+            ("files", ("good.txt", b"Consultant: hello", "text/plain")),
+            ("files", ("broken.json", b'{"segments":[{"timeSeconds":"not-a-number","text":"hi"}]}', "application/json")),
+        ],
+    )
+    assert r.status_code == 422
+    assert "broken.json" in r.text
+    # Entire batch rolled back: neither media nor transcript segments saved
+    assert client.get(f"/api/visits/{vid}/media").json() == []
+    assert client.get(f"/api/visits/{vid}/transcript").json() == []
+
+
+def test_facts_latest_run_only_and_flag_reconciliation(client):
+    from app.models import FactRecord
+
+    store = app.dependency_overrides[db.store]()
+    vid = client.post("/api/visits", json={"address": "Rerunstraße 9"}).json()["visit_id"]
+
+    # Two sequential fact batches -> GET /facts returns only the latest batch (no duplicates)
+    store.add_facts(vid, [FactRecord(item_id=CABINET, value={"text": "run1"}, quote="run1")])
+    store.add_facts(vid, [FactRecord(item_id=CABINET, value={"text": "run2"}, quote="run2")])
+    facts = client.get(f"/api/visits/{vid}/facts").json()
+    assert [f["quote"] for f in facts] == ["run2"]
+
+    # Stale curated flags can be resolved cleanly
+    store.add_flags(vid, [("flag_old_stale", CABINET, "", "review", "overlooked", "Old flag")])
+    open_before = store.flags(vid, open_only=True)
+    assert any(f.flag_id == "flag_old_stale" for f in open_before)
+    store.resolve_flags(vid, open_before)
+    assert store.flags(vid, open_only=True) == []

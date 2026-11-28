@@ -9,6 +9,9 @@ dependencies = [
     "clickhouse-connect>=0.8",
     "python-dotenv>=1.0",
     "pydantic>=2.9",
+    "google-genai>=3.6.1",
+    "gradium>=0.6.5",
+    "python-multipart>=0.0.34",
 ]
 
 [dependency-groups]
