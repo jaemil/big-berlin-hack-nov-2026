@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Camera, Check, MessageCircle, Phone, Quote, Send, Sparkles } from "lucide-react";
 import ScanViewer from "./ScanViewer";
 import type { World } from "../lib/world";
@@ -7,14 +7,15 @@ import { clipById, flags, projects, resultPlacement } from "../lib/demo";
 import { useSaved } from "./Shared";
 import { useReview } from "./useReview";
 
-export default function SharePage({ world, withResult, withAsk }: { world: World; withResult: boolean; withAsk: boolean }) {
+/** `asks`: flag ids from the link; undefined shows every open request. */
+export default function SharePage({ world, withResult, asks: askIds }: { world: World; withResult: boolean; asks?: string[] }) {
   const project = projects[0];
-  const placement = resultPlacement(world);
+  const placement = useMemo(() => resultPlacement(world), [world]);
   const review = useReview();
   const [after, setAfter] = useState(withResult);
   const [sent, setSent] = useSaved<Record<string, string>>("plenum:share-answers:v1", {});
   const lines = clipById.visit.lines;
-  const asks = (review.online === undefined ? flags : review.openFlags).filter((f) => f.ask);
+  const asks = (askIds ? flags.filter((f) => askIds.includes(f.id)) : review.openFlags).filter((f) => f.ask);
 
   return (
     <div className="share">
@@ -56,7 +57,7 @@ export default function SharePage({ world, withResult, withAsk }: { world: World
             </dl>
           </div>
 
-          {withAsk && asks.length > 0 && (
+          {asks.length > 0 && (
             <div className="card">
               <h3>What we still need from you <span>{asks.filter((f) => sent[f.id]).length}/{asks.length}</span></h3>
               <ul className="asks">

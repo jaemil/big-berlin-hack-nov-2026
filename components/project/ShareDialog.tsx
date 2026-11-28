@@ -12,8 +12,8 @@ export default function ShareDialog({ review, close }: { review: Review; close: 
   const [copied, setCopied] = useState(false);
   useEffect(() => setOrigin(window.location.origin), []);
   const asks = review.openFlags.filter((f) => f.ask);
-  const query = new URLSearchParams({ ...(result ? {} : { result: "0" }), ...(ask ? {} : { ask: "0" }) }).toString();
-  const url = `${origin}/share/${DEMO_PROJECT}${query ? "?" + query : ""}`;
+  const query = new URLSearchParams({ ...(result ? {} : { result: "0" }), ask: ask ? asks.map((f) => f.id).join(",") || "0" : "0" }).toString();
+  const url = `${origin}/share/${DEMO_PROJECT}?${query}`;
 
   return (
     <Sheet close={close} eyebrow="Customer link" title="Share the plan with Mara & Jonas">

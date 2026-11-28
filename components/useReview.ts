@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSaved } from "./Shared";
 import { useProfile } from "./AppShell";
 import { fieldByKey, fields as allFields, resolved, segmentOf, type Field, type Status } from "../lib/checklist";
@@ -12,7 +12,8 @@ const signatures = fields.filter((f) => f.signature && f.required);
 const scoped = new Set(fields.map((f) => f.key));
 import { fetchFields, saveCorrection, toAnswer, toValue, type Answer, type RemoteField } from "../lib/backend";
 
-export type Edit = Answer & { author?: string; at?: string };
+// `synced: false` until the backend confirms the save; such edits win over older synced corrections.
+export type Edit = Answer & { author?: string; at?: string; synced?: boolean };
 
 export type Current = {
   field: Field;
@@ -35,6 +36,7 @@ export function useReview() {
   const [remote, setRemote] = useState<Record<string, RemoteField> | null>();
   const [photos, setPhotos] = useState<Record<string, string>>({}); // local uploads, this tab only
   const { name } = useProfile();
+  const latest = useRef<Record<string, string>>({}); // newest edit per field; older save responses are ignored
 
   useEffect(() => {
     fetchFields().then(
@@ -49,7 +51,7 @@ export function useReview() {
       const ai = suggestions[f.key];
       const r = remote?.[f.key];
       let edit: Edit | undefined = edits[f.key];
-      if (r?.current.source === "human") {
+      if (r?.current.source === "human" && edit?.synced !== false) {
         edit = { ...toAnswer(r, (id) => optionText(f, id)), author: r.current.author, at: r.current.version_at };
       }
       let c: Current;
@@ -77,18 +79,28 @@ export function useReview() {
 
   function correct(key: string, edit: Answer & { photo?: string; options?: string[] }, file?: File) {
     const f = fieldByKey.get(key)!;
-    const entry: Edit = { ...edit, author: name, at: new Date().toISOString() };
+    const entry: Edit = { ...edit, author: name, at: new Date().toISOString(), synced: false };
+    latest.current[key] = entry.at!;
+    if (photos[key]) URL.revokeObjectURL(photos[key]);
+    const url = file ? URL.createObjectURL(file) : undefined;
+    setPhotos((p) => {
+      const { [key]: _, ...rest } = p;
+      return url ? { ...rest, [key]: url } : rest;
+    });
     if (file) {
-      const url = URL.createObjectURL(file);
-      setPhotos((p) => ({ ...p, [key]: url }));
       entry.attachment = file.name;
       entry.photo = undefined;
     }
     save((e) => ({ ...e, [key]: entry }));
     if (remote === null) return;
     saveCorrection(f.itemId, f.partId || undefined, toValue(f.itemId, entry), entry.status, name).then(
-      (field) => setRemote((r) => ({ ...r, [key]: field })),
+      (field) => {
+        if (latest.current[key] !== entry.at) return;
+        setRemote((r) => ({ ...r, [key]: field }));
+        save((e) => (e[key]?.at === entry.at ? { ...e, [key]: { ...e[key], synced: true } } : e));
+      },
       (err) => {
+        if (latest.current[key] !== entry.at) return;
         console.warn("Correction kept locally; backend unavailable", err);
         setRemote((r) => {
           if (!r) return r;
@@ -105,7 +117,7 @@ export function useReview() {
   }
 
   return {
-    get, done, total: automatable.length, signatures: signatures.length, attention, openFlags, flagOpen,
+    get, done, total: automatable.length, ready: done === automatable.length && !openFlags.length, signatures: signatures.length, attention, openFlags, flagOpen,
     correct, reset, online: remote ? true : remote === null ? false : undefined, editCount: Object.keys(edits).length,
   };
 }

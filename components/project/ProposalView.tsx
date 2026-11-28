@@ -17,7 +17,7 @@ export default function ProposalView({ review, nav }: { review: Review; nav: Nav
     <div className="proposal-layout">
       <section className="proposal-card">
         <header>
-          <div><div className="eyebrow">Draft from the checklist</div><h2>PV, battery and heat pump</h2></div>
+          <div><div className="eyebrow">Draft from the checklist</div><h2>Heat pump</h2></div>
           <span className="badge light">Illustrative prices</span>
         </header>
         <div className="lines">

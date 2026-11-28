@@ -38,7 +38,7 @@ Run `npm ci` and `npm run dev`, then open `/projects`.
   - Rooms: the technical room is the imported 3D world. **Show result** places the planned heat pump (indoor unit + hot-water cylinder) in the corner the homeowner points at in the video and flies the camera there.
   - Checklist: the Reonic checklist scoped to the heat pump (PV sections are listed as out of scope), with flags, evidence chips and corrections.
   - Recording: the demo video with transcript. The line where the heat pump spot is mentioned carries a "Heat pump detected" chip that opens the 3D result.
-- **Share** (button in the project header): copies a customer link to `/share/lindenstrasse-24`, a page without the app chrome showing the room today and with the heat pump, plus the items the customer still needs to send. `?result=0` or `?ask=0` hide either part.
+- **Share** (button in the project header): copies a customer link to `/share/lindenstrasse-24`, a page without the app chrome showing the room today and with the heat pump, plus the items the customer still needs to send. `?result=0` hides the 3D result; `ask` lists the requested flag ids (`ask=0` hides the requests).
 - **Site visit agent** (`/agent`): upload videos, audio, transcripts or photos (or use the demo recording) and watch the simulated pipeline build the project, including the 3D placement step.
 - **Capture** (`/record`) and **Video to 3D** (`/upload`).
 

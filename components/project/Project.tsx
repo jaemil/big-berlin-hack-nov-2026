@@ -64,7 +64,7 @@ function DemoProject({ world, initialView }: { world: World; initialView?: strin
   };
   useEffect(() => { if (marker) { const id = setTimeout(() => setMarker(undefined), 4000); return () => clearTimeout(id); } }, [marker]);
 
-  const stage = review.openFlags.length ? "review" : "ready";
+  const stage = review.ready ? "ready" : "review";
   return (
     <main className="project">
       <header className="project-head">
@@ -87,7 +87,7 @@ function DemoProject({ world, initialView }: { world: World; initialView?: strin
               <b>{review.openFlags.length}</b><small>open flags</small>
             </div>
             <button className="btn primary" onClick={() => setSharing(true)}><Share2 />Share</button>
-            <button className="icon-btn" title="Reset demo corrections" aria-label="Reset demo corrections" onClick={() => { if (confirm("Reset all corrections in this demo?")) review.reset(); }}><RotateCcw /></button>
+            <button className="icon-btn" title="Reset local corrections" aria-label="Reset local corrections" onClick={() => { if (confirm("Reset the corrections stored in this browser? Corrections already saved to ClickHouse stay.")) review.reset(); }}><RotateCcw /></button>
           </div>
         </div>
         <nav className="view-tabs" role="tablist" aria-label="Project views">

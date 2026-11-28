@@ -28,9 +28,9 @@ export default function ProjectsOverview() {
       consultant: "You", thumb: r.thumb ?? "/rooms/utility/overview.webp", rooms: r.finished ? 2 : 0, progress: r.finished ? 100 : 40,
     }));
     return [...fromRuns, ...projects].map((p) =>
-      p.demo ? { ...p, done: review.done, total: review.total, flags: review.openFlags.length, stage: review.openFlags.length ? "review" : "ready" } : p,
+      p.demo ? { ...p, done: review.done, total: review.total, flags: review.openFlags.length, stage: review.ready ? "ready" : "review" } : p,
     );
-  }, [runs, review.done, review.total, review.openFlags.length]);
+  }, [runs, review.done, review.total, review.openFlags.length, review.ready]);
 
   const visible = all.filter((p) => (tab === "all" || p.stage === tab) &&
     `${p.customer} ${p.address} ${p.city}`.toLowerCase().includes(query.trim().toLowerCase()));
