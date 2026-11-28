@@ -85,7 +85,9 @@ async function api(method, route, body, { idempotencyKey } = {}) {
       await sleep(wait + Math.random() * 1000);
       continue;
     }
-    throw new Error(`${method} ${route} -> HTTP ${res.status}: ${text.slice(0, 2000)}`);
+    throw Object.assign(new Error(`${method} ${route} -> HTTP ${res.status}: ${text.slice(0, 2000)}`), {
+      status: res.status,
+    });
   }
 }
 
@@ -140,10 +142,12 @@ async function step(run, name, buildRequest, { task, onDone }) {
     try {
       op = await api("POST", `/tasks:${task}`, body, { idempotencyKey: rec.idempotencyKey });
     } catch (err) {
-      delete rec.idempotencyKey;
-      delete rec.submittedAt;
-      delete rec.request;
-      saveRuns();
+      if (err.status >= 400 && err.status < 500 && ![404, 408, 409, 429].includes(err.status)) {
+        delete rec.idempotencyKey;
+        delete rec.submittedAt;
+        delete rec.request;
+        saveRuns();
+      }
       throw err;
     }
     rec.operationId = op.id;
