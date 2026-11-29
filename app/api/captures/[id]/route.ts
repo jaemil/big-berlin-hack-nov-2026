@@ -6,7 +6,8 @@ type Context = { params: Promise<{ id: string }> };
 
 export async function GET(_request: Request, { params }: Context) {
   const job = await refreshJob((await params).id);
-  return job ? Response.json(job) : Response.json({ error: "Capture not found." }, { status: 404 });
+  return job ? Response.json({ ...job, autoSubmit: process.env.CAPTURE_AUTO_SUBMIT === "1" })
+    : Response.json({ error: "Capture not found." }, { status: 404 });
 }
 
 export async function DELETE(_request: Request, { params }: Context) {

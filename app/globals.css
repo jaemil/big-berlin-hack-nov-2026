@@ -1093,3 +1093,6 @@ fieldset:disabled { opacity: .45; }
 .tx-link span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tx-link.result { padding-left: 8px; background: var(--brand-soft); border-color: transparent; color: var(--brand); }
 .tx-link.result svg { width: 14px; height: 14px; }
+.capture-card { display: grid; gap: 10px; }
+.capture-card p { margin: 0; }
+.capture-card .btn { justify-self: start; }
