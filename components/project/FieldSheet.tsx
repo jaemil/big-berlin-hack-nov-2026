@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { AlertTriangle, Camera, Check, Eye, MapPin, PenLine, Play, Sparkles, Upload, UserCheck } from "lucide-react";
+import { RiErrorWarningLine as AlertTriangle, RiCameraLine as Camera, RiCheckLine as Check, RiEyeLine as Eye, RiMapPinLine as MapPin, RiQuillPenLine as PenLine, RiPlayFill as Play, RiSurveyLine as Sparkles, RiUploadLine as Upload, RiUserFollowLine as UserCheck } from "@remixicon/react";
 import { fieldByKey, fieldLabel, segmentOf, type Status } from "../../lib/checklist";
 import { rooms, roomName, stamp, type Evidence } from "../../lib/demo";
 import type { Review } from "../useReview";

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Check, Copy, ExternalLink, Link2, MessageSquareText, Sparkles } from "lucide-react";
+import { RiCheckLine as Check, RiFileCopyLine as Copy, RiExternalLinkLine as ExternalLink, RiLinksLine as Link2, RiChat1Line as MessageSquareText, RiSurveyLine as Sparkles } from "@remixicon/react";
 import { DEMO_PROJECT } from "../../lib/demo";
 import type { Review } from "../useReview";
 import { Sheet } from "../ui";

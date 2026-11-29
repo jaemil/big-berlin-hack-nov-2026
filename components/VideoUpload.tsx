@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Download, Film, Send, Trash2, Upload } from "lucide-react";
+import { RiDownloadLine as Download, RiFilmLine as Film, RiSendPlaneLine as Send, RiDeleteBinLine as Trash2, RiUploadLine as Upload } from "@remixicon/react";
 import { Title } from "./Shared";
 
 type Job = {

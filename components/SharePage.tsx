@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { Camera, Check, MessageCircle, Phone, Quote, Send, Sparkles } from "lucide-react";
+import { RiCameraLine as Camera, RiCheckLine as Check, RiChat3Line as MessageCircle, RiSmartphoneLine as Phone, RiDoubleQuotesL as Quote, RiSendPlaneLine as Send, RiSurveyLine as Sparkles } from "@remixicon/react";
 import ScanViewer from "./ScanViewer";
 import type { World } from "../lib/world";
 import { clipById, flags, projects, resultPlacement, type Flag } from "../lib/demo";

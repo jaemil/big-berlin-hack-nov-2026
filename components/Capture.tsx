@@ -1,17 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  Camera,
-  Pause,
-  Play,
-  Check,
-  Upload,
-  Focus,
-  Timer,
-  Trash2,
-  ScanLine,
-} from "lucide-react";
+import { RiCameraLine as Camera, RiPauseFill as Pause, RiPlayFill as Play, RiCheckLine as Check, RiUploadLine as Upload, RiFocus3Line as Focus, RiTimerLine as Timer, RiDeleteBinLine as Trash2, RiScanLine as ScanLine } from "@remixicon/react";
 import { Drawer, useSaved } from "./Shared";
 import type { World } from "../lib/world";
 import { clock } from "../lib/demo";
@@ -53,7 +43,7 @@ export default function Capture({ world }: { world: World }) {
   return (
     <>
       <main className="capture">
-        <header className="capture-head"><div className="eyebrow">Capture · phone or glasses</div><h1>Lindenstraße 24</h1></header>
+        <h1 className="sr-only">Capture · Lindenstraße 24</h1>
         <section className="capture-card">
           <div className="capture-image">
             <img src={world.still} alt={world.title} />

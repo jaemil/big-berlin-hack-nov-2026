@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { AlertTriangle, Check, CheckCircle2 } from "lucide-react";
+import { RiErrorWarningLine as AlertTriangle, RiCheckLine as Check, RiCheckboxCircleLine as CheckCircle2 } from "@remixicon/react";
 import { useSaved } from "../Shared";
 import { currency, flags, initialLines, type ProposalLine as Line } from "../../lib/demo";
 import type { Review } from "../useReview";

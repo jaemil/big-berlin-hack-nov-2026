@@ -2,10 +2,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  AlertTriangle, ArrowRight, AudioLines, Box, Check, CheckCircle2, ClipboardList, FileText, Film, Flag, ImageIcon,
-  Loader2, Sparkles, Trash2, UploadCloud, Wand2,
-} from "lucide-react";
+import { RiErrorWarningLine as AlertTriangle, RiArrowRightLine as ArrowRight, RiVoiceprintLine as AudioLines, RiBox3Line as Box, RiCheckLine as Check, RiCheckboxCircleLine as CheckCircle2, RiListCheck3 as ClipboardList, RiFileTextLine as FileText, RiFilmLine as Film, RiFlag2Line as Flag, RiImageLine as ImageIcon, RiLoader4Line as Loader2, RiSurveyLine as Sparkles, RiDeleteBinLine as Trash2, RiUploadCloud2Line as UploadCloud, RiToolsLine as Wand2 } from "@remixicon/react";
 import { clips, stamp, type Product } from "../lib/demo";
 import { automatable, resolved } from "../lib/checklist";
 import {
@@ -160,13 +157,7 @@ function Compose({ start }: { start: (r: Run) => void }) {
 
   return (
     <main className="page agent">
-      <header className="page-head">
-        <div>
-          <div className="eyebrow"><Wand2 /> Site visit agent</div>
-          <h1>Turn any visit files into a project</h1>
-          <p className="lede">Upload videos (MP4/MOV), audio (MP3/WAV/M4A), transcripts (JSON/TXT/VTT), photos or PDFs. The agent organizes everything, runs Gradium + Gemini + rules, fills the Reonic checklist with evidence, and queues 3D capture.</p>
-        </div>
-      </header>
+      <h1 className="sr-only">New site visit</h1>
 
       <div className="agent-grid">
         <section className="card">

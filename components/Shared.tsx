@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useState, useRef, useId, type ReactNode } from "react";
-import { X } from "lucide-react";
+import { RiCloseLine as X } from "@remixicon/react";
 
 export function Title({ title }: { title: string }) {
-  return <div className="title"><h1>{title}</h1></div>;
+  return <h1 className="sr-only">{title}</h1>;
 }
 
 /** Centered modal dialog for small forms. */

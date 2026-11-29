@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, AudioLines, Eye, Film, Sparkles } from "lucide-react";
+import { RiBox3Line as Box, RiArrowRightUpLine as ArrowUpRight, RiVoiceprintLine as AudioLines, RiEyeLine as Eye, RiFilmLine as Film, RiSurveyLine as Sparkles } from "@remixicon/react";
 import { clips, clipById, roomName, stamp, suggestions, type Clip, type ClipId, type Speaker } from "../../lib/demo";
 import { fieldByKey, fieldLabel } from "../../lib/checklist";
 import type { Review } from "../useReview";
@@ -60,7 +60,7 @@ export default function RecordingView({ seek, review, nav }: { seek: { clip: Cli
           {clips.map((c) => (
             <button key={c.id} role="tab" aria-selected={c.id === clipId} onClick={() => { setClip(c.id); setTime(0); }}>
               {c.audio ? <i className="tab-audio"><AudioLines /></i> : <img src={c.poster} alt="" />}
-              <span><b>{c.title}</b><small>{stamp(c.duration)} · {c.device}{c.room ? ` · ${roomName(c.room)}` : ""}</small></span>
+              <span title={`${c.device}${c.room ? ` · ${roomName(c.room)}` : ""}`}><b>{c.title}</b><small>{stamp(c.duration)}</small></span>
             </button>
           ))}
         </div>
@@ -83,42 +83,30 @@ export default function RecordingView({ seek, review, nav }: { seek: { clip: Cli
                 onClick={() => jump(m.t)} title={`${stamp(m.t)} · ${m.text}`} aria-label={`Jump to ${stamp(m.t)}`} />
             ))}
           </div>
-          <div className="timeline-legend"><span><i />Evidence used in the checklist</span><span>{stamp(time)} / {stamp(clip.duration)}</span></div>
+          <div className="timeline-legend"><span /><span>{stamp(time)} / {stamp(clip.duration)}</span></div>
         </div>
       </section>
 
-      <aside className="transcript">
-        <header>
-          <h3>Transcript</h3>
-          <span>{clip.audio ? "Reonic meeting transcript · speakers by Gemini" : clip.lines.length ? "Gradium speech-to-text · speakers by Gemini" : "No speech · scene notes by Gemini"}</span>
-        </header>
+      <aside className="transcript" aria-label="Transcript">
         <div className="lines" ref={list}>
           {entries.map((e, i) => {
             const keys = linked(clip.id, e.t, e.kind);
+            const prev = entries[i - 1];
+            const newTurn = e.kind === "line" && (prev?.kind !== "line" || prev.speaker !== e.speaker);
             return (
-              <div key={i} data-i={i} className={"line " + e.kind + (i === active ? " active" : "")}>
-                <span className={"avatar sm " + (e.speaker?.toLowerCase() ?? "ai")}>{e.speaker ? e.speaker[0] : <Eye />}</span>
-                <div>
-                  <div className="line-head">
-                    <b>{e.speaker ?? "Scene"}</b>
-                    <button className="time" onClick={() => jump(e.t)}>{stamp(e.t)}</button>
-                  </div>
+              <div key={i} data-i={i} className={"tx " + (e.kind === "scene" ? "scene" : "said") + (newTurn ? " turn" : "") + (i === active ? " active" : "")}>
+                <button className="tx-time" onClick={() => jump(e.t)} aria-label={`Play from ${stamp(e.t)}`}>{stamp(e.t)}</button>
+                <div className="tx-body">
+                  {newTurn && <b className={"tx-speaker " + e.speaker!.toLowerCase()}>{e.speaker}</b>}
                   <p>{e.text}</p>
-                  {e.detects && (
-                    <button className="detect-chip" onClick={() => nav.showResult()}>
-                      <Sparkles /><span><b>Heat pump detected</b> · {e.detects}</span><span className="go">Show in 3D <ArrowUpRight /></span>
-                    </button>
-                  )}
-                  {keys.length > 0 && (
-                    <div className="chips">
-                      {keys.map((k) => {
-                        const f = fieldByKey.get(k)!;
-                        return (
-                          <button key={k} className="chip link-chip" onClick={() => nav.openField(k)}>
-                            <StatusIcon status={review.get(k).status} />{fieldLabel(f)}<ArrowUpRight />
-                          </button>
-                        );
-                      })}
+                  {(e.detects || keys.length > 0) && (
+                    <div className="tx-links">
+                      {e.detects && <button className="tx-link result" onClick={() => nav.showResult()} title={e.detects}><Box />Show in 3D</button>}
+                      {keys.map((k) => (
+                        <button key={k} className="tx-link" onClick={() => nav.openField(k)}>
+                          <StatusIcon status={review.get(k).status} /><span>{fieldLabel(fieldByKey.get(k)!)}</span>
+                        </button>
+                      ))}
                     </div>
                   )}
                 </div>

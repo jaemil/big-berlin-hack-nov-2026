@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Box, ChevronRight, Film, Images, Play, Ruler, Share2, Sparkles } from "lucide-react";
+import { RiLayoutRightLine as PanelIcon, RiCloseLine as Close, RiHome5Line as Unit, RiBox3Line as Box, RiArrowRightSLine as ChevronRight, RiFilmLine as Film, RiImage2Line as Images, RiPlayFill as Play, RiRuler2Line as Ruler, RiShareForwardLine as Share2, RiSurveyLine as Sparkles } from "@remixicon/react";
 import ScanViewer, { type Placement } from "../ScanViewer";
 import type { World } from "../../lib/world";
 import { clipById, clips, stamp, suggestions, type Room, type RoomId } from "../../lib/demo";
@@ -25,6 +25,7 @@ export default function RoomsView({ rooms, room: roomId, setRoom, marker, world,
   const hasScan = room.hasScan && !!scanWorld;
   const [mode, setMode] = useState<Mode>(hasScan ? "3d" : "photos");
   const [photo, setPhoto] = useState(0);
+  const [panel, setPanel] = useState(false);
   useEffect(() => { setMode(hasScan ? "3d" : "photos"); setPhoto(0); }, [room.id, hasScan]);
   useEffect(() => { if (marker) { setMode("photos"); setPhoto(0); } }, [marker]);
 
@@ -34,131 +35,113 @@ export default function RoomsView({ rooms, room: roomId, setRoom, marker, world,
   const detected = clips.flatMap((c) => c.lines.filter((l) => l.detects).map((l) => ({ clip: c.id, ...l })))[0];
   const hasResult = room.id === "scan" && !!placement;
 
+  const openHere = items.filter((f) => review.get(f.key).attention).length + roomFlags.length;
+
   return (
-    <div className="rooms-layout">
-      <section className="viewer" aria-label={room.name}>
-        <div className="stage-top">
-          <div className="stage-title">
-            <h2>{room.name}</h2>
-            <p>{room.floor} · {room.purpose}</p>
+    <section className="viewer world" aria-label={room.name}>
+      <div className="stage-canvas">
+        {mode === "3d" && hasScan && <ScanViewer world={scanWorld} placement={room.id === "scan" ? placement : undefined} showResult={showResult} />}
+        {mode === "photos" && <PhotoStage room={room} index={photo} marker={marker} review={review} nav={nav} />}
+        {mode === "video" && clip && (
+          <div className="video-stage">
+            <video key={clip.id} src={clip.src} poster={clip.poster} controls playsInline />
           </div>
+        )}
+      </div>
+
+      <div className="world-top">
+        <div className="room-pills" role="tablist" aria-label="Rooms">
+          {rooms.map((r) => {
+            const open = roomFields(r.id).filter((f) => review.get(f.key).attention).length;
+            return (
+              <button key={r.id} role="tab" aria-selected={r.id === room.id} onClick={() => setRoom(r.id)}
+                title={`${r.floor} · ${r.purpose}`}>
+                <img src={r.cover} alt="" />
+                <span>{r.name}</span>
+                {open > 0 && <b aria-label={`${open} open`}>{open}</b>}
+              </button>
+            );
+          })}
+        </div>
+        <div className="world-tools">
           <div className="segmented" role="tablist" aria-label="Room view">
             {hasScan && <button role="tab" aria-selected={mode === "3d"} onClick={() => setMode("3d")}><Box />3D</button>}
-            <button role="tab" aria-selected={mode === "photos"} onClick={() => setMode("photos")}><Images />Photos <span>{room.photos.length}</span></button>
+            <button role="tab" aria-selected={mode === "photos"} onClick={() => setMode("photos")}><Images />Photos</button>
             {clip && <button role="tab" aria-selected={mode === "video"} onClick={() => setMode("video")}><Film />Video</button>}
           </div>
           {hasResult && mode === "3d" && (
-            <label className={"result-switch" + (showResult ? " on" : "")}>
-              <input type="checkbox" role="switch" checked={showResult} onChange={(e) => setShowResult(e.target.checked)} />
-              <span className="track"><i /></span><Sparkles />Show result
-            </label>
+            <button className={"glass-btn" + (showResult ? " on" : "")} aria-pressed={showResult} onClick={() => setShowResult(!showResult)}
+              title={showResult ? "Hide the planned heat pump" : "Show the planned heat pump"}>
+              <Unit />{showResult ? "Hide result" : "Show result"}
+            </button>
           )}
-        </div>
-
-        <div className="stage-canvas">
-          {mode === "3d" && hasScan && <ScanViewer world={scanWorld} placement={room.id === "scan" ? placement : undefined} showResult={showResult} />}
-          {mode === "photos" && (
-            <PhotoStage room={room} index={photo} marker={marker} review={review} nav={nav} />
-          )}
-          {mode === "video" && clip && (
-            <div className="video-stage">
-              <video key={clip.id} src={clip.src} poster={clip.poster} controls playsInline />
-            </div>
-          )}
-        </div>
-
-        <div className="stage-bottom">
-          {mode === "photos" && room.photos.length > 1 && (
-            <div className="filmstrip" role="listbox" aria-label="Room photos">
-              {room.photos.map((ph, i) => (
-                <button key={ph.src} role="option" aria-selected={i === photo} onClick={() => setPhoto(i)}>
-                  <img src={ph.src} alt="" /><span>{ph.caption}</span>
-                </button>
-              ))}
-            </div>
-          )}
-          <div className="stage-badges">
-            {mode === "3d" && <span className="badge">Spatial impression · not to scale</span>}
-            {room.measurements.map((m) => (
-              <span key={m.label} className="badge measure" title={m.source}><Ruler />{m.label}: {m.value}</span>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <aside className="rooms-side">
-        <div className="side-card">
-          <h3>Rooms <span>{rooms.length}</span></h3>
-          <div className="room-list">
-            {rooms.map((r) => {
-              const open = roomFields(r.id).filter((f) => review.get(f.key).attention).length;
-              return (
-                <button key={r.id} className="room-card" aria-pressed={r.id === room.id} onClick={() => setRoom(r.id)}>
-                  <img src={r.cover} alt="" />
-                  <span className="room-meta">
-                    <b>{r.name}</b>
-                    <small>{r.floor}{r.hasScan ? " · 3D" : ""}{r.clip ? " · video" : ""}</small>
-                  </span>
-                  {open > 0 ? <span className="room-open">{open} open</span> : roomFields(r.id).length ? <span className="room-ok">✓</span> : null}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {hasResult && detected && (
-          <div className="result-card">
-            <div className="result-head"><Sparkles /><b>Planned from the conversation</b></div>
-            <p className="result-quote">“{detected.text}”</p>
-            <div className="result-meta">
-              <button className="time" onClick={() => nav.playAt(detected.clip, detected.t)}><Play />{stamp(detected.t)}</button>
-              <span>{detected.speaker} · {detected.detects}</span>
-            </div>
-            <div className="result-actions">
-              <button className={"btn" + (showResult ? "" : " primary")} onClick={() => { setMode("3d"); setShowResult(!showResult); }}>
-                <Box />{showResult ? "Hide result" : "Show in 3D"}
-              </button>
-              <button className="btn" onClick={share}><Share2 />Share with customer</button>
-            </div>
-          </div>
-        )}
-
-        {roomFlags.map((flag) => (
-          <button key={flag.id} className={"flag-card " + flag.severity} onClick={() => nav.openField(flag.fields[0])}>
-            <b>{flag.title}</b><span>{flag.detail}</span>{flag.cost && <em>{flag.cost}</em>}
+          <button className={"glass-btn icon" + (panel ? " on" : "")} aria-pressed={panel} aria-label="Room details" title="Room details" onClick={() => setPanel(!panel)}>
+            <PanelIcon />{openHere > 0 && !panel && <b>{openHere}</b>}
           </button>
-        ))}
+        </div>
+      </div>
 
-        <div className="side-card grow">
-          {items.length ? <h3>Found in this room <span>{items.filter((f) => resolved(review.get(f.key).status)).length}/{items.length}</span></h3> : <h3>Open flags <span>{review.openFlags.length}</span></h3>}
-          {items.length ? (
+      {mode === "photos" && room.photos.length > 1 && (
+        <div className="filmstrip world-strip" role="listbox" aria-label="Room photos">
+          {room.photos.map((ph, i) => (
+            <button key={ph.src} role="option" aria-selected={i === photo} aria-label={ph.caption} title={ph.caption} onClick={() => setPhoto(i)}>
+              <img src={ph.src} alt="" />
+            </button>
+          ))}
+        </div>
+      )}
+
+      {panel && (
+        <aside className="world-panel" aria-label="Room details">
+          <header>
+            <h3>{room.name}</h3>
+            <button className="icon-btn" aria-label="Close room details" onClick={() => setPanel(false)}><Close /></button>
+          </header>
+
+          {hasResult && detected && (
+            <div className="panel-actions">
+              <button className={"btn" + (showResult ? "" : " primary")} onClick={() => { setMode("3d"); setShowResult(!showResult); }}>
+                <Unit />{showResult ? "Hide" : "Show in 3D"}
+              </button>
+              <button className="btn" onClick={() => nav.playAt(detected.clip, detected.t)} title={`“${detected.text}”`}><Play />{stamp(detected.t)}</button>
+              <button className="btn" onClick={share} aria-label="Share with customer" title="Share with customer"><Share2 /></button>
+            </div>
+          )}
+
+          {(items.length ? roomFlags : review.openFlags).map((flag) => (
+            <button key={flag.id} className={"flag-line " + flag.severity} title={flag.detail} onClick={() => nav.openField(flag.fields[0])}>
+              <i /><span>{flag.title}</span>{flag.cost && <em>{flag.cost}</em>}
+            </button>
+          ))}
+
+          {items.length > 0 && (
             <ul className="mini-list">
               {items.map((f) => {
                 const c = review.get(f.key);
                 return (
                   <li key={f.key}>
-                    <button onClick={() => nav.openField(f.key)}>
+                    <button onClick={() => nav.openField(f.key)} title={c.answer ?? c.ai?.note}>
                       <StatusIcon status={c.status} />
-                      <span><b>{fieldLabel(f)}</b><small>{c.answer ?? (c.photo ? "Photo selected" : c.ai?.note ?? "—")}</small></span>
+                      <span><b>{fieldLabel(f)}</b></span>
                       <ChevronRight />
                     </button>
                   </li>
                 );
               })}
             </ul>
-          ) : (
-            <div className="side-empty">
-              <p>Drag to look around, WASD or arrow keys to walk, Q / E to go down or up.</p>
-              {review.openFlags.map((flag) => (
-                <button key={flag.id} className={"flag-line " + flag.severity} onClick={() => nav.openField(flag.fields[0])}>
-                  <i />{flag.title}
-                </button>
-              ))}
-            </div>
           )}
-        </div>
-      </aside>
-    </div>
+
+          {room.measurements.length > 0 && (
+            <dl className="panel-measures">
+              {room.measurements.map((m) => (
+                <div key={m.label} title={m.source}><dt><Ruler />{m.label}</dt><dd>{m.value}</dd></div>
+              ))}
+            </dl>
+          )}
+          {mode === "3d" && <p className="hint">3D scan is a spatial impression, not to scale.</p>}
+        </aside>
+      )}
+    </section>
   );
 }
 
