@@ -73,6 +73,23 @@ The ZIP command recognizes the bundled office by its SOG and floorplan hashes. O
 
 The office calibration records three image/mesh correspondences and a fourth check in [office-calibration.json](scripts/office-calibration.json). Mesh vertices use `(x, -y, -z)` in the upright viewer. Frame 51 uses the inverse world-to-camera translation and the third rotation row as its viewing direction, with roll leveled. The held-out round object projects within 10 pixels of its center in the 1024 × 1024 floorplan.
 
+## Walking in a scan
+
+The 3D viewer is walk-only: drag to look, WASD or the arrow keys to move. There is no flying.
+
+When a world has a collision mesh, walking is physical. Your feet stay on the floor, stairs up to 45 cm per step are climbed, walls and furniture stop you, and you cannot walk off a drop higher than 1 m or beyond the scanned floor. The camera sits 1.6 m above the floor. Without a collision mesh the viewer moves at a fixed height and passes through everything.
+
+`world:import --request-id` stores the collision mesh automatically when SpAItial already has the world's simplified mesh export. For a world that is already installed, add it afterwards:
+
+```sh
+npm run world:collision -- --world stairwell --request-id req_…
+npm run world:collision -- --world active --ply "/path/to/mesh_simplified.ply"
+```
+
+`--world` is the manifest name in `public/worlds/` (default `active`). The mesh export has to exist first: start it in the SpAItial viewer's export menu or through the API, and wait until it is ready. The command writes `collision.bin` next to the world's splat and adds `collision` to its manifest; commit both.
+
+The mesh comes from the scan, so people and clutter that were in the room during capture block the way too. The walking logic lives in [lib/walk.mjs](lib/walk.mjs) and has no rendering dependency.
+
 ## Uploading a video
 
 Open **Upload video** in the sidebar to turn a walkthrough video into a SpAItial Echo 3 world without the capture app.
@@ -90,7 +107,7 @@ Videos carry no camera calibration, so the focal length is estimated from the 35
 
 ## Testing
 
-Run `npm run typecheck`, `node --test scripts/import-world.test.mjs lib/*.test.mjs`, and `npm run build`. The bundle test needs `ffmpeg` and is skipped without it. The importer test uses controlled API responses and a temporary asset directory.
+Run `npm run typecheck`, `node --test scripts/*.test.mjs lib/*.test.mjs`, and `npm run build`. The bundle test needs `ffmpeg` and is skipped without it. The importer test uses controlled API responses and a temporary asset directory.
 
 ## Known limitations
 

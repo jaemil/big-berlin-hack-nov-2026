@@ -3,6 +3,8 @@ export type World = {
   splat: string;
   floorplan: string;
   still: string;
+  /** Collision mesh for walking (scripts/collision-mesh.mjs). Without it the viewer moves at a fixed height. */
+  collision?: string;
   width: number;
   height: number;
   pixelFromWorld: number[][];

@@ -5,6 +5,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { setTimeout as delay } from "node:timers/promises";
 import { unzipSync } from "fflate";
 import sharp from "sharp";
+import { collisionFromPly } from "./collision-mesh.mjs";
 
 const office = JSON.parse(await readFile(new URL("./office-calibration.json", import.meta.url)));
 const api = "https://api.spaitial.ai";
@@ -57,20 +58,21 @@ function mapMetadata(metadata) {
 }
 
 async function localWorld(filename) {
-  const archive = extract(await readFile(filename), ["splat.sog", "floorplan.png", "floorplan.json", office.frame, "thumbnail.webp"]);
+  const archive = extract(await readFile(filename), ["splat.sog", "floorplan.png", "floorplan.json", office.frame, "thumbnail.webp", "mesh_simplified.ply"]);
   const splat = archive["splat.sog"], floor = archive["floorplan.png"];
   if (!splat || !floor) throw new Error("The archive needs splat.sog and floorplan.png.");
+  const collision = archive["mesh_simplified.ply"] && collisionFromPly(archive["mesh_simplified.ply"]);
   if (digest(splat) === office.splatSha256 && digest(floor) === office.floorplanSha256) {
     if (!archive[office.frame]) throw new Error("Missing office capture frame.");
-    return { splat, floor, title: office.title, start: office.start, map: office,
+    return { splat, floor, collision, title: office.title, start: office.start, map: office,
       still: await sharp(archive[office.frame]).rotate(office.frameRotationClockwise).resize({height: 1600}).webp().toBuffer() };
   }
   if (!archive["floorplan.json"]) throw new Error("This scan needs its own floorplan calibration.");
-  return { splat, floor, title: path.basename(filename, path.extname(filename)),
+  return { splat, floor, collision, title: path.basename(filename, path.extname(filename)),
     map: mapMetadata(json(archive["floorplan.json"])), still: archive["thumbnail.webp"] };
 }
 
-async function remoteWorld(id, key, fetcher) {
+function apiClient(id, key, fetcher) {
   if (!/^req_[\w-]+$/.test(id) || !key) throw new Error("A completed req_… ID and SPAITIAL_API_KEY are required.");
   const base = api + "/v1/worlds/requests/" + id;
   async function request(url) {
@@ -89,6 +91,19 @@ async function remoteWorld(id, key, fetcher) {
     }
     throw new Error("Too many export redirects.");
   }
+  const bytes = async url => Buffer.from(await (await request(url)).arrayBuffer());
+  return { base, request, bytes };
+}
+
+/** The world's simplified collision mesh as collision.bin bytes, or undefined when SpAItial has no ready export. */
+export async function remoteCollision(id, key = process.env.SPAITIAL_API_KEY, fetcher = fetch) {
+  const { base, request, bytes } = apiClient(id, key, fetcher);
+  if ((await (await request(base + "/exports/mesh-simplified")).json()).status !== "READY") return undefined;
+  return collisionFromPly(await bytes(base + "/exports/mesh-simplified?download=1"));
+}
+
+async function remoteWorld(id, key, fetcher) {
+  const { base, request, bytes } = apiClient(id, key, fetcher);
   if ((await (await request(base + "/status")).json()).status !== "COMPLETED") throw new Error("World is not completed.");
   const { world } = await (await request(base)).json();
   if (world?.output_type !== "splat" || world.splat_format !== "sog")
@@ -103,15 +118,16 @@ async function remoteWorld(id, key, fetcher) {
   }
   const map = mapMetadata(floor);
   // The default download is the cleaned PNG paired with floorplan.image.
-  const bytes = async url => Buffer.from(await (await request(url)).arrayBuffer());
-  const [splat, png, still] = await Promise.all([bytes(base + "/splat"),
-    bytes(base + "/exports/floorplan?download=1"), world.thumbnail_url ? bytes(world.thumbnail_url) : undefined]);
-  return { splat, floor: png, still, title: world.title || "Imported space", map };
+  // Walking needs the collision mesh, but a world without one still imports and falls back to flat movement.
+  const [splat, png, still, collision] = await Promise.all([bytes(base + "/splat"),
+    bytes(base + "/exports/floorplan?download=1"), world.thumbnail_url ? bytes(world.thumbnail_url) : undefined,
+    remoteCollision(id, key, fetcher).catch(() => undefined)]);
+  return { splat, floor: png, still, collision, title: world.title || "Imported space", map };
 }
 
 export async function importWorld({ zip, requestId, root = defaultRoot, key = process.env.SPAITIAL_API_KEY, fetcher = fetch }) {
   if (Boolean(zip) === Boolean(requestId)) throw new Error("Supply exactly one ZIP or request ID.");
-  const { splat, floor, still, map, start, title } = zip ? await localWorld(zip) : await remoteWorld(requestId, key, fetcher);
+  const { splat, floor, still, map, start, title, collision } = zip ? await localWorld(zip) : await remoteWorld(requestId, key, fetcher);
   const { width, height, pixelFromWorld: matrix } = map;
   const png = sharp(floor, { failOn: "warning" });
   const info = await png.metadata();
@@ -122,10 +138,11 @@ export async function importWorld({ zip, requestId, root = defaultRoot, key = pr
   await png.stats();
   await validateSog(splat);
   const preview = still && await sharp(still, { failOn: "warning" }).autoOrient().webp().toBuffer();
-  const assetsId = createHash("sha256").update(splat).update(floor).update(preview ?? "").digest("hex").slice(0, 24);
+  const assetsId = createHash("sha256").update(splat).update(floor).update(preview ?? "").update(collision ?? "").digest("hex").slice(0, 24);
   const prefix = "/worlds/" + assetsId + "/";
   const manifest = { title, splat: prefix + "splat.sog", floorplan: prefix + "floorplan.png",
     still: prefix + (preview ? "still.webp" : "floorplan.png"), width, height, pixelFromWorld: matrix,
+    ...(collision && { collision: prefix + "collision.bin" }),
     start: start ?? { position: [0, 0, 0], yaw: 0, pitch: 0 } };
   await mkdir(root, { recursive: true });
   const stage = await mkdtemp(path.join(root, ".import-"));
@@ -134,6 +151,7 @@ export async function importWorld({ zip, requestId, root = defaultRoot, key = pr
     await writeFile(path.join(stage, "splat.sog"), splat);
     await writeFile(path.join(stage, "floorplan.png"), floor);
     if (preview) await writeFile(path.join(stage, "still.webp"), preview);
+    if (collision) await writeFile(path.join(stage, "collision.bin"), collision);
     try { await rename(stage, path.join(root, assetsId)); }
     catch (err) { if (!["EEXIST", "ENOTEMPTY"].includes(err.code)) throw err; }
     await writeFile(pointer, JSON.stringify(manifest, null, 2) + "\n");
