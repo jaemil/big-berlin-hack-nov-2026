@@ -30,5 +30,6 @@
     ],
     "yaw": 0,
     "pitch": 0
-  }
+  },
+  "collision": "/worlds/1e154f070bbceea714ce3c05/collision.bin"
 }

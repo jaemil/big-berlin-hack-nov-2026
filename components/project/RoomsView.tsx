@@ -152,7 +152,7 @@ export default function RoomsView({ rooms, room: roomId, setRoom, marker, world,
             </ul>
           ) : (
             <div className="side-empty">
-              <p>Drag to look around, WASD or arrow keys to walk, Q / E to go down or up.</p>
+              <p>Drag to look around, WASD or arrow keys to walk.</p>
               {review.openFlags.map((flag) => (
                 <button key={flag.id} className={"flag-line " + flag.severity} onClick={() => nav.openField(flag.fields[0])}>
                   <i />{flag.title}
