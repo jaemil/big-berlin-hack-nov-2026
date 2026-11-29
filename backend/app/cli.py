@@ -49,8 +49,9 @@ def seed(s: Store, visit_id: str = DEMO_VISIT) -> None:
 
     clips = {}
     for c in demo["clips"]:
+        mime = "audio/mp4" if c["uri"].endswith(".m4a") else "video/mp4"
         clips[c["id"]] = s.add_media(visit_id, MediaCreate(
-            kind="clip", uri=c["uri"], mime="video/mp4", duration_s=c["duration"], space=c["room"],
+            kind="clip", uri=c["uri"], mime=mime, duration_s=c["duration"], space=c.get("room", ""),
             meta={"title": c["title"], "device": c["device"]}), media_id=f"{visit_id}-{c['id']}").media_id
         s.add_transcript_segments(visit_id, clips[c["id"]], [
             {"segment_id": f"{c['id']}-{i}", "start_s": line["t"], "end_s": line["end"],
@@ -58,7 +59,7 @@ def seed(s: Store, visit_id: str = DEMO_VISIT) -> None:
             for i, line in enumerate(c["lines"])
         ])
     segments = {(c["id"], line["t"]): f"{c['id']}-{i}" for c in demo["clips"] for i, line in enumerate(c["lines"])}
-    clip_room = {c["id"]: c["room"] for c in demo["clips"]}
+    clip_room = {c["id"]: c.get("room", "") for c in demo["clips"]}
 
     stills = {}
     for p in demo["photos"]:

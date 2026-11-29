@@ -60,7 +60,7 @@ export default function RecordingView({ seek, review, nav }: { seek: { clip: Cli
           {clips.map((c) => (
             <button key={c.id} role="tab" aria-selected={c.id === clipId} onClick={() => { setClip(c.id); setTime(0); }}>
               <img src={c.poster} alt="" />
-              <span><b>{c.title}</b><small>{stamp(c.duration)} · {c.device} · {roomName(c.room)}</small></span>
+              <span><b>{c.title}</b><small>{stamp(c.duration)} · {c.device}{c.room ? ` · ${roomName(c.room)}` : ""}</small></span>
             </button>
           ))}
         </div>

@@ -53,13 +53,19 @@ async function inspect(f: File): Promise<PendingSource | undefined> {
   return src;
 }
 
-const demoSources: PendingSource[] = clips.map((c) => ({
-  name: c.src.split("/").pop()!,
-  kind: "video",
-  size: { visit: 3_600_000, basement: 1_800_000, garden: 2_100_000 }[c.id] ?? 1_500_000,
-  duration: c.duration,
-  sample: true,
-}));
+// The glasses and phone clips, plus the kitchen table conversation as a Reonic-format transcript
+// (the backend's attach-demo adds the same files).
+const talk = clips.find((c) => c.id === "talk")!;
+const demoSources: PendingSource[] = [
+  ...clips.filter((c) => c.id !== "talk").map((c) => ({
+    name: c.src.split("/").pop()!,
+    kind: "video" as const,
+    size: { visit: 3_600_000, basement: 1_800_000, garden: 2_100_000 }[c.id] ?? 1_500_000,
+    duration: c.duration,
+    sample: true,
+  })),
+  { name: "kitchen-talk.reonic.json", kind: "transcript", size: 28_000, duration: talk.duration, lines: talk.lines.length, sample: true },
+];
 
 const STAGE_META: Record<string, { tech: string; Icon: typeof Film }> = {
   prepare: { tech: "ffmpeg", Icon: Film },
