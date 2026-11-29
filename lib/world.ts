@@ -3,6 +3,7 @@ export type World = {
   splat: string;
   floorplan: string;
   still: string;
+  video?: string;
   width: number;
   height: number;
   pixelFromWorld: number[][];

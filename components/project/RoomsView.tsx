@@ -21,7 +21,8 @@ export default function RoomsView({ rooms, room: roomId, setRoom, marker, world,
 }) {
   // Rooms without a 3D world of their own are shown without the 3D tab.
   const room = rooms.find((r) => r.id === roomId) ?? rooms[0];
-  const scanWorld = room.world ? worlds[room.world] : world;
+  const worldForRoom = (r: Room) => r.world ? worlds[r.world] : world;
+  const scanWorld = worldForRoom(room);
   const hasScan = room.hasScan && !!scanWorld;
   const [mode, setMode] = useState<Mode>(hasScan ? "3d" : "photos");
   const [photo, setPhoto] = useState(0);
@@ -31,6 +32,8 @@ export default function RoomsView({ rooms, room: roomId, setRoom, marker, world,
   const items = roomFields(room.id).sort((a, b) => Number(review.get(b.key).attention) - Number(review.get(a.key).attention));
   const roomFlags = review.openFlags.filter((f) => f.room === room.id);
   const clip = room.clip ? clipById[room.clip] : undefined;
+  const videoSrc = clip?.src ?? (hasScan ? scanWorld.video : undefined);
+  const videoPoster = clip ? clip.poster : scanWorld?.still;
   const detected = clips.flatMap((c) => c.lines.filter((l) => l.detects).map((l) => ({ clip: c.id, ...l })))[0];
   const hasResult = room.id === "scan" && !!placement;
 
@@ -45,7 +48,7 @@ export default function RoomsView({ rooms, room: roomId, setRoom, marker, world,
           <div className="segmented" role="tablist" aria-label="Room view">
             {hasScan && <button role="tab" aria-selected={mode === "3d"} onClick={() => setMode("3d")}><Box />3D</button>}
             <button role="tab" aria-selected={mode === "photos"} onClick={() => setMode("photos")}><Images />Photos <span>{room.photos.length}</span></button>
-            {clip && <button role="tab" aria-selected={mode === "video"} onClick={() => setMode("video")}><Film />Video</button>}
+            {videoSrc && <button role="tab" aria-selected={mode === "video"} onClick={() => setMode("video")}><Film />Video</button>}
           </div>
           {hasResult && mode === "3d" && (
             <label className={"result-switch" + (showResult ? " on" : "")}>
@@ -60,9 +63,9 @@ export default function RoomsView({ rooms, room: roomId, setRoom, marker, world,
           {mode === "photos" && (
             <PhotoStage room={room} index={photo} marker={marker} review={review} nav={nav} />
           )}
-          {mode === "video" && clip && (
+          {mode === "video" && videoSrc && (
             <div className="video-stage">
-              <video key={clip.id} src={clip.src} poster={clip.poster} controls playsInline />
+              <video key={videoSrc} src={videoSrc} poster={videoPoster} controls playsInline />
             </div>
           )}
         </div>
@@ -92,12 +95,13 @@ export default function RoomsView({ rooms, room: roomId, setRoom, marker, world,
           <div className="room-list">
             {rooms.map((r) => {
               const open = roomFields(r.id).filter((f) => review.get(f.key).attention).length;
+              const hasVideo = r.clip || (r.hasScan && worldForRoom(r)?.video);
               return (
                 <button key={r.id} className="room-card" aria-pressed={r.id === room.id} onClick={() => setRoom(r.id)}>
                   <img src={r.cover} alt="" />
                   <span className="room-meta">
                     <b>{r.name}</b>
-                    <small>{r.floor}{r.hasScan ? " · 3D" : ""}{r.clip ? " · video" : ""}</small>
+                    <small>{r.floor}{r.hasScan ? " · 3D" : ""}{hasVideo ? " · video" : ""}</small>
                   </span>
                   {open > 0 ? <span className="room-open">{open} open</span> : roomFields(r.id).length ? <span className="room-ok">✓</span> : null}
                 </button>
