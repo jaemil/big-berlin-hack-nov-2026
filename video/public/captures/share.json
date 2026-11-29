@@ -1,0 +1,16 @@
+{
+  "duration": 5.683,
+  "width": 2400,
+  "height": 1350,
+  "viewport": {
+    "width": 1600,
+    "height": 900
+  },
+  "fps": 60.5,
+  "marks": {
+    "start": 0.3,
+    "dialog": 1.573,
+    "copied": 4.183,
+    "end": 5.683
+  }
+}
