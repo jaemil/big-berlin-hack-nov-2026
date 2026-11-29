@@ -38,6 +38,22 @@ def now() -> datetime:
     return datetime.now(UTC)
 
 
+def normalize_phone(raw: str) -> str:
+    """E.164 digits without '+'; a leading 0 means a German number. '' if invalid."""
+    digits = "".join(ch for ch in raw if ch.isdigit() or ch == "+")
+    if digits.startswith("00"):
+        digits = digits[2:]
+    elif digits.startswith("+"):
+        digits = digits[1:]
+    elif digits.startswith("0"):
+        digits = "49" + digits[1:]
+    return digits if digits.isdigit() and 8 <= len(digits) <= 15 else ""
+
+
+def mask_phone(phone: str) -> str:
+    return f"+{phone[:2]} ••• ••{phone[-3:]}"
+
+
 def new_id(prefix: str) -> str:
     return f"{prefix}_{uuid.uuid4().hex[:12]}"
 
@@ -51,6 +67,7 @@ def connect(settings: Settings | None = None, database: str | None = None) -> Cl
         password=s.clickhouse_password,
         secure=s.clickhouse_port in (443, 8443),
         database=database or s.clickhouse_database,
+        query_retries=3,
         # ClickHouse Cloud runs several replicas; read your own writes.
         settings={"select_sequential_consistency": 1},
     )
@@ -109,6 +126,22 @@ class Store:
     def list_visits(self) -> list[Visit]:
         rows = self.ch.query("SELECT * FROM visits FINAL ORDER BY created_at DESC").named_results()
         return [Visit(**r) for r in rows]
+
+    # Customer contact (share link SMS code)
+
+    def set_customer_phone(self, visit_id: str, phone: str) -> None:
+        self.ch.insert(
+            "customer_contacts",
+            [[visit_id, phone, now()]],
+            column_names=["visit_id", "phone", "updated_at"],
+        )
+
+    def get_customer_phone(self, visit_id: str) -> str | None:
+        rows = self.ch.query(
+            "SELECT phone FROM customer_contacts FINAL WHERE visit_id = {v:String}",
+            parameters={"v": visit_id},
+        ).result_rows
+        return rows[0][0] if rows and rows[0][0] else None
 
     # Media and transcript
 
@@ -393,6 +426,51 @@ class Store:
             parameters={"v": visit_id},
         ).named_results())
         return (rows[0]["run_id"] if rows else None), rows
+
+    # Evaluation runs
+
+    def add_eval_rows(self, rows: list[dict]) -> None:
+        if not rows:
+            return
+        t = now()
+        self.ch.insert(
+            "eval_runs",
+            [
+                [
+                    r["run_id"],
+                    r["case_id"],
+                    r["item_id"],
+                    r.get("part_id", ""),
+                    r["expected_status"],
+                    r["actual_status"],
+                    r.get("expected_value", ""),
+                    r.get("actual_value", ""),
+                    1 if r.get("correct") else 0,
+                    t,
+                ]
+                for r in rows
+            ],
+            column_names=[
+                "run_id",
+                "case_id",
+                "item_id",
+                "part_id",
+                "expected_status",
+                "actual_status",
+                "expected_value",
+                "actual_value",
+                "correct",
+                "created_at",
+            ],
+        )
+
+    def eval_run_rows(self, run_id: str) -> list[dict]:
+        return list(
+            self.ch.query(
+                "SELECT * FROM eval_runs WHERE run_id = {r:String} ORDER BY case_id, item_id, part_id",
+                parameters={"r": run_id},
+            ).named_results()
+        )
 
 
 def _version(t) -> FieldVersion:

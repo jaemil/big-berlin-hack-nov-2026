@@ -226,35 +226,71 @@ def _extract_audio_wav(src: Path, out_wav: Path) -> bool:
 
 
 def _sample_video_frames(src: Path, out_dir: Path, duration_s: float, target_frames: int = 12) -> list[tuple[Path, float]]:
-    """Extract evenly spaced JPEG frames from a video clip."""
+    """Extract representative JPEG frames across a video clip.
+
+    Divides the active span (trimming brief intro/outro dead air on longer clips)
+    into `target_frames` buckets and uses FFmpeg's `thumbnail` filter within each
+    bucket to pick a representative frame rather than blindly grabbing t=0 or
+    mid-pan blur. Falls back to uniform sampling for very short clips.
+    """
     out_dir.mkdir(parents=True, exist_ok=True)
     dur = max(duration_s, 2.0)
-    fps = max(0.2, min(1.0, target_frames / dur))
     pattern = str(out_dir / "frame_%03d.jpg")
-    res = subprocess.run(
-        [
-            "ffmpeg",
-            "-v",
-            "error",
-            "-y",
-            "-i",
-            str(src),
-            "-vf",
-            f"fps={fps:.4f},scale='min(1024,iw)':-2",
-            "-q:v",
-            "3",
-            "-frames:v",
-            str(target_frames),
-            pattern,
-        ],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if res.returncode != 0:
-        return []
-    frames = sorted(out_dir.glob("frame_*.jpg"))
-    return [(f, round(i / fps, 2)) for i, f in enumerate(frames)]
+
+    # Trim dead intro/outro margins (e.g. closed lift doors / camera pocket) on clips > 8s.
+    trim_start = round(min(2.0, dur * 0.06), 2) if dur > 8.0 else 0.0
+    active_dur = max(dur - trim_start * 1.5, 1.5)
+    sample_fps = 2.0
+    bucket_n = max(2, int(round((active_dur * sample_fps) / max(1, target_frames))))
+
+    cmd = ["ffmpeg", "-v", "error", "-y"]
+    if trim_start > 0:
+        cmd += ["-ss", f"{trim_start:.2f}"]
+    cmd += [
+        "-i",
+        str(src),
+        "-vf",
+        f"fps={sample_fps:.2f},thumbnail={bucket_n},scale='min(1024,iw)':-2",
+        "-fps_mode",
+        "vfr",
+        "-q:v",
+        "3",
+        "-frames:v",
+        str(target_frames),
+        pattern,
+    ]
+    res = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    frames = sorted(out_dir.glob("frame_*.jpg")) if res.returncode == 0 else []
+
+    if not frames:
+        fps = max(0.2, min(1.0, target_frames / dur))
+        res = subprocess.run(
+            [
+                "ffmpeg",
+                "-v",
+                "error",
+                "-y",
+                "-i",
+                str(src),
+                "-vf",
+                f"fps={fps:.4f},scale='min(1024,iw)':-2",
+                "-q:v",
+                "3",
+                "-frames:v",
+                str(target_frames),
+                pattern,
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if res.returncode != 0:
+            return []
+        frames = sorted(out_dir.glob("frame_*.jpg"))
+        return [(f, round(i / fps, 2)) for i, f in enumerate(frames)]
+
+    step = active_dur / max(1, len(frames))
+    return [(f, round(trim_start + (i + 0.5) * step, 2)) for i, f in enumerate(frames)]
 
 
 # --- Stage implementations ---
@@ -673,6 +709,40 @@ def stage_spaces(store: Store, ctx: RunContext) -> str:
         if key in hp_slots:
             hp_used.extend(img for _, img, _ in cands[:5])
 
+    # Include rejected unusable photos in photo-quality aggregation so reflections,
+    # glare, or fingers in rejected shots are surfaced on the Photo Quality Check item
+    # (while keeping them excluded from Image slot assignments above).
+    pv_spaces = {"roof", "exterior", "meter_cabinet"}
+    hp_spaces = {"boiler_room", "garden", "technical_room", "hallway"}
+    for img in all_analyses:
+        if img.quality.usable and "unusable" not in img.classes:
+            continue
+        matched_pv = False
+        matched_hp = False
+        for sm in img.slot_matches:
+            if "/" not in sm.slot_key:
+                continue
+            si, sp = sm.slot_key.split("/", 1)
+            fi = checklist.resolve_item_id(si)
+            fp = checklist.resolve_part_id(fi or "", sp) if fi else None
+            if fi and fp:
+                if (fi, fp) in pv_slots:
+                    matched_pv = True
+                if (fi, fp) in hp_slots:
+                    matched_hp = True
+        if not matched_pv and not matched_hp:
+            if img.space in pv_spaces:
+                matched_pv = True
+            if img.space in hp_spaces:
+                matched_hp = True
+            if not matched_pv and not matched_hp:
+                matched_pv = bool(pv_used)
+                matched_hp = bool(hp_used)
+        if matched_pv:
+            pv_used.append(img)
+        if matched_hp:
+            hp_used.append(img)
+
     ctx.photo_quality_pv = _agg_quality(pv_used)
     ctx.photo_quality_hp = _agg_quality(hp_used)
 
@@ -937,7 +1007,11 @@ def _trigger_3d_capture(store: Store, visit_id: str, video_path: Path) -> str | 
         req = urllib.request.Request(
             url,
             data=video_path.read_bytes(),
-            headers={"Content-Type": "application/octet-stream"},
+            # The Next.js middleware lets this server-side call through without a browser session.
+            headers={
+                "Content-Type": "application/octet-stream",
+                "x-internal-token": os.environ.get("INTERNAL_API_TOKEN", ""),
+            },
             method="POST",
         )
         with urllib.request.urlopen(req, timeout=15) as resp:

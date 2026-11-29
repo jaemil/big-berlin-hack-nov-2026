@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Check, Copy, ExternalLink, Link2, MessageSquareText, Sparkles } from "lucide-react";
+import { RiCheckLine as Check, RiFileCopyLine as Copy, RiExternalLinkLine as ExternalLink, RiLinksLine as Link2, RiLockLine as LockKeyhole, RiChat1Line as MessageSquareText, RiSurveyLine as Sparkles } from "@remixicon/react";
 import { DEMO_PROJECT } from "../../lib/demo";
 import type { Review } from "../useReview";
 import { Sheet } from "../ui";
@@ -10,14 +10,18 @@ export default function ShareDialog({ review, close }: { review: Review; close: 
   const [ask, setAsk] = useState(true);
   const [origin, setOrigin] = useState("");
   const [copied, setCopied] = useState(false);
+  const [gate, setGate] = useState<{ enabled: boolean; phone_masked: string | null } | null>(null);
   useEffect(() => setOrigin(window.location.origin), []);
+  useEffect(() => {
+    fetch(`/share/${DEMO_PROJECT}/verify`, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then(setGate).catch(() => setGate(null));
+  }, []);
   const asks = review.openFlags.filter((f) => f.ask);
   const query = new URLSearchParams({ ...(result ? {} : { result: "0" }), ask: ask ? asks.map((f) => f.id).join(",") || "0" : "0" }).toString();
   const url = `${origin}/share/${DEMO_PROJECT}?${query}`;
 
   return (
     <Sheet close={close} eyebrow="Customer link" title="Share the plan with Mara & Jonas">
-      <p className="fs-desc">The customer sees the technical room in 3D with the planned heat pump, and can send what is still missing. No login needed.</p>
+      <p className="fs-desc">The customer sees the technical room in 3D with the planned heat pump, and can send what is still missing.</p>
       <div className="share-link">
         <Link2 />
         <input className="input" readOnly value={url} onFocus={(e) => e.currentTarget.select()} aria-label="Share link" />
@@ -25,6 +29,14 @@ export default function ShareDialog({ review, close }: { review: Review; close: 
           {copied ? <Check /> : <Copy />}{copied ? "Copied" : "Copy"}
         </button>
       </div>
+      {gate?.enabled && (
+        <div className="share-gate-phone share-dialog-lock">
+          <LockKeyhole />
+          {gate.phone_masked
+            ? <span>Opens after an SMS code to <b>{gate.phone_masked}</b> (Vonage Verify)</span>
+            : <span>No mobile number on file: the customer can't open the link yet</span>}
+        </div>
+      )}
       <section className="correct">
         <h3>Include</h3>
         <label className="option check on-soft">
@@ -45,7 +57,7 @@ export default function ShareDialog({ review, close }: { review: Review; close: 
         <a className="btn primary" href={url} target="_blank" rel="noreferrer"><ExternalLink />Open customer view</a>
         <button className="btn" onClick={close}>Done</button>
       </div>
-      <small className="hint">Demo link: anyone with it can open the page. Answers stay in that browser.</small>
+      {gate && <small className="hint">{gate.enabled ? "The link alone is not enough: the customer needs the SMS code sent to their phone." : "Demo link: anyone with it can open the page. Answers stay in that browser."}</small>}
     </Sheet>
   );
 }

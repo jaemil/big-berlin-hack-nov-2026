@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { AlertOctagon, AlertTriangle, Camera, ChevronRight, Info, Play, UserCheck } from "lucide-react";
+import { RiAlarmWarningLine as AlertOctagon, RiErrorWarningLine as AlertTriangle, RiCameraLine as Camera, RiArrowRightSLine as ChevronRight, RiInformationLine as Info, RiPlayFill as Play, RiUserFollowLine as UserCheck } from "@remixicon/react";
 import { fieldLabel, resolved, segments, type Field } from "../../lib/checklist";
 import { inScope, roomName, stamp, type Flag } from "../../lib/demo";
 

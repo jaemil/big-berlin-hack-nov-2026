@@ -2,10 +2,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  AlertTriangle, ArrowRight, AudioLines, Box, Check, CheckCircle2, ClipboardList, FileText, Film, Flag, ImageIcon,
-  Loader2, Sparkles, Trash2, UploadCloud, Wand2,
-} from "lucide-react";
+import { RiErrorWarningLine as AlertTriangle, RiArrowRightLine as ArrowRight, RiVoiceprintLine as AudioLines, RiBox3Line as Box, RiCheckLine as Check, RiCheckboxCircleLine as CheckCircle2, RiListCheck3 as ClipboardList, RiFileTextLine as FileText, RiFilmLine as Film, RiFlag2Line as Flag, RiImageLine as ImageIcon, RiLoader4Line as Loader2, RiSurveyLine as Sparkles, RiDeleteBinLine as Trash2, RiUploadCloud2Line as UploadCloud, RiToolsLine as Wand2 } from "@remixicon/react";
 import { clips, stamp, type Product } from "../lib/demo";
 import { automatable, resolved } from "../lib/checklist";
 import {
@@ -53,13 +50,19 @@ async function inspect(f: File): Promise<PendingSource | undefined> {
   return src;
 }
 
-const demoSources: PendingSource[] = clips.map((c) => ({
-  name: c.src.split("/").pop()!,
-  kind: "video",
-  size: { visit: 3_600_000, basement: 1_800_000, garden: 2_100_000 }[c.id] ?? 1_500_000,
-  duration: c.duration,
-  sample: true,
-}));
+// The glasses and phone clips, plus the kitchen table conversation as a Reonic-format transcript
+// (the backend's attach-demo adds the same files).
+const talk = clips.find((c) => c.id === "talk")!;
+const demoSources: PendingSource[] = [
+  ...clips.filter((c) => c.id !== "talk").map((c) => ({
+    name: c.src.split("/").pop()!,
+    kind: "video" as const,
+    size: { visit: 3_600_000, basement: 1_800_000, garden: 2_100_000 }[c.id] ?? 1_500_000,
+    duration: c.duration,
+    sample: true,
+  })),
+  { name: "kitchen-talk.reonic.json", kind: "transcript", size: 28_000, duration: talk.duration, lines: talk.lines.length, sample: true },
+];
 
 const STAGE_META: Record<string, { tech: string; Icon: typeof Film }> = {
   prepare: { tech: "ffmpeg", Icon: Film },
@@ -154,13 +157,7 @@ function Compose({ start }: { start: (r: Run) => void }) {
 
   return (
     <main className="page agent">
-      <header className="page-head">
-        <div>
-          <div className="eyebrow"><Wand2 /> Site visit agent</div>
-          <h1>Turn any visit files into a project</h1>
-          <p className="lede">Upload videos (MP4/MOV), audio (MP3/WAV/M4A), transcripts (JSON/TXT/VTT), photos or PDFs. The agent organizes everything, runs Gradium + Gemini + rules, fills the Reonic checklist with evidence, and queues 3D capture.</p>
-        </div>
-      </header>
+      <h1 className="sr-only">New site visit</h1>
 
       <div className="agent-grid">
         <section className="card">
@@ -255,6 +252,8 @@ function RunView({ visitId, run, onFinish }: { visitId: string; run?: Run; onFin
         if (prog.status === "ready" || prog.status === "failed") {
           const firstStill = med.find((m) => m.kind === "still" || m.kind === "photo");
           onFinish(visitId, firstStill?.uri);
+          // The media request ran in parallel and may predate the last stage's 3D link.
+          fetchMedia(visitId).then((m) => { if (active) setMedia(m); }).catch(() => {});
           return;
         }
       } catch (e) {
@@ -299,6 +298,7 @@ function RunView({ visitId, run, onFinish }: { visitId: string; run?: Run; onFin
     return checklist.fields.filter((f) => requiredKeys.has(`${f.item_id}:${f.part_id}`) && resolved(f.current.status)).length;
   }, [checklist, requiredKeys]);
   const openFlags = useMemo(() => (checklist?.flags ?? []).filter((f) => !f.resolved), [checklist]);
+  const capture = media.find((m) => m.kind === "splat" && m.meta?.source === "spaitial_capture");
 
   return (
     <main className="page agent">
@@ -405,6 +405,8 @@ function RunView({ visitId, run, onFinish }: { visitId: string; run?: Run; onFin
             )}
           </div>
 
+          {capture && <CaptureCard uri={capture.uri} />}
+
           {(done || failed) && (
             <Link className="btn primary block big" href={`/projects/${encodeURIComponent(visitId)}?view=checklist`}>
               {failed ? "Inspect partial project" : "Open project"} <ArrowRight />
@@ -413,5 +415,55 @@ function RunView({ visitId, run, onFinish }: { visitId: string; run?: Run; onFin
         </section>
       </div>
     </main>
+  );
+}
+
+type CaptureJob = {
+  status: "uploading" | "processing" | "ready" | "submitted" | "completed" | "failed";
+  stage?: string;
+  frames?: number;
+  progress?: number;
+  error?: string;
+};
+
+// Live status of the SpAItial Echo 3 world built from an uploaded walkthrough. Echo 3 takes about
+// half an hour, so the card points to the finished demo room while it runs.
+function CaptureCard({ uri }: { uri: string }) {
+  const [job, setJob] = useState<CaptureJob | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    async function poll() {
+      try {
+        const res = await fetch(uri, { cache: "no-store" });
+        if (res.ok && active) setJob(await res.json());
+      } catch {}
+      if (active) timer = setTimeout(poll, 10_000);
+    }
+    poll();
+    return () => { active = false; if (timer) clearTimeout(timer); };
+  }, [uri]);
+
+  const pct = Math.round(Math.max(0, Math.min(1, job?.progress ?? 0)) * 100);
+  const line = !job ? "Checking the 3D job…"
+    : job.status === "uploading" || job.status === "processing" ? `Building the capture bundle${job.stage ? `: ${job.stage}` : ""}…`
+    : job.status === "ready" ? (job.error ? `Not sent to Echo 3: ${job.error}`
+      : `Capture bundle ready (${job.frames ?? "?"} frames).`)
+    : job.status === "submitted" ? `SpAItial Echo 3 is reconstructing the room${pct ? ` (${pct} %)` : ""}. This takes about 30 minutes.`
+    : job.status === "completed" ? "The walkable 3D room is ready at SpAItial."
+    : `3D reconstruction failed: ${job.error ?? "unknown error"}`;
+  const running = job && ["uploading", "processing", "submitted"].includes(job.status);
+
+  return (
+    <div className="card capture-card">
+      <h3>Walkable 3D room</h3>
+      <p>{running ? <Loader2 className="spin" size={14} /> : null} {line}</p>
+      {job?.status === "submitted" && <span className="bar"><i style={{ width: `${Math.max(pct, 3)}%` }} /></span>}
+      {job?.status !== "completed" && (
+        <p className="muted">No time to wait? The Lindenstraße 24 project has a finished room with the heat pump placed.</p>
+      )}
+      <Link className="btn" href="/projects/lindenstrasse-24">Open the finished 3D room <ArrowRight /></Link>
+    </div>
   );
 }

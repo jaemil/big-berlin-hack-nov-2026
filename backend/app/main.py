@@ -1,6 +1,9 @@
 from typing import Annotated
 
-from fastapi import BackgroundTasks, Body, Depends, FastAPI, File, HTTPException, Query, UploadFile
+import hmac
+import os
+
+from fastapi import BackgroundTasks, Body, Depends, FastAPI, File, Header, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 
@@ -69,6 +72,21 @@ def get_visit(visit_id: str, s: StoreDep) -> Visit:
     return visit_or_404(s, visit_id)
 
 
+# Not under /api, so the Next.js rewrite never exposes it to browsers. With INTERNAL_API_TOKEN
+# set, callers must also send it; use that whenever the backend is reachable beyond localhost.
+@app.get("/internal/visits/{visit_id}/contact")
+def get_contact_internal(
+    visit_id: str, s: StoreDep, x_internal_token: Annotated[str, Header()] = ""
+) -> dict:
+    token = os.environ.get("INTERNAL_API_TOKEN", "")
+    if token and not hmac.compare_digest(x_internal_token, token):
+        raise HTTPException(403, "forbidden")
+    phone = s.get_customer_phone(visit_id)
+    if phone is None:
+        raise HTTPException(404, f"no phone number for {visit_id}")
+    return {"phone": phone}
+
+
 @app.post("/api/visits/{visit_id}/media", status_code=201)
 def add_media(visit_id: str, body: MediaCreate, s: StoreDep) -> Media:
     visit_or_404(s, visit_id)
@@ -135,12 +153,13 @@ def upload_media(
 
 @app.post("/api/visits/{visit_id}/attach-demo", status_code=201)
 def attach_demo_media(visit_id: str, s: StoreDep) -> list[Media]:
-    """Attach the repository's sample heat-pump recording and utility photos so the real pipeline runs on them."""
+    """Attach the repository's sample heat-pump recordings, the kitchen table transcript and utility photos so the real pipeline runs on them."""
     visit_or_404(s, visit_id)
     demo_assets: list[tuple[str, str, str, str]] = [
         ("clip", "public/media/site-visit.mp4", "video/mp4", "technical_room"),
         ("clip", "public/media/basement.mp4", "video/mp4", "boiler_room"),
         ("clip", "public/media/garden.mp4", "video/mp4", "garden"),
+        ("transcript", "data/demo/kitchen-talk.reonic.json", "application/json", "kitchen"),
         ("photo", "public/rooms/utility/meter-cabinet.webp", "image/webp", "meter_cabinet"),
         ("photo", "public/rooms/utility/meter.webp", "image/webp", "meter_cabinet"),
         ("photo", "public/rooms/utility/left-wall.webp", "image/webp", "boiler_room"),

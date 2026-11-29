@@ -102,3 +102,12 @@ CREATE TABLE IF NOT EXISTS eval_runs (
     created_at      DateTime64(6, 'UTC')
 ) ENGINE = MergeTree
 ORDER BY (run_id, case_id, item_id, part_id);
+
+-- Customer contact for the share link SMS code (Vonage Verify). Read only through
+-- /internal/..., which the Next.js proxy does not forward.
+CREATE TABLE IF NOT EXISTS customer_contacts (
+    visit_id    String,
+    phone       String,                   -- E.164 digits without '+'
+    updated_at  DateTime64(6, 'UTC')
+) ENGINE = ReplacingMergeTree(updated_at)
+ORDER BY visit_id;

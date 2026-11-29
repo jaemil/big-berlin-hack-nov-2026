@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { Box, ClipboardList, FileText, Film, RotateCcw, Share2, Upload } from "lucide-react";
+import { RiArrowLeftSLine as ArrowLeft, RiFlag2Line as Flag, RiBox3Line as Box, RiListCheck3 as ClipboardList, RiLoader4Line as Loader2, RiFileTextLine as FileText, RiFilmLine as Film, RiResetLeftLine as RotateCcw, RiShareForwardLine as Share2, RiUploadLine as Upload } from "@remixicon/react";
 import type { World } from "../../lib/world";
 import { DEMO_PROJECT, clips, projects, resultPlacement, rooms as fixtureRooms, scanRoom, stageLabel, type ClipId, type RoomId } from "../../lib/demo";
 import ShareDialog from "./ShareDialog";
@@ -68,43 +68,36 @@ function DemoProject({ world, worlds, initialView }: { world: World; worlds: Rec
   const stage = review.ready ? "ready" : "review";
   return (
     <main className="project">
-      <header className="project-head">
-        <div className="crumbs"><Link href="/projects">Projects</Link><span>/</span><span>{project.customer}</span></div>
-        <div className="project-title">
-          <img className="project-thumb" src={project.thumb} alt="" />
-          <div className="project-name">
-            <h1>{project.address}</h1>
-            <p>
-              <span>{project.customer}</span><span>{project.city}</span><span>Visit {project.visit}</span>
-              <span className={"stage " + stage}><i />{stageLabel[stage]}</span>
-            </p>
-          </div>
-          <div className="head-metrics">
-            <div className="metric">
-              <Ring value={review.done} total={review.total} />
-              <span><b>{review.done} of {review.total}</b><small>required tasks · {review.signatures} signatures on site</small></span>
-            </div>
-            <div className="metric flags">
-              <b>{review.openFlags.length}</b><small>open flags</small>
-            </div>
-            <button className="btn primary" onClick={() => setSharing(true)}><Share2 />Share</button>
-            <button className="icon-btn" title="Reset local corrections" aria-label="Reset local corrections" onClick={() => { if (confirm("Reset the corrections stored in this browser? Corrections already saved to ClickHouse stay.")) review.reset(); }}><RotateCcw /></button>
-          </div>
+      <header className="pbar">
+        <div className="pbar-title">
+          <Link href="/projects" className="icon-btn" aria-label="All projects" title="All projects"><ArrowLeft /></Link>
+          <h1 title={`${project.customer} · ${project.city} · Visit ${project.visit}`}>{project.address}</h1>
+          <span className={"stage " + stage} role="img" title={stageLabel[stage]} aria-label={stageLabel[stage]}><i /></span>
         </div>
         <nav className="view-tabs" role="tablist" aria-label="Project views">
           {views.map(({ id, label, Icon }) => (
             <button key={id} role="tab" aria-selected={view === id} onClick={() => setView(id)}>
               <Icon />{label}
-              {id === "checklist" && <span className="count">{review.attention.length}</span>}
-              {id === "rooms" && <span className="count muted">{rooms.length}</span>}
-              {id === "recording" && <span className="count muted">{clips.length}</span>}
+              {id === "checklist" && review.attention.length > 0 && <span className="count">{review.attention.length}</span>}
             </button>
           ))}
-          <span className="tabs-spacer" />
-          <span className={"sync " + (review.online ? "on" : review.online === false ? "off" : "")}>
-            <i />{review.online ? "Synced with ClickHouse" : review.online === false ? "Local demo data" : "Connecting…"}
-          </span>
         </nav>
+        <div className="pbar-actions">
+          <span className={"sync " + (review.online ? "on" : review.online === false ? "off" : "")} role="img"
+            title={review.online ? "Synced with ClickHouse" : review.online === false ? "Local demo data" : "Connecting…"}
+            aria-label={review.online ? "Synced with ClickHouse" : review.online === false ? "Local demo data" : "Connecting"}><i /></span>
+          <button className="pbar-stat" onClick={() => setView("checklist")}
+            title={`${review.done} of ${review.total} required tasks · ${review.signatures} signatures on site`}>
+            <Ring value={review.done} total={review.total} size={32} />
+          </button>
+          {review.openFlags.length > 0 && (
+            <button className="pbar-flags" onClick={() => setView("checklist")} title={`${review.openFlags.length} open flags`} aria-label={`${review.openFlags.length} open flags`}>
+              <Flag />{review.openFlags.length}
+            </button>
+          )}
+          <button className="btn primary" onClick={() => setSharing(true)}><Share2 />Share</button>
+          <button className="icon-btn" title="Reset local corrections" aria-label="Reset local corrections" onClick={() => { if (confirm("Reset the corrections stored in this browser? Corrections already saved to ClickHouse stay.")) review.reset(); }}><RotateCcw /></button>
+        </div>
       </header>
       <div className={"project-body view-" + view}>
         {view === "rooms" && <RoomsView rooms={rooms} room={room} setRoom={setRoom} marker={marker} world={world} worlds={worlds} review={review} nav={nav}
@@ -114,7 +107,7 @@ function DemoProject({ world, worlds, initialView }: { world: World; worlds: Rec
         {view === "proposal" && <ProposalView review={review} nav={nav} />}
       </div>
       {sharing && <ShareDialog review={review} close={() => setSharing(false)} />}
-      {field && <FieldSheet key={field} fieldKey={field} review={review} nav={nav} close={() => setField(null)} />}
+      {field && <FieldSheet key={field} fieldKey={field} rooms={rooms} review={review} nav={nav} close={() => setField(null)} />}
     </main>
   );
 }
@@ -127,20 +120,11 @@ function ProjectStub({ id }: { id: string }) {
       <div className="stub">
         <img src={p.thumb} alt="" />
         <div>
-          <span className={"stage " + p.stage}><i />{stageLabel[p.stage]}</span>
+          <span className={"stage " + p.stage}>{p.stage === "processing" ? <Loader2 className="spin" /> : <i />}{stageLabel[p.stage]}</span>
           <h1>{p.address}</h1>
           <p className="lede">{p.customer} · {p.city} · {p.products.join(", ")}</p>
-          {p.stage === "scheduled" ? (
-            <>
-              <p>The visit is planned for {p.visit}. Upload the recording afterwards and the agent builds the checklist.</p>
-              <Link className="btn primary" href="/agent"><Upload /> Upload visit recording</Link>
-            </>
-          ) : (
-            <>
-              <p>This is an example project for the overview. The full review is prepared for Lindenstraße 24.</p>
-              <Link className="btn primary" href={`/projects/${DEMO_PROJECT}`}>Open Lindenstraße 24</Link>
-            </>
-          )}
+          <p>This is an example project for the overview. For the demo, please view the Lindenstraße 24 project.</p>
+          <Link className="btn primary" href={`/projects/${DEMO_PROJECT}`}>Open Lindenstraße 24</Link>
         </div>
       </div>
     </main>

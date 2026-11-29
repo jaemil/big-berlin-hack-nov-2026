@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useId, useRef, type ReactNode } from "react";
-import { AlertTriangle, Check, CircleDashed, HelpCircle, Minus, PenLine, X } from "lucide-react";
+import { RiErrorWarningLine as AlertTriangle, RiCheckLine as Check, RiCheckboxBlankCircleLine as CircleDashed, RiQuestionLine as HelpCircle, RiSubtractLine as Minus, RiQuillPenLine as PenLine, RiCloseLine as X } from "@remixicon/react";
 import { statusLabel, type Status } from "../lib/checklist";
 
 export function StatusIcon({ status, signature }: { status: Status; signature?: boolean }) {

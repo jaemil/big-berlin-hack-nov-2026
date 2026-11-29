@@ -1,0 +1,12 @@
+.git
+.env
+.env.*
+node_modules
+.next
+.captures
+.cache
+**/.venv
+**/__pycache__
+**/.pytest_cache
+backend/data/uploads
+data/videos

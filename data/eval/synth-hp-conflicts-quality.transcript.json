@@ -1,0 +1,100 @@
+{
+  "meetingName": "Synthetic Visit 2 - HP & PV Conflicts + Photo Quality (Krueger)",
+  "segments": [
+    {
+      "timeSeconds": 2.0,
+      "speaker": "Speaker 1",
+      "text": "Hello Mr. Krueger, thanks for having me. You'd like both a PV system and a heat pump, correct?"
+    },
+    {
+      "timeSeconds": 10.0,
+      "speaker": "Speaker 2",
+      "text": "Yes, both PV and a heat pump. Put as much PV on the roof as possible, and yes to smart energy management."
+    },
+    {
+      "timeSeconds": 19.5,
+      "speaker": "Speaker 1",
+      "text": "When should the project be carried out, and do you have any competing offers?"
+    },
+    {
+      "timeSeconds": 26.0,
+      "speaker": "Speaker 2",
+      "text": "In two to three months would be ideal. Yes, we already received a competing offer from another local installer."
+    },
+    {
+      "timeSeconds": 36.0,
+      "speaker": "Speaker 1",
+      "text": "Is this a listed building? And you own and live here?"
+    },
+    {
+      "timeSeconds": 42.5,
+      "speaker": "Speaker 2",
+      "text": "Not listed, and yes, we own it and live here as our primary residence. It's a detached single-family house."
+    },
+    {
+      "timeSeconds": 53.0,
+      "speaker": "Speaker 1",
+      "text": "Let's talk about the roof. What roof tiles do you have, and what's the pitch?"
+    },
+    {
+      "timeSeconds": 60.0,
+      "speaker": "Speaker 2",
+      "text": "The roof pitch is 32 degrees. I'm pretty sure the tiles are red beaver tail tiles."
+    },
+    {
+      "timeSeconds": 69.0,
+      "speaker": "Speaker 1",
+      "text": "I'll climb the ladder and take a close-up photo of the roof tiles to verify, plus a quick shot of the front facade."
+    },
+    {
+      "timeSeconds": 82.0,
+      "speaker": "Speaker 1",
+      "text": "Down here in the boiler room: how is hot water supplied right now, and do you have solar thermal?"
+    },
+    {
+      "timeSeconds": 91.0,
+      "speaker": "Speaker 2",
+      "text": "No solar thermal at all. For hot water we only have a small electric instantaneous water heater under the sink, no storage tank."
+    },
+    {
+      "timeSeconds": 102.0,
+      "speaker": "Speaker 1",
+      "text": "Okay, I'm taking a photo of the current heating setup here in the basement. Let me also measure the narrowest passage on the way down: the cellar door is 78 cm wide and 195 cm high."
+    },
+    {
+      "timeSeconds": 116.0,
+      "speaker": "Speaker 1",
+      "text": "Let's check the meter cabinet. That looks very modern."
+    },
+    {
+      "timeSeconds": 122.0,
+      "speaker": "Speaker 2",
+      "text": "Yes, we had the entire meter cabinet replaced in 2022 with spare bays, so it definitely doesn't need replacing. Just one electricity meter, no existing PV."
+    },
+    {
+      "timeSeconds": 134.0,
+      "speaker": "Speaker 1",
+      "text": "Great, I'll take a photo of the open meter cabinet and a close-up of the electricity meter display."
+    },
+    {
+      "timeSeconds": 146.0,
+      "speaker": "Speaker 1",
+      "text": "Now outside in the side passage where the heat pump outdoor unit would go. Let me measure to the neighbour's house wall and windows."
+    },
+    {
+      "timeSeconds": 157.0,
+      "speaker": "Speaker 1",
+      "text": "That's 3.20 metres to the neighbour's wall and windows, so definitely under five metres. I'll take a photo of the outdoor heat pump location."
+    },
+    {
+      "timeSeconds": 170.0,
+      "speaker": "Speaker 1",
+      "text": "For grid registration, Module 1 under section 14a EnWG with EEBUS. The meter is in the utility basement. What's your date of birth?"
+    },
+    {
+      "timeSeconds": 181.0,
+      "speaker": "Speaker 2",
+      "text": "October 3rd, 1979. Module 1 and EEBUS are fine. I'll sign and email the power of attorney next week."
+    }
+  ]
+}

@@ -1,0 +1,804 @@
+{
+  "output": "public/media/kitchen-talk.m4a",
+  "transcript_dir": "data/demo",
+  "ts_module": "lib/kitchen-talk.ts",
+  "meetingName": "First appointment - replacing oil heating with a heat pump",
+  "voices": {
+    "consultant": "yk2FCQroF3f6O5Zg",
+    "homeowner": "POBHtemksfWQbng0"
+  },
+  "reonicSpeakers": {
+    "consultant": "Speaker 1",
+    "homeowner": "Speaker 2"
+  },
+  "gap_s": 0.45,
+  "lines": [
+    {
+      "speaker": "consultant",
+      "text": "Okay. Do you mind if I put my phone on the table? It records our conversation, so I don't have to write everything down."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "No, go ahead. Coffee?"
+    },
+    {
+      "speaker": "consultant",
+      "text": "Yes, please. Black is fine."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Give it a minute. The machine is older than our kids."
+    },
+    {
+      "speaker": "consultant",
+      "text": "Mine at home is the same. As long as it works."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Mara would have liked to be here, but she has a late shift at the hospital today."
+    },
+    {
+      "speaker": "consultant",
+      "text": "No problem. We can do most of it without her. There might be one or two things I need from her later."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Sure. Here you go.",
+      "pause": 1.5
+    },
+    {
+      "speaker": "consultant",
+      "text": "Thank you. Oh, that's good."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Did you find us okay? The street is a bit hidden."
+    },
+    {
+      "speaker": "consultant",
+      "text": "Yes, the navigation took me around the block once, but it was fine. There's a lot of construction around here."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "They've been digging up the road for months. Something with district heating, I think."
+    },
+    {
+      "speaker": "consultant",
+      "text": "Oh, really? Did they offer you a connection?"
+    },
+    {
+      "speaker": "homeowner",
+      "text": "No, it doesn't come to our side of the street. We asked."
+    },
+    {
+      "speaker": "consultant",
+      "text": "Then a heat pump is the right choice anyway."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "So? How did it look to you, down in the basement and out in the garden?"
+    },
+    {
+      "speaker": "consultant",
+      "text": "Honestly, it looks good. The room upstairs is ideal. Lots of space, and the corner you showed me backs onto the garden wall, so the pipes to the outdoor unit are really short."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "That's what I was hoping."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "We cleared that room out last summer. It used to be my father's workshop, full of tools."
+    },
+    {
+      "speaker": "consultant",
+      "text": "You can tell. The cable trays on the ceiling are still there."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Yes, he had a light for everything. We just left them."
+    },
+    {
+      "speaker": "consultant",
+      "text": "They'll be useful for the installers."
+    },
+    {
+      "speaker": "consultant",
+      "text": "Let me go through a few points with you, so the planner has everything. Some of it we already talked about, I just want it complete."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Go ahead."
+    },
+    {
+      "speaker": "consultant",
+      "text": "Maybe first, so you know what happens after today. From what I've seen and what we talk about now, our planner does a heat load calculation and writes the offer. You'll have it within a week."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "And then?"
+    },
+    {
+      "speaker": "consultant",
+      "text": "If you like it, you sign the contract, with the funding as a condition. Then you apply for the funding, and once it's approved, we order the unit and set a date. The installation itself takes three to four days."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Only three days? I thought it would be weeks."
+    },
+    {
+      "speaker": "consultant",
+      "text": "No. Day one the old boiler comes out and the outdoor unit goes in. Day two and three the indoor unit, the cylinder and the pipes. The electrician comes in between. And on the last day we start it up and show you everything."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Will we have no heating during that time?"
+    },
+    {
+      "speaker": "consultant",
+      "text": "For about a day, and no hot water for one or two days. That's another reason to do it in spring, not in January."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Makes sense."
+    },
+    {
+      "speaker": "consultant",
+      "text": "First, the house itself. When was it built?"
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Nineteen sixty-eight. My parents bought it in the eighties, and we took it over six years ago."
+    },
+    {
+      "speaker": "consultant",
+      "text": "And what has been done to it since then?"
+    },
+    {
+      "speaker": "homeowner",
+      "text": "New windows in twenty twelve, that was still my parents. And we insulated the roof in twenty nineteen. The walls are still original."
+    },
+    {
+      "speaker": "consultant",
+      "text": "Okay. And the living area, roughly?"
+    },
+    {
+      "speaker": "homeowner",
+      "text": "About a hundred and sixty square metres, with the converted attic."
+    },
+    {
+      "speaker": "consultant",
+      "text": "How many people live here?"
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Four. Mara, me, and the two boys. They're fourteen and sixteen."
+    },
+    {
+      "speaker": "consultant",
+      "text": "Teenagers. So, a lot of hot water."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Oh, you have no idea. The younger one showers for half an hour."
+    },
+    {
+      "speaker": "consultant",
+      "text": "That's actually important for us. Right now the oil boiler heats your water through the tank that's built in, right?"
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Yes, exactly. It's all in that one unit."
+    },
+    {
+      "speaker": "consultant",
+      "text": "And there's nothing else? No small electric heater under the kitchen sink, or in the bathroom upstairs?"
+    },
+    {
+      "speaker": "homeowner",
+      "text": "No, nothing. Everything comes from the boiler."
+    },
+    {
+      "speaker": "consultant",
+      "text": "Good. Then we plan a two hundred litre cylinder next to the indoor unit. For four people that's the right size, even with long showers."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Will the water be as hot as now?"
+    },
+    {
+      "speaker": "consultant",
+      "text": "Yes. The heat pump heats the cylinder to about fifty-five degrees, and once a week it goes higher, against legionella. You won't notice a difference in the shower."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Okay, good."
+    },
+    {
+      "speaker": "consultant",
+      "text": "And solar thermal. You said downstairs there's nothing on the roof."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Right. We thought about it once, when we did the roof, but then we didn't do it."
+    },
+    {
+      "speaker": "consultant",
+      "text": "And photovoltaics? Is that something for you?"
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Maybe later. Mara wants to wait until the heat pump is running, and then see what we actually use. Next year, maybe."
+    },
+    {
+      "speaker": "consultant",
+      "text": "That makes sense. I'll note it, but today it's only the heat pump."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Yes. One thing at a time."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "We're also thinking about an electric car. Not this year, but maybe the year after."
+    },
+    {
+      "speaker": "consultant",
+      "text": "Good to know. Then we keep that in mind for the electrics, a wallbox draws a lot of power. Our planner checks the main fuse and the meter cabinet with that in mind."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "So the heat pump and a car at the same time is fine?"
+    },
+    {
+      "speaker": "consultant",
+      "text": "Usually, yes. With fourteen A the grid operator has to connect both. It's mostly a question of the main fuse. And if you get solar later, the car and the heat pump can use your own power during the day."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Mara will like that. She already has a spreadsheet for it."
+    },
+    {
+      "speaker": "consultant",
+      "text": "Then she'll like the app as well."
+    },
+    {
+      "speaker": "consultant",
+      "text": "How much oil do you use per year?"
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Around two thousand four hundred litres. Last year a bit less, it was a mild winter."
+    },
+    {
+      "speaker": "consultant",
+      "text": "And how old is the boiler?"
+    },
+    {
+      "speaker": "homeowner",
+      "text": "From ninety-four, I think. The chimney sweep says it still passes, but every year he looks at it a bit longer."
+    },
+    {
+      "speaker": "consultant",
+      "text": "Yes, they do that. Do you know its output? It would be on the nameplate."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "No idea. That's the one at the back, right? As I said, I'll take a photo. I need a torch, it's really dark behind there."
+    },
+    {
+      "speaker": "consultant",
+      "text": "Perfect. I need it to size the heat pump properly. Today I'd estimate nine kilowatts, but I want to check it against the old boiler."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "My brother-in-law has a heat pump, by the way. He says we need at least twelve kilowatts."
+    },
+    {
+      "speaker": "consultant",
+      "text": "What kind of house does he have?"
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Bigger. A bungalow from the seventies, no insulation at all. His is twelve kilowatts."
+    },
+    {
+      "speaker": "consultant",
+      "text": "Then that's probably right for his house. But for yours, with the new windows and the insulated roof, I'd rather go smaller. A heat pump that's too big switches on and off all the time, and that costs efficiency."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Okay. He also says his is loud. It's right under their bedroom window."
+    },
+    {
+      "speaker": "consultant",
+      "text": "That's exactly what we want to avoid. Yours goes on the gravel strip in the garden, and on that side the neighbours only have their garage."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Right."
+    },
+    {
+      "speaker": "consultant",
+      "text": "I paced it out on the way back in, by the way. From the wall to the garage it's a good seven metres. So your guess was right."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Good."
+    },
+    {
+      "speaker": "consultant",
+      "text": "And the garage has no windows on that side, so noise isn't an issue. At night the unit runs in a quiet mode anyway."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Good. Mara asked about that specifically."
+    },
+    {
+      "speaker": "consultant",
+      "text": "The condensate can drain straight into the gravel, so we don't need a separate drain. And we put the unit on a small base, so it stays clear of snow in winter."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Will we see it from the terrace?"
+    },
+    {
+      "speaker": "consultant",
+      "text": "A little, from the side. If you like, you can put a wooden screen in front of it later. It just needs some space for the air."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "We'll see."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "And our dog, by the way. He likes to dig in that gravel."
+    },
+    {
+      "speaker": "consultant",
+      "text": "Then we'll put a small fence around the base. He shouldn't get at the pipes."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "He chews on everything. Last week it was the garden hose."
+    },
+    {
+      "speaker": "consultant",
+      "text": "Then a fence it is."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Mara will have an opinion on all of that, believe me."
+    },
+    {
+      "speaker": "consultant",
+      "text": "I'm sure she will.",
+      "pause": 1.2
+    },
+    {
+      "speaker": "consultant",
+      "text": "Now, how do we get the indoor unit into the room. I measured the door to the technical room. It's eighty-five centimetres wide, and two metres high."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Is that enough?"
+    },
+    {
+      "speaker": "consultant",
+      "text": "Yes. The indoor unit is sixty centimetres wide, and the cylinder comes separately. The hallway is wider than the door, and there are no steps, so the door is the narrowest point."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "And the old boiler? How does that get out?"
+    },
+    {
+      "speaker": "consultant",
+      "text": "Up the stairwell. The stairs are wide enough, and the boiler can be taken apart. Our team does that in half a day. The new heating pipes go down the same way, to the existing circuit in the basement."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "My father once carried a washing machine down those stairs. Alone."
+    },
+    {
+      "speaker": "consultant",
+      "text": "Then the boiler is no problem."
+    },
+    {
+      "speaker": "consultant",
+      "text": "Where are the oil tanks, by the way? I didn't see them."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "In the small room next to the boiler. Two plastic tanks, a thousand litres each. No, wait. Three. It's three tanks."
+    },
+    {
+      "speaker": "consultant",
+      "text": "Okay, three. We pump them empty and take them out, that's part of the removal. Any oil that's left, we take back as well."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Great. I was worried about that."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Will there be a lot of dust, when you take the boiler out?"
+    },
+    {
+      "speaker": "consultant",
+      "text": "A bit, in the basement. We cover the stairs and the hallway, and we clean up every evening. The only real noise is the core drilling through the wall for the pipes, that's about an hour."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Through the wall in the corner, upstairs?"
+    },
+    {
+      "speaker": "consultant",
+      "text": "Exactly. One hole, about ten centimetres, straight through to the garden. We seal it from both sides."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "And the van, where do you park? With the construction outside it's difficult."
+    },
+    {
+      "speaker": "consultant",
+      "text": "We'll check that before the date. Normally the van stands in the driveway for the three days, if that's okay with you."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Yes, of course. We'll put our car on the street."
+    },
+    {
+      "speaker": "consultant",
+      "text": "Then the electrics. A heat pump needs its own circuit, and the grid operator now also wants a control box."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "The electrics are all new, that's no problem. The electrician was here two years ago."
+    },
+    {
+      "speaker": "consultant",
+      "text": "What did he do back then?"
+    },
+    {
+      "speaker": "homeowner",
+      "text": "The kitchen. All new sockets in here. And the cabinet down there too, I think. Mara organised it, I was travelling a lot at the time."
+    },
+    {
+      "speaker": "consultant",
+      "text": "Okay. I took photos of the cabinet, and our planner will have another look at them."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Sure."
+    },
+    {
+      "speaker": "consultant",
+      "text": "About that control box. Have you heard of fourteen A?"
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Only the word. Something about the grid operator switching off the heat pump?"
+    },
+    {
+      "speaker": "consultant",
+      "text": "Not switching it off, only turning it down. In rare cases, when the local grid is full, the operator can reduce the power for a short time. Never below about four kilowatts, so the house stays warm. In return, you pay lower grid fees."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "How much lower?"
+    },
+    {
+      "speaker": "consultant",
+      "text": "There are two options. Module one is a flat discount on the grid fees, here in Berlin around a hundred and fifty euros a year. Module two gives you a lower price per kilowatt hour for the heat pump, but you need a second meter for that."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "A second meter means more costs, right?"
+    },
+    {
+      "speaker": "consultant",
+      "text": "A bit, yes. And more paperwork."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Then the first one. Keep it simple."
+    },
+    {
+      "speaker": "consultant",
+      "text": "Module one, okay. Then we don't need to apply for an extra meter. You can still switch later if you want."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Good."
+    },
+    {
+      "speaker": "consultant",
+      "text": "And the heat pump we'd use talks to the control box digitally, over EEBUS. So no extra relay."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "You've lost me there, but okay."
+    },
+    {
+      "speaker": "consultant",
+      "text": "It just means less cabling. Nothing you have to do."
+    },
+    {
+      "speaker": "consultant",
+      "text": "For the registration with the grid operator I need a few personal details. Whose name is the electricity contract in?"
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Mara's. She does all of that."
+    },
+    {
+      "speaker": "consultant",
+      "text": "Then I need her date of birth for the registration."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Oh. The twelfth of, no, wait. I don't want to get that wrong. That would be embarrassing."
+    },
+    {
+      "speaker": "consultant",
+      "text": "No problem. You'll get a link tonight, and Mara can enter it there herself."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "That's better, believe me."
+    },
+    {
+      "speaker": "consultant",
+      "text": "And the meter number. It's on the meter and on the electricity bill. I took a photo, but the number was hard to read."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "The bills are in Mara's folders. I wouldn't find them."
+    },
+    {
+      "speaker": "consultant",
+      "text": "Fine, we'll sort that out. With the contract I also need a power of attorney, so we can do the registration for you. You just sign it together with the contract."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Okay."
+    },
+    {
+      "speaker": "consultant",
+      "text": "When would you like to have it done?"
+    },
+    {
+      "speaker": "homeowner",
+      "text": "As soon as possible. Ideally before this winter. The oil tanks are almost empty, and I really don't want to fill them up again."
+    },
+    {
+      "speaker": "consultant",
+      "text": "I understand. Let me explain how the funding works, because it affects the timing."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Yes, please. That's a big question for us."
+    },
+    {
+      "speaker": "consultant",
+      "text": "There's federal funding through the KfW. The basic rate is thirty percent. Because you're replacing a working oil boiler, you also get a speed bonus of twenty percent. Together that's fifty percent of the eligible costs."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Fifty percent? That's a lot."
+    },
+    {
+      "speaker": "consultant",
+      "text": "For up to thirty thousand euros of costs. There's also an income bonus, if the household income is below forty thousand a year."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "No, we're above that."
+    },
+    {
+      "speaker": "consultant",
+      "text": "Then it's fifty percent. The important part: you sign our contract on the condition that the funding is approved, and you apply on the KfW portal before we start. The approval usually takes a few weeks."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "So we can't start next month."
+    },
+    {
+      "speaker": "consultant",
+      "text": "Realistically, no. The application, the approval, ordering the unit, the electrician. I'd say four to six months."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "So, spring."
+    },
+    {
+      "speaker": "consultant",
+      "text": "Spring. That's actually a good time. The heating isn't needed as much, and we can switch over without you sitting in the cold."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Then let's say spring. Four to six months. I'll just top up the oil a little for this winter."
+    },
+    {
+      "speaker": "consultant",
+      "text": "That's what most people do. Only as much as you need."
+    },
+    {
+      "speaker": "consultant",
+      "text": "Have you received any other offers?"
+    },
+    {
+      "speaker": "homeowner",
+      "text": "One. From a company in Spandau, by email. They didn't even come here, they just looked at the house on the map."
+    },
+    {
+      "speaker": "consultant",
+      "text": "Do you remember what they offered?"
+    },
+    {
+      "speaker": "homeowner",
+      "text": "A monoblock, twelve kilowatts, for about twenty-eight thousand. But I didn't trust it, without anyone looking at the house."
+    },
+    {
+      "speaker": "consultant",
+      "text": "That's fair. And twelve kilowatts would be too big again, like your brother-in-law's."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "That's what I thought."
+    },
+    {
+      "speaker": "consultant",
+      "text": "Is there anything else that's important to you?"
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Quiet, as I said. And we'd like to see in an app what it uses. Mara likes numbers."
+    },
+    {
+      "speaker": "consultant",
+      "text": "That's included. You see the consumption and the heat in the app, and you can turn it down when you're on holiday."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Good. And the radiators, do we need new ones?"
+    },
+    {
+      "speaker": "consultant",
+      "text": "Not all of them. I looked at them on the way, most are big enough. Maybe the one in the bathroom upstairs, we'll check that in the heat load calculation. For now it's not in the offer."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Okay. And it's radiators everywhere, except the bathroom upstairs. There we have electric floor heating, just under the tiles."
+    },
+    {
+      "speaker": "consultant",
+      "text": "That stays as it is, it's separate. Do you know what flow temperature the boiler runs at in winter?"
+    },
+    {
+      "speaker": "homeowner",
+      "text": "No idea. The chimney sweep set something."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "We do have a wood stove in the living room. We only use it at Christmas, really, when the family is here."
+    },
+    {
+      "speaker": "consultant",
+      "text": "That can stay. It's nice to have, and it doesn't interfere with the heat pump. Which rooms do you keep warm in winter? Is the basement heated?"
+    },
+    {
+      "speaker": "homeowner",
+      "text": "No, the basement isn't heated, only the pipes run through it. Upstairs everything, and Mara likes the living room at twenty-two degrees. I'd be fine with twenty."
+    },
+    {
+      "speaker": "consultant",
+      "text": "Twenty-two is no problem. We calculate every room with its own temperature."
+    },
+    {
+      "speaker": "consultant",
+      "text": "I saw it on the controller downstairs. It's set to seventy degrees. That's high, but most old boilers are set like that. A heat pump is most efficient at fifty-five or below."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Is that a problem?"
+    },
+    {
+      "speaker": "consultant",
+      "text": "Usually not. Here's a small test for this winter. On cold days, turn the boiler down to fifty-five. If every room still gets warm, the radiators are fine."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "We can do that. Like an experiment."
+    },
+    {
+      "speaker": "consultant",
+      "text": "Exactly. And tell me if one room stays cold."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "What about maintenance? The boiler gets serviced every year."
+    },
+    {
+      "speaker": "consultant",
+      "text": "A heat pump needs less. We recommend a check every two years: the outdoor unit gets cleaned, and the filter in the indoor unit. We offer a service contract for about two hundred euros a year, but it's optional."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "And the warranty?"
+    },
+    {
+      "speaker": "consultant",
+      "text": "Five years from the manufacturer on the unit, and two years on our installation work. With the service contract, the manufacturer extends it to seven."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "And our electricity bill will go up, right?"
+    },
+    {
+      "speaker": "consultant",
+      "text": "Yes, but the oil bill goes away. With two thousand four hundred litres of oil, I'd estimate the heat pump needs around seven thousand kilowatt hours a year. With a heat pump tariff and module one, that's roughly what you pay for oil now, often less. And no more chimney sweep for the boiler."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "That alone is worth it."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "And how loud is it really? Outside, I mean."
+    },
+    {
+      "speaker": "consultant",
+      "text": "In quiet mode, at the garage, you'd hear about as much as a quiet conversation. Inside the house you don't hear it at all."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Okay."
+    },
+    {
+      "speaker": "consultant",
+      "text": "Good. I think I have everything. Let me sum it up.",
+      "pause": 0.8
+    },
+    {
+      "speaker": "consultant",
+      "text": "Indoor unit and a two hundred litre cylinder in the corner of the technical room. Outdoor unit on the gravel strip in the garden, about seven metres from the garage. The old boiler and the three oil tanks come out. Fourteen A with module one. And we start in spring, with the KfW funding."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Sounds right."
+    },
+    {
+      "speaker": "consultant",
+      "text": "Tonight you get the link with the 3D view, where you can see the heat pump in the room. You can also send me the photo of the nameplate there, and Mara can enter her date of birth."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Perfect. She'll love the 3D thing."
+    },
+    {
+      "speaker": "consultant",
+      "text": "And the offer comes within a week."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "Great. More coffee?"
+    },
+    {
+      "speaker": "consultant",
+      "text": "No, thank you. I have another appointment in Pankow. But it was really good."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "The beans are from a small roastery around the corner. I'll send you the name."
+    },
+    {
+      "speaker": "consultant",
+      "text": "Please do. Thanks, Mr. Weber. Have a good evening."
+    },
+    {
+      "speaker": "homeowner",
+      "text": "You too. I'll walk you out."
+    }
+  ]
+}

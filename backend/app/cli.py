@@ -1,8 +1,9 @@
-"""uv run python -m app.cli migrate | seed [--reset] | process <file1> [file2 ...]
+"""uv run python -m app.cli migrate | seed [--reset] | process <file1> [file2 ...] | set-phone <visit_id> <phone>
 
 seed writes the scripted demo visit from data/demo/lindenstrasse-24.json (exported from
 lib/demo.ts with `npm run demo:export`). --reset first deletes everything stored for that
 visit, including planner corrections, e.g. after a demo rehearsal.
+set-phone stores the customer's mobile number that receives the share link SMS code.
 """
 
 import json
@@ -11,12 +12,15 @@ import sys
 
 from . import checklist, pipeline, storage
 from .config import REPO_ROOT
-from .db import Store, connect, migrate, new_id
+from .db import Store, connect, mask_phone, migrate, new_id, normalize_phone
 from .models import EvidenceRef, FieldSuggestion, MediaCreate
 
 DEMO_VISIT = "demo-lindenstrasse-24"
 FIXTURE = REPO_ROOT / "data" / "demo" / "lindenstrasse-24.json"
-VISIT_TABLES = ["visits", "media", "transcript_segments", "facts", "field_values", "flags", "processing_events"]
+VISIT_TABLES = ["visits", "media", "transcript_segments", "facts", "field_values", "flags", "processing_events", "customer_contacts"]
+# Fictional customer number for the demo visit. A real number for a live demo goes in
+# SHARE_CUSTOMER_PHONE (.env), never in the database.
+DEMO_PHONE = "4915100000024"
 SEVERITY = {"critical": "critical", "warning": "review", "info": "info"}
 
 
@@ -49,8 +53,9 @@ def seed(s: Store, visit_id: str = DEMO_VISIT) -> None:
 
     clips = {}
     for c in demo["clips"]:
+        mime = "audio/mp4" if c["uri"].endswith(".m4a") else "video/mp4"
         clips[c["id"]] = s.add_media(visit_id, MediaCreate(
-            kind="clip", uri=c["uri"], mime="video/mp4", duration_s=c["duration"], space=c["room"],
+            kind="clip", uri=c["uri"], mime=mime, duration_s=c["duration"], space=c.get("room", ""),
             meta={"title": c["title"], "device": c["device"]}), media_id=f"{visit_id}-{c['id']}").media_id
         s.add_transcript_segments(visit_id, clips[c["id"]], [
             {"segment_id": f"{c['id']}-{i}", "start_s": line["t"], "end_s": line["end"],
@@ -58,7 +63,7 @@ def seed(s: Store, visit_id: str = DEMO_VISIT) -> None:
             for i, line in enumerate(c["lines"])
         ])
     segments = {(c["id"], line["t"]): f"{c['id']}-{i}" for c in demo["clips"] for i, line in enumerate(c["lines"])}
-    clip_room = {c["id"]: c["room"] for c in demo["clips"]}
+    clip_room = {c["id"]: c.get("room", "") for c in demo["clips"]}
 
     stills = {}
     for p in demo["photos"]:
@@ -88,6 +93,7 @@ def seed(s: Store, visit_id: str = DEMO_VISIT) -> None:
         for f in demo["fields"]
         if checklist.items()[f["item_id"]]["type"] not in checklist.DISPLAY_ONLY
     ])
+    s.set_customer_phone(visit_id, DEMO_PHONE)
     s.set_visit_status(visit_id, "ready")
     print(f"seeded {visit_id}: {len(demo['fields'])} fields, {len(demo['flags'])} flags")
 
@@ -149,6 +155,13 @@ def main() -> None:
     elif cmd == "process" and len(sys.argv) > 2:
         migrate()
         process_files(Store(connect()), sys.argv[2:])
+    elif cmd == "set-phone" and len(sys.argv) == 4:
+        migrate()
+        phone = normalize_phone(sys.argv[3])
+        if not phone:
+            sys.exit(f"not a phone number: {sys.argv[3]}")
+        Store(connect()).set_customer_phone(sys.argv[2], phone)
+        print(f"{sys.argv[2]}: {mask_phone(phone)}")
     else:
         sys.exit(__doc__)
 

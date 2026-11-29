@@ -2,19 +2,19 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Application, Entity } from "playcanvas";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronsDown, ChevronsUp, Expand, Map as MapIcon, Minimize2 } from "lucide-react";
+import { RiArrowDownLine as ArrowDown, RiArrowLeftLine as ArrowLeft, RiArrowRightLine as ArrowRight, RiArrowUpLine as ArrowUp, RiExpandDiagonalLine as Expand, RiMap2Line as MapIcon, RiCollapseDiagonalLine as Minimize2 } from "@remixicon/react";
 import { mapPose, type World } from "../lib/world";
+import { createWalker, parseCollision } from "../lib/walk.mjs";
 
 const movement = [
   { key: "w", label: "Move forward", Icon: ArrowUp },
   { key: "a", label: "Move left", Icon: ArrowLeft },
   { key: "s", label: "Move backward", Icon: ArrowDown },
   { key: "d", label: "Move right", Icon: ArrowRight },
-  { key: "q", label: "Move down", Icon: ChevronsDown },
-  { key: "e", label: "Move up", Icon: ChevronsUp },
 ];
-// E / Q (or Page Up / Page Down) fly up and down, e.g. between the landings of a stairwell.
-const walkKeys = new Set(["w", "s", "a", "d", "q", "e", "arrowup", "arrowdown", "arrowleft", "arrowright", "pageup", "pagedown"]);
+// Walk only. With a collision mesh the viewer stays on the floor, climbs stairs and is stopped by walls;
+// without one it moves at a fixed height. Either way it cannot fly up or down.
+const walkKeys = new Set(["w", "s", "a", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"]);
 
 type Pose = { position: [number, number, number]; yaw: number; pitch: number };
 /** Where a planned result (e.g. the heat pump) stands in the scan, in world coordinates. */
@@ -59,6 +59,8 @@ export default function ScanViewer({ world, placement, showResult = false, minim
     let drag: { id: number; x: number; y: number } | undefined;
     let active = false;
     let fly: { from: Pose; to: Pose; t: number } | undefined;
+    let walker: ReturnType<typeof createWalker> | undefined;
+    let onFoot = false; // the walker stands under the camera; reset whenever the camera is posed directly
     setState("loading");
 
     function updateMarker() {
@@ -72,6 +74,7 @@ export default function ScanViewer({ world, placement, showResult = false, minim
       }
     }
     function setPose(p: Pose) {
+      onFoot = false;
       yaw = p.yaw;
       pitch = p.pitch;
       camera.setPosition(...p.position);
@@ -198,25 +201,34 @@ export default function ScanViewer({ world, placement, showResult = false, minim
             label.current.style.transform = `translate(${screen.x}px, ${screen.y}px) translate(-50%, -100%)`;
           } else label.current.style.opacity = "0";
         }
-        if (!active || !held.size) return;
+        if (!active || fly || !(held.size || onFoot)) return;
         const pressed = (letter: string, arrow: string) => Number(held.has(letter) || held.has(arrow));
         const ahead = pressed("w", "arrowup") - pressed("s", "arrowdown");
         const side = pressed("d", "arrowright") - pressed("a", "arrowleft");
-        const lift = pressed("e", "pageup") - pressed("q", "pagedown");
-        const step = Math.min(dt, .08) * 1.5;
-        const distance = step / (Math.hypot(ahead, side) || 1);
+        const seconds = Math.min(dt, .08);
+        const distance = seconds * 1.5 / (Math.hypot(ahead, side) || 1);
         const angle = yaw * Math.PI / 180;
         const pos = camera.getPosition();
-        let x = pos.x + (Math.cos(angle) * side - Math.sin(angle) * ahead) * distance;
-        let z = pos.z - (Math.sin(angle) * side + Math.cos(angle) * ahead) * distance;
-        const pixel = mapPose(world, x, z, 0, -1);
-        if (!(pixel.x >= 0 && pixel.x <= 1 && pixel.y >= 0 && pixel.y <= 1)) [x, z] = [pos.x, pos.z];
-        camera.setPosition(x, pos.y + lift * step, z);
-        updateMarker();
+        let dx = (Math.cos(angle) * side - Math.sin(angle) * ahead) * distance;
+        let dz = -(Math.sin(angle) * side + Math.cos(angle) * ahead) * distance;
+        const pixel = mapPose(world, pos.x + dx, pos.z + dz, 0, -1);
+        if (!(pixel.x >= 0 && pixel.x <= 1 && pixel.y >= 0 && pixel.y <= 1)) dx = dz = 0;
+        // On foot the walker also runs while no key is held, so a fall or a step finishes on its own.
+        if (walker && !onFoot) onFoot = walker.place(pos.x, pos.y, pos.z);
+        if (walker && onFoot) camera.setPosition(...walker.move(dx, dz, seconds));
+        else camera.setPosition(pos.x + dx, pos.y, pos.z + dz);
+        if (dx || dz) updateMarker();
       });
       app.start();
       resize();
       app.assets.load(asset);
+      if (world.collision) {
+        // Optional: a missing or damaged collision file leaves the fixed-height movement in place.
+        fetch(world.collision, { signal: events.signal })
+          .then(response => response.ok ? response.arrayBuffer() : Promise.reject(new Error("no collision")))
+          .then(buffer => { walker = createWalker(parseCollision(buffer)); })
+          .catch(() => {});
+      }
     }
     void start().catch(fallback);
     return () => {
@@ -232,7 +244,7 @@ export default function ScanViewer({ world, placement, showResult = false, minim
     <div className="scan-surface">
       <img className="scan-still" src={world.still} alt={world.title} />
       <canvas ref={canvasRef} tabIndex={state === "ready" ? 0 : -1}
-        aria-label="Explore the scan. Drag to look, use WASD or arrow keys to move and Q or E to go down or up."
+        aria-label="Explore the scan. Drag to look, use WASD or arrow keys to walk."
         className={state === "ready" ? "scan-live" : ""} />
     </div>
     {placement && (
