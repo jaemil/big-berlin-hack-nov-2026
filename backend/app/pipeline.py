@@ -1007,7 +1007,11 @@ def _trigger_3d_capture(store: Store, visit_id: str, video_path: Path) -> str | 
         req = urllib.request.Request(
             url,
             data=video_path.read_bytes(),
-            headers={"Content-Type": "application/octet-stream"},
+            # The Next.js middleware lets this server-side call through without a browser session.
+            headers={
+                "Content-Type": "application/octet-stream",
+                "x-internal-token": os.environ.get("INTERNAL_API_TOKEN", ""),
+            },
             method="POST",
         )
         with urllib.request.urlopen(req, timeout=15) as resp:

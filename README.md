@@ -39,7 +39,9 @@ Run `npm ci` and `npm run dev`, then open `/projects`.
   - Checklist: the Reonic checklist scoped to the heat pump (PV sections are listed as out of scope), with flags, evidence chips and corrections.
   - Recording: the demo video with transcript. The line where the heat pump spot is mentioned carries a "Heat pump detected" chip that opens the 3D result.
 - **Share** (button in the project header): copies a customer link to `/share/lindenstrasse-24`, a page without the app chrome showing the room today and with the heat pump, plus the items the customer still needs to send. `?result=0` hides the 3D result; `ask` lists the requested flag ids (`ask=0` hides the requests).
-- **Site visit agent** (`/agent`): upload videos, audio, transcripts or photos (or use the demo recording) and watch the simulated pipeline build the project, including the 3D placement step.
+- **Site visit agent** (`/agent`): upload videos, audio, transcripts or photos (or use the demo recording) and watch the real pipeline (Gradium, Gemini, ClickHouse) build the project. An uploaded walkthrough video also becomes an Echo 3 capture bundle. With `CAPTURE_AUTO_SUBMIT=1` it goes to SpAItial right away, at most `CAPTURE_SUBMIT_LIMIT` worlds in total. The card shows the live status. Echo 3 takes about 30 minutes, so the card links to the finished room in Lindenstraße 24.
+
+Every `/api/*` call needs a session. The demo account on `/login` is enough. Only `/api/health` (container health check) and `/api/captures/<id>/bundle.zip` (downloaded by SpAItial) stay open. The FastAPI backend calls `/api/captures` with `INTERNAL_API_TOKEN` in `x-internal-token`.
 
 The scripted story (rooms, clips, transcript, AI suggestions, flags, the heat pump placement) lives in [lib/demo.ts](lib/demo.ts). The placement is in world coordinates of the `1e154f07…` world; another world needs new coordinates. Models are in `public/models/` (CC BY, see [CREDITS](public/models/CREDITS.md)).
 
