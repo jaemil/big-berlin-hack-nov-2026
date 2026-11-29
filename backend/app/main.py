@@ -1,6 +1,9 @@
 from typing import Annotated
 
-from fastapi import BackgroundTasks, Body, Depends, FastAPI, File, HTTPException, Query, UploadFile
+import hmac
+import os
+
+from fastapi import BackgroundTasks, Body, Depends, FastAPI, File, Header, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 
@@ -67,6 +70,21 @@ def list_visits(s: StoreDep) -> list[Visit]:
 @app.get("/api/visits/{visit_id}")
 def get_visit(visit_id: str, s: StoreDep) -> Visit:
     return visit_or_404(s, visit_id)
+
+
+# Not under /api, so the Next.js rewrite never exposes it to browsers. With INTERNAL_API_TOKEN
+# set, callers must also send it; use that whenever the backend is reachable beyond localhost.
+@app.get("/internal/visits/{visit_id}/contact")
+def get_contact_internal(
+    visit_id: str, s: StoreDep, x_internal_token: Annotated[str, Header()] = ""
+) -> dict:
+    token = os.environ.get("INTERNAL_API_TOKEN", "")
+    if token and not hmac.compare_digest(x_internal_token, token):
+        raise HTTPException(403, "forbidden")
+    phone = s.get_customer_phone(visit_id)
+    if phone is None:
+        raise HTTPException(404, f"no phone number for {visit_id}")
+    return {"phone": phone}
 
 
 @app.post("/api/visits/{visit_id}/media", status_code=201)

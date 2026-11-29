@@ -155,6 +155,7 @@ The hackathon asks us to use at least 4 partners.
 | **Google DeepMind (Gemini)** | Core multimodal model: speaker attribution, scene segmentation, fact extraction, photo slot selection, quality check, flags; also image generation for test cases |
 | **Gradium** | Speech-to-text for the visit audio; text-to-speech to turn the Reonic transcripts into two-voice audio test cases ([docs](https://docs.gradium.ai)) |
 | **ClickHouse** | The database: append-only field values, facts, evidence, eval results and the eval dashboard |
+| **Vonage** | Verify v2: the customer share link (3D model of their home) only opens after an SMS code ([lib/share-verify.ts](../lib/share-verify.ts)) |
 | **Aikido** | Security scan of the repo (we handle customer data and recordings) |
 
 World Labs Atlas is used for 3D but is not on the Reonic partner list. Gradium's free tier is small (~2.8 h STT or ~27 min TTS per month): ask at the Gradium booth for hackathon credits.

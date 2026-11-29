@@ -38,6 +38,22 @@ def now() -> datetime:
     return datetime.now(UTC)
 
 
+def normalize_phone(raw: str) -> str:
+    """E.164 digits without '+'; a leading 0 means a German number. '' if invalid."""
+    digits = "".join(ch for ch in raw if ch.isdigit() or ch == "+")
+    if digits.startswith("00"):
+        digits = digits[2:]
+    elif digits.startswith("+"):
+        digits = digits[1:]
+    elif digits.startswith("0"):
+        digits = "49" + digits[1:]
+    return digits if digits.isdigit() and 8 <= len(digits) <= 15 else ""
+
+
+def mask_phone(phone: str) -> str:
+    return f"+{phone[:2]} ••• ••{phone[-3:]}"
+
+
 def new_id(prefix: str) -> str:
     return f"{prefix}_{uuid.uuid4().hex[:12]}"
 
@@ -110,6 +126,22 @@ class Store:
     def list_visits(self) -> list[Visit]:
         rows = self.ch.query("SELECT * FROM visits FINAL ORDER BY created_at DESC").named_results()
         return [Visit(**r) for r in rows]
+
+    # Customer contact (share link SMS code)
+
+    def set_customer_phone(self, visit_id: str, phone: str) -> None:
+        self.ch.insert(
+            "customer_contacts",
+            [[visit_id, phone, now()]],
+            column_names=["visit_id", "phone", "updated_at"],
+        )
+
+    def get_customer_phone(self, visit_id: str) -> str | None:
+        rows = self.ch.query(
+            "SELECT phone FROM customer_contacts FINAL WHERE visit_id = {v:String}",
+            parameters={"v": visit_id},
+        ).result_rows
+        return rows[0][0] if rows and rows[0][0] else None
 
     # Media and transcript
 
