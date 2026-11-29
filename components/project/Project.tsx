@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { Box, ClipboardList, FileText, Film, RotateCcw, Share2, Upload } from "lucide-react";
+import { Box, ClipboardList, FileText, Film, Loader2, RotateCcw, Share2 } from "lucide-react";
 import type { World } from "../../lib/world";
 import { DEMO_PROJECT, clips, projects, resultPlacement, rooms as fixtureRooms, scanRoom, stageLabel, type ClipId, type RoomId } from "../../lib/demo";
 import ShareDialog from "./ShareDialog";
@@ -127,20 +127,11 @@ function ProjectStub({ id }: { id: string }) {
       <div className="stub">
         <img src={p.thumb} alt="" />
         <div>
-          <span className={"stage " + p.stage}><i />{stageLabel[p.stage]}</span>
+          <span className={"stage " + p.stage}>{p.stage === "processing" ? <Loader2 className="spin" /> : <i />}{stageLabel[p.stage]}</span>
           <h1>{p.address}</h1>
           <p className="lede">{p.customer} · {p.city} · {p.products.join(", ")}</p>
-          {p.stage === "scheduled" ? (
-            <>
-              <p>The visit is planned for {p.visit}. Upload the recording afterwards and the agent builds the checklist.</p>
-              <Link className="btn primary" href="/agent"><Upload /> Upload visit recording</Link>
-            </>
-          ) : (
-            <>
-              <p>This is an example project for the overview. The full review is prepared for Lindenstraße 24.</p>
-              <Link className="btn primary" href={`/projects/${DEMO_PROJECT}`}>Open Lindenstraße 24</Link>
-            </>
-          )}
+          <p>This is an example project for the overview. For the demo, please view the Lindenstraße 24 project.</p>
+          <Link className="btn primary" href={`/projects/${DEMO_PROJECT}`}>Open Lindenstraße 24</Link>
         </div>
       </div>
     </main>
