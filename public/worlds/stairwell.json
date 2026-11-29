@@ -30,5 +30,6 @@
     ],
     "yaw": -116.6,
     "pitch": -5
-  }
+  },
+  "collision": "/worlds/6bba7b88f979a526d2265e2b/collision.bin"
 }
