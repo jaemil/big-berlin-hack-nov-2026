@@ -1,15 +1,15 @@
 {
-  "duration": 6.965,
+  "duration": 7.043,
   "width": 2400,
   "height": 1350,
   "viewport": {
     "width": 1600,
     "height": 900
   },
-  "fps": 23,
+  "fps": 22.7,
   "marks": {
     "start": 0.3,
-    "nameplate": 4.763,
-    "end": 6.965
+    "nameplate": 4.841,
+    "end": 7.043
   }
 }

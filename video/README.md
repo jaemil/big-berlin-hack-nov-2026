@@ -14,7 +14,7 @@ npm run render          # → out/plenum-demo.mp4
 | # | Scene | Source |
 |---|---|---|
 | | Intro: logo and slogan | `src/scenes/Intro.tsx` |
-| | Site visit: double-tap on the glasses starts the recording, handshake stops it | `public/media/site-visit.mp4` (real footage) |
+| | Site visit: double-tap on the glasses starts the recording, handshake stops it | `public/media/site-visit-hd.mp4` (real footage, 1080p from the 4K original) |
 | | Upload: the three recordings fly into Plenum, the agent works | `src/scenes/Upload.tsx` (animated) |
 | 01 | Technical room in 3D, then "Show result" | capture `room-3d` |
 | 02 | Stairwell, basement, garden | capture `rooms-tour` |
@@ -48,7 +48,8 @@ How it works:
 - **Scene order and lengths:** `src/timeline.tsx`. The outro takes whatever is left, so the video stays exactly 2:00; the Studio console warns when the outro gets shorter than 2.5 s or longer than 8 s.
 - **Zoom targets:** `shots` in `src/scenes/AppScenes.tsx`, in the app's viewport pixels (1600×900).
 - **Site visit timing** (double-tap, handshake, labels): `visit` in `src/config.ts`. The subtitles come straight from `lib/demo.ts`.
-- **Recordings from the app:** `npm run media` copies `../public/media` into `public/media`.
+- **Recordings from the app:** `npm run media` copies the basement and garden clips and the posters from `../public/media` into `public/media`.
+- **Site visit footage:** `public/media/site-visit-hd.mp4`. To replace it: `ffmpeg -i <original> -vf "scale=1920:1080:flags=lanczos:in_range=full:out_range=tv,format=yuv420p" -c:v libx264 -preset slow -crf 20 -c:a aac -b:a 160k -movflags +faststart public/media/site-visit-hd.mp4`. If the cut differs, adjust `visit` and `flashback` in `src/config.ts`.
 - **Music:** a synthesised placeholder bed (`npm run music` → `public/audio/music.m4a`) that ducks under speech. For a real track, put it in `public/audio/` and set `music.src` in `src/config.ts`.
 - **Sound effects:** synthesised with ffmpeg by `npm run sfx` (`scripts/make-sfx.sh`).
 

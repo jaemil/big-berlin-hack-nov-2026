@@ -34,7 +34,7 @@ export const brand = {
 // ---------------------------------------------------------------- site visit (real footage)
 
 export const visit = {
-  src: "media/site-visit.mp4",
+  src: "media/site-visit-hd.mp4", // 1080p from the 4K original; the app keeps its smaller copy
   /** Seconds of the recording that are used. */
   from: 3.0,
   to: 30.0,

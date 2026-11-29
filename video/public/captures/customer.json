@@ -1,18 +1,18 @@
 {
-  "duration": 14.309,
+  "duration": 14.402,
   "width": 1170,
   "height": 2532,
   "viewport": {
     "width": 390,
     "height": 844
   },
-  "fps": 36.6,
+  "fps": 35.8,
   "marks": {
-    "start": 0.001,
-    "after": 3.704,
-    "asks": 7.253,
-    "photo": 8.362,
-    "sent": 12.508,
-    "end": 14.309
+    "start": 0,
+    "after": 3.744,
+    "asks": 7.306,
+    "photo": 8.425,
+    "sent": 12.601,
+    "end": 14.402
   }
 }
