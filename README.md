@@ -4,10 +4,6 @@
 
 A consultant records a walkthrough on a phone or Meta AI glasses. Plenum turns the conversation and photos into a Reonic checklist. Back at the office, the planner can jump to the moment behind an answer, see which photos are missing, and explore the proposed heat pump location in 3D.
 
-**[Open the Plenum demo](https://plenum.ferdi-p.dev)**
-
-Click **Continue with demo account** to get started.
-
 Big Berlin Hack 2026 · Reonic track · [Temporary YouTube video — 3D Gaussian Splatting][demo-video]
 
 [demo-video]: https://www.youtube.com/watch?v=T_kXY43VZnk
@@ -43,7 +39,7 @@ Reonic supplied the checklist template and its TypeScript types, three timestamp
 
 ## Running the demo
 
-Run `npm ci` and `npm run dev`, then open `/projects`.
+Run `npm ci` and `npm run dev`, then open `/projects` and click **Continue with demo account** on the sign-in page.
 
 - **Projects** (`/projects`): all customer projects with stage, checklist progress and open flags. Only Lindenstraße 24 has full review data; the others are overview examples.
 - **Project** (`/projects/lindenstrasse-24`): a heat pump project with tabs for Rooms, Checklist, Recording and Proposal. `?view=checklist` opens a tab directly.
