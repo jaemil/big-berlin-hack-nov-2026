@@ -222,6 +222,11 @@
       "caption": "Access along the glass wall"
     },
     {
+      "room": "stairs",
+      "uri": "public/worlds/6bba7b88f979a526d2265e2b/still.webp",
+      "caption": "3D capture frame"
+    },
+    {
       "room": "utility",
       "uri": "public/rooms/utility/overview.webp",
       "caption": "From the doorway"
@@ -363,7 +368,7 @@
       "item_id": "f2efc498-c270-4a19-8943-9f390c5c98c6",
       "part_id": "",
       "status": "filled",
-      "answer": "Very spacious, empty room; cable trays and lights on the ceiling, ceiling ≈ 3 m.",
+      "answer": "Very spacious, empty room; cable trays and lights on the ceiling, ceiling ≈ 3 m. The stairwell to the basement is wide enough to carry the old boiler out and to run the new cable and heating pipes up.",
       "confidence": 0.7,
       "room": "scan",
       "evidence": [
@@ -385,6 +390,12 @@
           "src": "/rooms/tech/room.webp",
           "room": "scan",
           "caption": "Empty, spacious room"
+        },
+        {
+          "kind": "photo",
+          "src": "/worlds/6bba7b88f979a526d2265e2b/still.webp",
+          "room": "stairs",
+          "caption": "Stairwell to the basement, flight ≈ 1.8 m wide"
         }
       ]
     },

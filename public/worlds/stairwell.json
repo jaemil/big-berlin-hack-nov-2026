@@ -1,0 +1,34 @@
+{
+  "title": "Stairwell with multiple landings and doors",
+  "splat": "/worlds/6bba7b88f979a526d2265e2b/splat.sog",
+  "floorplan": "/worlds/6bba7b88f979a526d2265e2b/floorplan.png",
+  "still": "/worlds/6bba7b88f979a526d2265e2b/still.webp",
+  "width": 1024,
+  "height": 1024,
+  "pixelFromWorld": [
+    [
+      102.32156013212527,
+      0,
+      681.1703137731329
+    ],
+    [
+      0,
+      102.32156013212527,
+      432.3735417672975
+    ],
+    [
+      0,
+      0,
+      1
+    ]
+  ],
+  "start": {
+    "position": [
+      -1.9,
+      3.0,
+      3.2
+    ],
+    "yaw": -116.6,
+    "pitch": -5
+  }
+}

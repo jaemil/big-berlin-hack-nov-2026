@@ -15,21 +15,24 @@ export function roomFields(room: RoomId) {
   return fields.filter((f) => suggestions[f.key]?.room === room);
 }
 
-export default function RoomsView({ rooms, room: roomId, setRoom, marker, world, review, nav, placement, showResult, setShowResult, share }: {
-  rooms: Room[]; room: RoomId; setRoom: (r: RoomId) => void; marker?: string; world: World; review: Review; nav: Nav;
+export default function RoomsView({ rooms, room: roomId, setRoom, marker, world, worlds, review, nav, placement, showResult, setShowResult, share }: {
+  rooms: Room[]; room: RoomId; setRoom: (r: RoomId) => void; marker?: string; world: World; worlds: Record<string, World>; review: Review; nav: Nav;
   placement?: Placement; showResult: boolean; setShowResult: (v: boolean) => void; share: () => void;
 }) {
+  // Rooms without a 3D world of their own are shown without the 3D tab.
   const room = rooms.find((r) => r.id === roomId) ?? rooms[0];
-  const [mode, setMode] = useState<Mode>(room.hasScan ? "3d" : "photos");
+  const scanWorld = room.world ? worlds[room.world] : world;
+  const hasScan = room.hasScan && !!scanWorld;
+  const [mode, setMode] = useState<Mode>(hasScan ? "3d" : "photos");
   const [photo, setPhoto] = useState(0);
-  useEffect(() => { setMode(room.hasScan ? "3d" : "photos"); setPhoto(0); }, [room.id, room.hasScan]);
+  useEffect(() => { setMode(hasScan ? "3d" : "photos"); setPhoto(0); }, [room.id, hasScan]);
   useEffect(() => { if (marker) { setMode("photos"); setPhoto(0); } }, [marker]);
 
   const items = roomFields(room.id).sort((a, b) => Number(review.get(b.key).attention) - Number(review.get(a.key).attention));
   const roomFlags = review.openFlags.filter((f) => f.room === room.id);
   const clip = room.clip ? clipById[room.clip] : undefined;
   const detected = clips.flatMap((c) => c.lines.filter((l) => l.detects).map((l) => ({ clip: c.id, ...l })))[0];
-  const hasResult = room.hasScan && !!placement;
+  const hasResult = room.id === "scan" && !!placement;
 
   return (
     <div className="rooms-layout">
@@ -40,7 +43,7 @@ export default function RoomsView({ rooms, room: roomId, setRoom, marker, world,
             <p>{room.floor} · {room.purpose}</p>
           </div>
           <div className="segmented" role="tablist" aria-label="Room view">
-            {room.hasScan && <button role="tab" aria-selected={mode === "3d"} onClick={() => setMode("3d")}><Box />3D</button>}
+            {hasScan && <button role="tab" aria-selected={mode === "3d"} onClick={() => setMode("3d")}><Box />3D</button>}
             <button role="tab" aria-selected={mode === "photos"} onClick={() => setMode("photos")}><Images />Photos <span>{room.photos.length}</span></button>
             {clip && <button role="tab" aria-selected={mode === "video"} onClick={() => setMode("video")}><Film />Video</button>}
           </div>
@@ -53,7 +56,7 @@ export default function RoomsView({ rooms, room: roomId, setRoom, marker, world,
         </div>
 
         <div className="stage-canvas">
-          {mode === "3d" && <ScanViewer world={world} placement={room.hasScan ? placement : undefined} showResult={showResult} />}
+          {mode === "3d" && hasScan && <ScanViewer world={scanWorld} placement={room.id === "scan" ? placement : undefined} showResult={showResult} />}
           {mode === "photos" && (
             <PhotoStage room={room} index={photo} marker={marker} review={review} nav={nav} />
           )}
@@ -145,7 +148,7 @@ export default function RoomsView({ rooms, room: roomId, setRoom, marker, world,
             </ul>
           ) : (
             <div className="side-empty">
-              <p>Drag to look around, WASD or arrow keys to walk.</p>
+              <p>Drag to look around, WASD or arrow keys to walk, Q / E to go down or up.</p>
               {review.openFlags.map((flag) => (
                 <button key={flag.id} className={"flag-line " + flag.severity} onClick={() => nav.openField(flag.fields[0])}>
                   <i />{flag.title}

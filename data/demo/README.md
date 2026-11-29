@@ -37,3 +37,9 @@ Flags 2 and 3 are asked through the customer share link (`/share/lindenstrasse-2
 - Dialogue changed: `python tools/dub_video.py data/demo/<clip>-dialogue.json` (needs `GRADIUM_API_KEY`), move the transcript JSON here, copy the line times into `lib/demo.ts`.
 - `lib/demo.ts` changed: `npm run demo:export`, then `cd backend && uv run python -m app.cli seed --reset` to replace the visit in ClickHouse. `--reset` also deletes planner corrections, so run it to clean up after a rehearsal too.
 - Images: `tools/gemini_image.py`, with an existing photo of the room as reference so objects stay identical.
+
+## 3D scans
+
+- `public/worlds/active.json` must stay the **technical room** (world `1e154f07…`): the heat pump placement (`resultPlacement` in `lib/demo.ts`), the share page and the pipeline's prepared scan all use it.
+- The **stairwell** (world `6bba7b88…`) is a second scan in `public/worlds/stairwell.json`, shown as its own 3D room (way down to the basement).
+- `npm run world:import` repoints `active.json` to the imported world. After importing another scan, copy the new `active.json` to `public/worlds/<name>.json`, restore the technical room with `git checkout public/worlds/active.json`, and give the room `world: "<name>"` in `lib/demo.ts`.

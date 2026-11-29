@@ -30,14 +30,14 @@ const views: { id: View; label: string; Icon: typeof Box }[] = [
   { id: "proposal", label: "Proposal", Icon: FileText },
 ];
 
-export default function Project({ id, world, initialView }: { id: string; world: World; initialView?: string }) {
-  if (id === DEMO_PROJECT) return <DemoProject world={world} initialView={initialView} />;
+export default function Project({ id, world, worlds = {}, initialView }: { id: string; world: World; worlds?: Record<string, World>; initialView?: string }) {
+  if (id === DEMO_PROJECT) return <DemoProject world={world} worlds={worlds} initialView={initialView} />;
   const project = projects.find((p) => p.id === id);
   if (project) return <ProjectStub id={id} />;
   return <LiveProject id={id} world={world} initialView={initialView} />;
 }
 
-function DemoProject({ world, initialView }: { world: World; initialView?: string }) {
+function DemoProject({ world, worlds, initialView }: { world: World; worlds: Record<string, World>; initialView?: string }) {
   const project = projects[0];
   const review = useReview();
   const rooms = useMemo(() => [scanRoom(world), ...fixtureRooms], [world]);
@@ -107,7 +107,7 @@ function DemoProject({ world, initialView }: { world: World; initialView?: strin
         </nav>
       </header>
       <div className={"project-body view-" + view}>
-        {view === "rooms" && <RoomsView rooms={rooms} room={room} setRoom={setRoom} marker={marker} world={world} review={review} nav={nav}
+        {view === "rooms" && <RoomsView rooms={rooms} room={room} setRoom={setRoom} marker={marker} world={world} worlds={worlds} review={review} nav={nav}
           placement={placement} showResult={showResult} setShowResult={setShowResult} share={() => setSharing(true)} />}
         {view === "checklist" && <ChecklistView review={review} nav={nav} />}
         {view === "recording" && <RecordingView seek={seek} review={review} nav={nav} />}

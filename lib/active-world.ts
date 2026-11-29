@@ -2,6 +2,9 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import type { World } from "./world";
 
-export async function activeWorld(): Promise<World> {
-  return JSON.parse(await readFile(path.join(process.cwd(), "public/worlds/active.json"), "utf8"));
+/** A world pointer in public/worlds/<name>.json. "active" is the technical room the pipeline and demo use. */
+export async function loadWorld(name: string): Promise<World> {
+  return JSON.parse(await readFile(path.join(process.cwd(), "public/worlds", `${name}.json`), "utf8"));
 }
+
+export const activeWorld = () => loadWorld("active");

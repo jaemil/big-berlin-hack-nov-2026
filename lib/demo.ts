@@ -10,7 +10,7 @@
 import type { Status, Segment } from "./checklist";
 import type { Placement } from "../components/ScanViewer";
 
-export type RoomId = "scan" | "utility" | "garden";
+export type RoomId = "scan" | "stairs" | "utility" | "garden";
 export type ClipId = "visit" | "basement" | "garden";
 export type Speaker = "Consultant" | "Homeowner";
 
@@ -192,6 +192,8 @@ export type Room = {
   clip?: ClipId;
   hasScan: boolean;
   scanTitle?: string;
+  /** A second 3D scan: name of public/worlds/<world>.json. Without it the room uses the active world. */
+  world?: string;
   measurements: { label: string; value: string; source: string }[];
   markers: Marker[];
 };
@@ -199,6 +201,7 @@ export type Room = {
 const U = "/rooms/utility/";
 const T = "/rooms/tech/";
 const G = "/rooms/garden/";
+const STAIRS = "/worlds/6bba7b88f979a526d2265e2b/still.webp";
 
 /** The technical room is the imported 3D world (public/worlds/active.json). */
 export function scanRoom(world: { title: string; still: string }): Room {
@@ -220,6 +223,19 @@ export function scanRoom(world: { title: string; still: string }): Room {
 }
 
 export const rooms: Room[] = [
+  {
+    id: "stairs",
+    name: "Stairwell",
+    floor: "Basement → ground floor",
+    purpose: "Way down to the basement: old boiler out, new cable and heating pipes up",
+    cover: STAIRS,
+    hasScan: true,
+    world: "stairwell",
+    scanTitle: "Stairwell with multiple landings and doors",
+    photos: [{ src: STAIRS, caption: "3D capture frame" }],
+    measurements: [{ label: "Stair flight", value: "≈ 1.8 m wide", source: "From the 3D floor plan" }],
+    markers: [],
+  },
   {
     id: "utility",
     name: "Basement",
@@ -309,8 +325,8 @@ export const suggestions: Record<string, Suggestion> = {
     evidence: [q("garden", gl[1].t, "Consultant", gl[1].text), p(T + "corner.webp", "scan", "Corner walls", "c1"), p(G + "wall-outside.webp", "garden", "Same wall from the garden")],
   },
   [K.noticeable]: {
-    status: "filled", answer: "Very spacious, empty room; cable trays and lights on the ceiling, ceiling ≈ 3 m.", confidence: 0.7, room: "scan",
-    evidence: [q("visit", 12.5, "Homeowner", v[4].text), seen("visit", 14.5, "Empty, spacious room; ladder, cable trays and lights on the ceiling"), p(T + "room.webp", "scan", "Empty, spacious room")],
+    status: "filled", answer: "Very spacious, empty room; cable trays and lights on the ceiling, ceiling ≈ 3 m. The stairwell to the basement is wide enough to carry the old boiler out and to run the new cable and heating pipes up.", confidence: 0.7, room: "scan",
+    evidence: [q("visit", 12.5, "Homeowner", v[4].text), seen("visit", 14.5, "Empty, spacious room; ladder, cable trays and lights on the ceiling"), p(T + "room.webp", "scan", "Empty, spacious room"), p(STAIRS, "stairs", "Stairwell to the basement, flight ≈ 1.8 m wide")],
   },
   // Basement (glasses recording + stills)
   [K.heating]: {
@@ -436,7 +452,7 @@ export const projects: Project[] = [
   {
     id: DEMO_PROJECT, customer: "Mara & Jonas Weber", address: "Lindenstraße 24", city: "10115 Berlin",
     products: ["Heat pump"], stage: "review", visit: "28 Nov 2026", consultant: "M. Hopf",
-    thumb: T + "result.webp", rooms: 3, demo: true,
+    thumb: T + "result.webp", rooms: 4, demo: true,
   },
   {
     id: "kastanienallee-112", customer: "Petra Lindqvist", address: "Kastanienallee 112", city: "10435 Berlin",
@@ -478,7 +494,7 @@ export type ProposalLine = { name: string; detail: string; price: number; qty: n
 export const initialLines: ProposalLine[] = [
   { name: "Air-to-water heat pump 9 kW", detail: "Outdoor unit on the gravel strip in the garden, ≈ 7 m to the neighbour's garage", price: 9800, qty: 1, on: true },
   { name: "Indoor unit with 200 l hot-water tank", detail: "Back-right corner of the technical room", price: 4200, qty: 1, on: true },
-  { name: "Hydraulics, refrigerant lines and wall penetration", detail: "Refrigerant lines straight through the corner wall; heating flow and return tied into the existing circuit from the basement", price: 2600, qty: 1, on: true },
+  { name: "Hydraulics, refrigerant lines and wall penetration", detail: "Refrigerant lines straight through the corner wall; heating flow and return via the stairwell to the existing circuit in the basement", price: 2600, qty: 1, on: true },
   { name: "Meter cabinet replacement", detail: "Allowance from the checklist flag; incl. own heat pump circuit and §14a control box", price: 3500, qty: 1, on: true, flag: "cabinet" },
   { name: "Removal of the oil boiler", detail: "Boiler with built-in tank, basement", price: 1400, qty: 1, on: true },
   { name: "Installation & commissioning", detail: "", price: 3800, qty: 1, on: true },
