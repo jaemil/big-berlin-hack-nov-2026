@@ -538,6 +538,26 @@ fieldset:disabled { opacity: .45; }
 .clip-tabs small { color: rgb(255 255 255 / 60%); }
 .player-stage { position: relative; min-height: 0; }
 .player-stage video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.clip-tabs .tab-audio { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; background: rgb(255 255 255 / 10%); color: rgb(255 255 255 / 80%); }
+.clip-tabs .tab-audio svg { width: 20px; height: 20px; }
+.audio-stage { position: absolute; inset: 0; display: grid; grid-template-rows: auto 1fr auto auto; gap: 18px; padding: 20px 8px 8px; }
+.audio-head { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: rgb(255 255 255 / 60%); }
+.audio-head svg { width: 16px; height: 16px; }
+.audio-caption { align-self: center; margin: 0 auto; max-width: 40em; font-size: clamp(17px, 2.2vw, 24px); line-height: 1.4; text-align: center; text-wrap: balance; }
+.audio-caption b { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.audio-caption b.consultant { color: var(--brand-2); }
+.audio-caption b.homeowner { color: var(--accent); }
+.audio-caption.idle { color: rgb(255 255 255 / 45%); font-size: 15px; }
+.audio-lanes { display: grid; gap: 8px; }
+.audio-lane { display: grid; grid-template-columns: 92px 1fr; align-items: center; gap: 10px; }
+.lane-label { font-size: 11.5px; color: rgb(255 255 255 / 65%); }
+.lane-track { position: relative; height: 18px; border-radius: 4px; background: rgb(255 255 255 / 6%); cursor: pointer; overflow: hidden; }
+.lane-track i { position: absolute; top: 3px; bottom: 3px; min-width: 1px; border-radius: 2px; opacity: .55; }
+.lane-track i.consultant { background: var(--brand-2); }
+.lane-track i.homeowner { background: var(--accent); }
+.lane-track i.on { opacity: 1; }
+.lane-head { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #fff; pointer-events: none; }
+.audio-stage audio { width: 100%; height: 40px; color-scheme: dark; }
 .timeline { display: grid; gap: 6px; padding: 0 4px 2px; }
 .timeline-track { position: relative; height: 8px; border-radius: 99px; background: rgb(255 255 255 / 14%); }
 .timeline-fill { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: rgb(255 255 255 / 55%); }

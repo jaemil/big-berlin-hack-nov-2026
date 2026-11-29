@@ -22,3 +22,4 @@ __pycache__/
 # Uploaded videos and generated capture bundles
 .captures/
 backend/data/uploads/
+.cache/
