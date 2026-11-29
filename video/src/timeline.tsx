@@ -1,40 +1,35 @@
-// The order of the video. Each scene is its own component, so a scene can be re-captured,
-// re-timed or swapped without touching the others. Durations of the app scenes follow the
-// captured clips; the outro takes whatever is left so the video is always exactly 2:00.
+// The order of the video. Each scene is its own component, so a scene can be re-timed or swapped
+// without touching the others. The animated opening (intro, site visit, upload) hands over to the
+// founder's own walkthrough of the app; once the share dialog is open, the video jumps back
+// into the animation: the link lands on the customer's phone, they send what was missing, and back
+// in Plenum the open items are closed.
 import React from "react";
-import { FPS, TOTAL_SECONDS, visit } from "./config";
-import { at, plan } from "./captures";
+import { FPS, MAX_SECONDS, visit, walkthrough } from "./config";
+import { plan } from "./captures";
 import { Intro } from "./scenes/Intro";
 import { SiteVisit } from "./scenes/SiteVisit";
 import { Upload } from "./scenes/Upload";
-import { Checklist, LoopClosed, Proposal, Recording, Room3D, RoomsTour } from "./scenes/AppScenes";
-import { Customer, FLASHBACK_FRAMES, PHONE_INTRO, Share } from "./scenes/Share";
+import { Walkthrough } from "./scenes/Walkthrough";
+import { Customer, PHONE_INTRO } from "./scenes/Share";
+import { LoopClosed } from "./scenes/AppScenes";
 import { Outro } from "./scenes/Outro";
 
 export type Scene = { id: string; frames: number; Component: React.FC };
 
-const scenes: Scene[] = [
+export const timeline: Scene[] = [
   { id: "intro", frames: Math.round(3.5 * FPS), Component: Intro },
   { id: "site-visit", frames: Math.round((visit.to - visit.from) * FPS), Component: SiteVisit },
   { id: "upload", frames: 7 * FPS, Component: Upload },
-  { id: "room-3d", frames: plan("room-3d").frames, Component: Room3D },
-  { id: "rooms-tour", frames: plan("rooms-tour").frames, Component: RoomsTour },
-  { id: "recording", frames: plan("recording").frames, Component: Recording },
-  { id: "checklist", frames: plan("checklist").frames, Component: Checklist },
-  { id: "proposal", frames: plan("proposal").frames, Component: Proposal },
-  { id: "share", frames: FLASHBACK_FRAMES + plan("share").frames, Component: Share },
+  { id: "walkthrough", frames: Math.round((walkthrough.to - walkthrough.from) * FPS), Component: Walkthrough },
   { id: "customer", frames: PHONE_INTRO + plan("customer").frames, Component: Customer },
   { id: "loop-closed", frames: plan("loop-closed").frames, Component: LoopClosed },
+  { id: "outro", frames: Math.round(3.5 * FPS), Component: Outro },
 ];
 
-const used = scenes.reduce((n, s) => n + s.frames, 0);
-const outro = TOTAL_SECONDS * FPS - used;
-if (outro < 2.5 * FPS || outro > 8 * FPS) {
-  console.warn(`Outro is ${(outro / FPS).toFixed(1)} s. Adjust the segments in src/config.ts so the scenes fit ${TOTAL_SECONDS} s.`);
-}
-
-export const timeline: Scene[] = [...scenes, { id: "outro", frames: Math.max(outro, FPS), Component: Outro }];
 export const totalFrames = timeline.reduce((n, s) => n + s.frames, 0);
+if (totalFrames >= MAX_SECONDS * FPS) {
+  throw new Error(`The video is ${(totalFrames / FPS).toFixed(1)} s, it must stay under ${MAX_SECONDS} s. Shorten a scene in src/config.ts.`);
+}
 
 /** First frame of a scene in the full video. */
 export const startOf = (id: string) => {
@@ -43,9 +38,8 @@ export const startOf = (id: string) => {
   throw new Error(`No scene "${id}"`);
 };
 
-/** Frame ranges with speech, where the music ducks. */
+/** Frame ranges with speech, where music (if any) ducks. */
 export const speech: [number, number][] = [
   [startOf("site-visit"), startOf("upload")],
-  [startOf("recording") + at("recording", "play"), startOf("recording") + at("recording", "play") + Math.round(5.6 * FPS)],
-  [startOf("share"), startOf("share") + FLASHBACK_FRAMES],
+  [startOf("walkthrough"), startOf("customer")],
 ];

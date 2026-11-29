@@ -1,10 +1,11 @@
 import React from "react";
 import { AbsoluteFill, Easing, Freeze, Img, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { History, Link2 } from "lucide-react";
-import { brand, copy, flashback, visit } from "../config";
+import { brand, copy, flashback, visit, walkthrough } from "../config";
 import { at, captures, plan } from "../captures";
 import { AppScene, Backdrop, BrowserFrame, Camera, CaptureClip, Caption, Logo, Sfx, font, mono, WIN, winH } from "../components/ui";
 import { Subtitles } from "../components/Subtitles";
+import { CARD, WalkthroughCard } from "./Walkthrough";
 
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 export const FLASHBACK_FRAMES = Math.round((flashback.to - flashback.from) * 30);
@@ -60,31 +61,24 @@ export const Customer: React.FC = () => {
   const out = interpolate(frame, [0, 22], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) });
   const phoneIn = interpolate(frame, [4, 30], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
   const textIn = interpolate(frame, [18, 36], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
-  const shareEnd = plan("share").parts.at(-1)!;
 
-  // Link pill: leaves the share dialog, lands in the chat bubble.
+  // Link pill: leaves the "Copy" button of the walkthrough's share dialog, lands in the chat bubble.
   const fly = interpolate(frame, [2, 30], [0, 1], { ...clamp, easing: Easing.bezier(0.65, 0, 0.35, 1) });
-  const pill = { x: 980 + (PHONE.x + 40 - 980) * fly, y: 300 + (PHONE.y + 300 - 300) * fly - Math.sin(fly * Math.PI) * 120 };
+  const from = { x: CARD.x + CARD.w - 520, y: CARD.y + 150 };
+  const pill = { x: from.x + (PHONE.x + 40 - from.x) * fly, y: from.y + (PHONE.y + 300 - from.y) * fly - Math.sin(fly * Math.PI) * 120 };
   const pillO = interpolate(frame, [0, 4, 28, 34], [0, 1, 1, 0], clamp);
 
   return (
     <AbsoluteFill style={{ fontFamily: font }}>
       <Backdrop />
-      {/* the planner's window leaves to the left, frozen on the copied link */}
+      {/* the walkthrough leaves to the left, frozen on the share dialog */}
       <AbsoluteFill style={{ opacity: 1 - out, transform: `translateX(${-out * 500}px) scale(${1 - out * 0.25})`, transformOrigin: "30% 50%" }}>
-        <BrowserFrame url={`${brand.host}/projects/lindenstrasse-24`}>
-          <Camera shots={SHARE_SHOTS.map((s) => ({ ...s, at: 0, dur: 1 }))} viewport={captures.share.viewport}>
-            <Freeze frame={0}>
-              <OffthreadVideo src={staticFile("captures/share.mp4")} muted trimBefore={Math.round((shareEnd.to - 0.05) * 30)} style={{ width: "100%", height: "100%" }} />
-            </Freeze>
-          </Camera>
-        </BrowserFrame>
+        <WalkthroughCard freezeAt={walkthrough.to - 0.05} />
       </AbsoluteFill>
 
       {/* left: the story */}
       <div style={{ position: "absolute", left: 180, top: 330, width: 820, opacity: textIn, transform: `translateY(${(1 - textIn) * 16}px)` }}>
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <span style={{ fontFamily: mono, fontSize: 17, fontWeight: 600, color: brand.accent }}>07</span>
           <span style={{ width: 22, height: 2, background: brand.accent, opacity: 0.5 }} />
           <span style={{ fontSize: 19, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: brand.muted }}>Customer view</span>
         </div>

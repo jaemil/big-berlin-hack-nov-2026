@@ -128,11 +128,11 @@ export const BrowserFrame: React.FC<{ url: string; children: React.ReactNode; st
 );
 
 /** Chapter title above the window. */
-export const Chapter: React.FC<{ n: number; title: string; delay?: number }> = ({ n, title, delay = 0 }) => {
+export const Chapter: React.FC<{ n?: number; title: string; delay?: number }> = ({ n, title, delay = 0 }) => {
   const k = useIn(delay);
   return (
     <div style={{ position: "absolute", left: WIN.x + 4, top: 30, display: "flex", alignItems: "center", gap: 14, fontFamily: font, opacity: k, transform: `translateY(${(1 - k) * 10}px)` }}>
-      <span style={{ fontFamily: mono, fontSize: 15, fontWeight: 600, color: brand.accent, letterSpacing: "0.04em" }}>{String(n).padStart(2, "0")}</span>
+      {n !== undefined && <span style={{ fontFamily: mono, fontSize: 15, fontWeight: 600, color: brand.accent, letterSpacing: "0.04em" }}>{String(n).padStart(2, "0")}</span>}
       <span style={{ width: 22, height: 2, background: brand.accent, opacity: 0.5 }} />
       <span style={{ fontSize: 26, fontWeight: 640, letterSpacing: "-0.025em", color: brand.ink }}>{title}</span>
     </div>
@@ -155,7 +155,7 @@ export const Caption: React.FC<{ from: number; to: number; text: React.ReactNode
 
 /** One app scene: backdrop, chapter, browser window with a zoomable capture, captions. */
 export const AppScene: React.FC<{
-  n: number; chapter: string; capture: CaptureName; url: string; shots?: Shot[]; children?: React.ReactNode; enter?: boolean;
+  n?: number; chapter: string; capture: CaptureName; url: string; shots?: Shot[]; children?: React.ReactNode; enter?: boolean;
 }> = ({ n, chapter, capture, url, shots = [], children, enter = false }) => {
   const k = useIn(0, 200, 20);
   const s = enter ? 0.96 + 0.04 * k : 1;

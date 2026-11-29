@@ -5,13 +5,13 @@ import { clips } from "../../lib/demo";
 export const FPS = 30;
 export const WIDTH = 1920;
 export const HEIGHT = 1080;
-/** The video is always exactly this long; the outro absorbs whatever time is left. */
-export const TOTAL_SECONDS = 120;
+/** Hard limit for the submission: the video must stay under this. */
+export const MAX_SECONDS = 120;
 
 export const brand = {
   name: "Plenum",
   slogan: "Walk it once. Plan it right.",
-  tagline: "Smart-glasses site visits for heat pump installers",
+  tagline: "The site visit copilot for solar, battery and heat pump installers",
   footer: "Built at Big Berlin Hack 2026",
   /** Domain shown in the browser bar and the share link (the capture uses the same, see capture/lib.mjs). */
   host: "plenum.energy",
@@ -55,6 +55,26 @@ export const visit = {
 /** "I will send you a link…" — replayed before the share scene. */
 export const flashback = { from: 23.4, to: 28.4, label: "Remember? · 0:23 of the visit" };
 
+// ---------------------------------------------------------------- walkthrough (Loom recording)
+
+/**
+ * The founder shows Plenum himself: a Loom screen recording with his webcam, played with its own
+ * voice. public/media/walkthrough.mp4 is the Loom export with the black bars cropped off, Loom's
+ * recorder controls painted over and the voice normalised to -16 LUFS (see README).
+ */
+export const walkthrough = {
+  src: "media/walkthrough.mp4",
+  width: 1722,
+  height: 1080,
+  /**
+   * Seconds of the recording that are used: from the first word to a beat after "…and share it to
+   * your customer." (58.3 s), with the share dialog open. After that he clicks "Copy" and talks off
+   * script, so the cut stays before 60.4 s.
+   */
+  from: 0.4,
+  to: 59.3,
+};
+
 // ---------------------------------------------------------------- captured app clips
 
 /**
@@ -70,7 +90,7 @@ export const segments = {
   checklist: [{ from: 0.3, to: "flag", rate: 1.35 }, { from: "flag", to: 12.4 }],
   proposal: [{ from: 0.3, to: 5.6 }],
   share: [{ from: 0.3, to: 5.6 }],
-  customer: [{ from: 0, to: "asks", rate: 1.4 }, { from: "asks", to: "end", rate: 1.1 }],
+  customer: [{ from: 0, to: "asks", rate: 1.4 }, { from: "asks", to: "end", rate: 1.2 }],
   "loop-closed": [{ from: 0.3, to: 5.6 }],
 } satisfies Record<string, Segment[]>;
 
@@ -132,8 +152,7 @@ export const copy = {
 };
 
 /**
- * Background music. The default is a synthesised placeholder (`npm run music`); put your own track
- * in public/audio and point `src` to it, or set `music` to null for none. Under speech the music
- * drops to `ducked` (see `speech` in src/timeline.tsx).
+ * Background music, or null for none. Off: the walkthrough is spoken, and music under it distracts.
+ * To bring it back: `{ src: "audio/music.m4a", volume: 0.5, ducked: 0.12 }` (`npm run music`).
  */
-export const music: { src: string; volume: number; ducked: number } | null = { src: "audio/music.m4a", volume: 0.5, ducked: 0.12 };
+export const music: { src: string; volume: number; ducked: number } | null = null;

@@ -104,7 +104,7 @@ export const LoopClosed: React.FC = () => {
   const c = "loop-closed";
   const end = plan(c).frames;
   return (
-    <AppScene n={8} chapter={copy.loop.chapter} capture={c} url={`${URL_PROJECT}?view=checklist`}
+    <AppScene chapter={copy.loop.chapter} capture={c} url={`${URL_PROJECT}?view=checklist`} enter
       shots={[
         { at: 0, x: 420, y: 230, s: 1.9, dur: 1 },
         { at: 40, x: 1000, y: 120, s: 1.5, dur: 30 },
