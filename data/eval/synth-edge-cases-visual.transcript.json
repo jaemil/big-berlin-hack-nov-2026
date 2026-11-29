@@ -1,0 +1,70 @@
+{
+  "meetingName": "Synthetic Visit 3 - Visual Edge Cases (Solar Thermal, 2 Meters, Conservatory, Light Well, Instantaneous HW)",
+  "segments": [
+    {
+      "timeSeconds": 2.0,
+      "speaker": "Speaker 1",
+      "text": "Good afternoon Mr. Weber. You're interested in both PV and a heat pump, right? How big should the PV system be?"
+    },
+    {
+      "timeSeconds": 10.5,
+      "speaker": "Speaker 2",
+      "text": "Yes, both PV and a heat pump, around 7 to 10 kWp with smart energy management, ideally in 4 to 6 months. No competing offers."
+    },
+    {
+      "timeSeconds": 22.0,
+      "speaker": "Speaker 1",
+      "text": "Is the house listed, and do you own and live here?"
+    },
+    {
+      "timeSeconds": 27.5,
+      "speaker": "Speaker 2",
+      "text": "No heritage listing, yes we own it and it's our primary residence. It's a detached single-family house."
+    },
+    {
+      "timeSeconds": 38.0,
+      "speaker": "Speaker 1",
+      "text": "Let's check the exterior for scaffolding and the roof."
+    },
+    {
+      "timeSeconds": 44.0,
+      "speaker": "Speaker 2",
+      "text": "Scaffolding should fit easily on the back side, no problem at all. We have red beaver tail roof tiles and a roof pitch of 38 degrees. Oh, and we already have solar thermal panels on the roof, no existing PV."
+    },
+    {
+      "timeSeconds": 61.0,
+      "speaker": "Speaker 1",
+      "text": "Let me photograph the back facade for scaffolding, the solar thermal collectors on the roof, and a close-up of the beaver tail roof tiles."
+    },
+    {
+      "timeSeconds": 75.0,
+      "speaker": "Speaker 1",
+      "text": "Down in the bathroom and basement: how is hot water supplied? And let's check the meter cabinet."
+    },
+    {
+      "timeSeconds": 84.0,
+      "speaker": "Speaker 2",
+      "text": "Hot water is only supplied by an electric instantaneous water heater under the sink, no storage tank at all. And in the meter cabinet we only have one active electricity meter, so no meter merging is needed."
+    },
+    {
+      "timeSeconds": 99.0,
+      "speaker": "Speaker 1",
+      "text": "I'll take a photo of the under-sink water heater and the open meter cabinet."
+    },
+    {
+      "timeSeconds": 110.0,
+      "speaker": "Speaker 1",
+      "text": "Now outside where the heat pump pipes will exit the wall — I've marked the wall penetration spot with a cross on the wall. The nearest neighbour is about 15 metres away."
+    },
+    {
+      "timeSeconds": 124.0,
+      "speaker": "Speaker 1",
+      "text": "Let me take a photo of the outdoor wall penetration spot. For grid registration, Module 1 under §14a EnWG and EEBUS. What's your date of birth?"
+    },
+    {
+      "timeSeconds": 135.0,
+      "speaker": "Speaker 2",
+      "text": "May 22nd, 1968. Module 1 and EEBUS are great. I'll send the signed power of attorney next week."
+    }
+  ]
+}

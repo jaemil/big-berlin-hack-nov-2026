@@ -360,7 +360,7 @@ def test_eval_cases_and_scoring_are_schema_valid():
     from app.models import FieldResult, FieldVersion, Flag
 
     cases = eval_mod.build_eval_cases()
-    assert len(cases) == 5
+    assert len(cases) == 6
     for c in cases:
         assert c.transcript_path.is_file(), f"missing transcript {c.transcript_path}"
         for p in c.photo_paths:

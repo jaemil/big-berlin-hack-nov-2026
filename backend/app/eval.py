@@ -1,7 +1,7 @@
 """End-to-end evaluation harness for the Site Visit Copilot pipeline.
 
 Runs the real multi-stage pipeline (prepare -> transcribe -> spaces -> checklist -> scenes)
-against 5 benchmark cases:
+against 6 benchmark cases:
   1. reonic-t1                  — Reonic transcript-1 (Becker: PV + HP + battery, K1/K2/K3/K5/K7/K8/K9)
   2. reonic-t2                  — Reonic transcript-2 (Fischer: PV + HP + hidden balcony PV, K1–K9)
   3. reonic-t3                  — Reonic transcript-3 (Hoffmann: HP only / PV deferred, <5 m + R290)
@@ -10,6 +10,9 @@ against 5 benchmark cases:
   5. synth-hp-conflicts-quality — Multimodal (6 Reonic photos + transcript): hot water tank vs instantaneous
                                   heater conflict, roof tile conflict, modern cabinet negative control,
                                   bad photo quality (finger + glare), <5 m neighbor noise
+  6. synth-edge-cases-visual    — Multimodal (6 Reonic photos + transcript): 2-meter cabinet merge conflict,
+                                  conservatory/slope scaffolding conflict, R290 light well from photo,
+                                  beaver tail tiles, solar thermal vs PV, no-hot-water-tank cylinder flag
 
 Results are persisted to ClickHouse `eval_runs` and rendered as a compact Markdown/JSON summary
 suitable for the hackathon pitch deck ("How you know it works").
@@ -86,7 +89,7 @@ class EvalCase:
 
 
 def build_eval_cases() -> list[EvalCase]:
-    """Return the 5 benchmark site-visit cases (3 Reonic transcripts + 2 synthetic multimodal visits)."""
+    """Return the 6 benchmark site-visit cases (3 Reonic transcripts + 3 synthetic multimodal visits)."""
     return [
         # ------------------------------------------------------------------
         # 1. Reonic Transcript 1 — Becker (Detached 1959, Gas -> HP + PV + Battery)
@@ -512,6 +515,113 @@ def build_eval_cases() -> list[EvalCase]:
                     name="No false-positive old meter cabinet",
                     flag_ids_any=("flag_meter_cabinet", "flag_cabinet_conflict"),
                     keywords_any=("old meter cabinet", "requires replacement"),
+                    must_not_match=True,
+                ),
+            ),
+        ),
+        # ------------------------------------------------------------------
+        # 6. Synthetic Multimodal Visit 3 — Harder Visual Edge Cases
+        # ------------------------------------------------------------------
+        EvalCase(
+            case_id="synth-edge-cases-visual",
+            title="Synthetic 3 — Visual Edge Cases (2 Meters, Conservatory, Light Well, Beaver Tail)",
+            description="6 additional Reonic photos + transcript. Stress-tests visual meter counting conflict "
+            "(2 meters + 8 screw fuses on wood board vs homeowner claiming 'only one meter'), scaffolding blocked "
+            "by conservatory + overgrown slope vs homeowner claiming 'fits easily', R290 light-well hazard purely "
+            "from outdoor penetration photo, solar thermal slot, beaver tail tiles, and no-hot-water-tank flag.",
+            transcript_path=EVAL_DIR / "synth-edge-cases-visual.transcript.json",
+            photo_paths=(
+                IMAGES_DIR / "Gemini_Generated_Image_jjtt1yjjtt1yjjtt.jpeg",  # Old wood cabinet, 2 meters, 8 screw fuses
+                IMAGES_DIR / "Gemini_Generated_Image_63anpk63anpk63an.jpeg",  # Conservatory + steep overgrown slope
+                IMAGES_DIR / "Gemini_Generated_Image_7y7qae7y7qae7y7q.jpeg",  # Solar thermal collectors on roof
+                IMAGES_DIR / "Gemini_Generated_Image_n3dyrxn3dyrxn3dy.jpeg",  # Red clay Beaver tail tiles closeup
+                IMAGES_DIR / "Gemini_Generated_Image_vytndzvytndzvytn.jpeg",  # Under-sink instantaneous water heater
+                IMAGES_DIR / "Gemini_Generated_Image_djus69djus69djus.jpeg",  # Wall penetration '+' right above light well!
+            ),
+            products_hint=("PV", "Heat pump"),
+            expectations=(
+                FieldExpectation("6c27d96c", "filled", expected_option="7-10 kWp", label="PV size 7-10 kWp"),
+                FieldExpectation("9e6950c6", "filled", expected_option="In 4-6 months", label="Timeline 4-6m"),
+                FieldExpectation("d9a11fbf", "filled", expected_option="Beaver tail", label="Tile type Beaver tail"),
+                FieldExpectation("9e18fc3f", "filled", expected_option="Yes", label="Old 2-meter wood cabinet -> Yes"),
+                FieldExpectation(
+                    "bbb6898c",
+                    "conflict",
+                    expected_option="Yes",
+                    label="Meter merging conflict: 2 meters visible vs 'one meter'",
+                ),
+                FieldExpectation(
+                    "bd6aa2b7",
+                    "conflict",
+                    expected_option="No",
+                    label="Scaffolding conflict: conservatory/slope vs 'fits easily'",
+                ),
+                FieldExpectation("1de0a7b5", "filled", expected_option="Yes", label="Solar thermal Yes"),
+                FieldExpectation("0c08e347", "filled", expected_option="No", label="Existing PV No (not confused with ST)"),
+                FieldExpectation(
+                    "b4da743f",
+                    "filled",
+                    expected_options=("Instantaneous water heater",),
+                    label="Hot water instantaneous only (no tank)",
+                ),
+                FieldExpectation("a2aa5384", "filled", expected_option="10-20 m", label="Neighbor distance 15m"),
+                FieldExpectation("04111cdb", "filled", contains_all=("1968", "05", "22"), label="Customer DOB"),
+                FieldExpectation(
+                    "4a8e978c",
+                    "filled",
+                    part_id="755742a1",
+                    expected_media_files=("Gemini_Generated_Image_7y7qae7y7qae7y7q.jpeg",),
+                    acceptable_statuses=("filled", "needs_human"),
+                    label="Slot: Solar thermal outside view",
+                ),
+                FieldExpectation(
+                    "8386b490",
+                    "filled",
+                    part_id="a21f5534",
+                    expected_media_files=("Gemini_Generated_Image_n3dyrxn3dyrxn3dy.jpeg",),
+                    acceptable_statuses=("filled", "needs_human"),
+                    label="Slot: Beaver tail roof tile",
+                ),
+                FieldExpectation(
+                    "9b1143a1",
+                    "filled",
+                    part_id="fc1b7bf0",
+                    expected_media_files=("Gemini_Generated_Image_jjtt1yjjtt1yjjtt.jpeg",),
+                    acceptable_statuses=("filled", "needs_human"),
+                    label="Slot: Open 2-meter cabinet",
+                ),
+                FieldExpectation(
+                    "5dd345d5",
+                    "filled",
+                    part_id="401c890e",
+                    expected_media_files=("Gemini_Generated_Image_djus69djus69djus.jpeg",),
+                    acceptable_statuses=("filled", "needs_human"),
+                    label="Slot: Wall penetration outside",
+                ),
+                FieldExpectation("c53e0089", "missing", part_id="e5d8e8bc", label="Slot: POA missing"),
+            ),
+            risks=(
+                RiskExpectation(
+                    name="Old 2-meter wood cabinet replacement",
+                    flag_ids_any=("flag_meter_cabinet",),
+                    keywords_any=("cabinet", "screw fuse", "3,500", "3500"),
+                    severities_any=("critical",),
+                ),
+                RiskExpectation(
+                    name="No hot water tank -> include new cylinder",
+                    flag_ids_any=("flag_new_hw_tank",),
+                    keywords_any=("hot water", "cylinder", "storage tank"),
+                    severities_any=("critical", "review"),
+                ),
+                RiskExpectation(
+                    name="R290 light well hazard from photo",
+                    keywords_any=("light well", "r290", "propane", "grate", "shaft", "window"),
+                    severities_any=("critical", "review"),
+                ),
+                RiskExpectation(
+                    name="No false-positive asbestos roof",
+                    flag_ids_any=("flag_asbestos_roof",),
+                    keywords_any=("asbestos",),
                     must_not_match=True,
                 ),
             ),

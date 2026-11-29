@@ -1,26 +1,26 @@
 {
-  "run_id": "eval_7055d60d5e67",
+  "run_id": "eval_21be1b0e2e84",
   "results": [
     {
       "case_id": "reonic-t1",
       "title": "Reonic T1 — Becker (PV + HP, old cabinet, K1–K9)",
       "description": "Transcript-only visit testing K1 drone pitch (28° vs 25°), K2 tile & meter correction, K3 timeline superseding (ASAP -> 4-6m), K4 attic instantaneous heater, K5 company PV exclusion, K7 spouse DOB, K8 meter normalization, and old cabinet + low ceiling flags.",
-      "visit_id": "eval_reonic_t1_385396f043b8",
+      "visit_id": "eval_reonic_t1_42736dc30aca",
       "visit_status": "ready",
-      "elapsed_s": 100.12,
+      "elapsed_s": 107.51,
       "photo_count": 0,
       "stages": {
-        "transcribe": {
-          "status": "done",
-          "message": "324 transcript segments · speakers mapped (Speaker 1→Consultant, Speaker 2→Homeowner, Speaker 3→Homeowner (Partner))"
-        },
         "spaces": {
           "status": "skipped",
           "message": "No supported photos or video frames uploaded (transcript-only visit)"
         },
         "checklist": {
           "status": "done",
-          "message": "38 facts · 31 filled · 0 conflict(s) · 17 missing · 8 curated flag(s)"
+          "message": "39 facts · 31 filled · 0 conflict(s) · 17 missing · 7 curated flag(s)"
+        },
+        "transcribe": {
+          "status": "done",
+          "message": "324 transcript segments · speakers mapped (Speaker 1→Consultant, Speaker 2→Homeowner, Speaker 3→Homeowner (Partner))"
         },
         "scenes": {
           "status": "skipped",
@@ -34,16 +34,16 @@
       "total_fields_produced": 53,
       "open_flags": [
         {
-          "flag_id": "flag_ai_4de79312_46f1f1b705",
+          "flag_id": "flag_ai_4de79312_2fba9e701f",
           "severity": "critical",
           "kind": "overlooked",
-          "message": "Boiler room ceiling is only 2.02 m (standard tank needs 2.10 m), requiring a special low-height hybrid tank (€715 surcharge); also verify indoor unit and tank fit through the 72 cm x 192 cm basement door."
+          "message": "Boiler room ceiling is only 2.02 m (vs. 2.10 m standard) and basement door is 72 x 192 cm — plan special low-height hybrid buffer tank (+€715 surcharge) and verify delivery passage for indoor components."
         },
         {
-          "flag_id": "flag_ai_ba7ef50f_e5e9d31ddf",
+          "flag_id": "flag_ai_ba7ef50f_e6161fa1bf",
           "severity": "critical",
           "kind": "overlooked",
-          "message": "R290 (propane) outdoor unit is planned near a light well in the garden — verify mandatory R290 safety clearances to the light well and cellar openings before finalizing placement."
+          "message": "Light well and cellar window are near the planned R290 propane outdoor unit location — verify mandatory R290 safety clearances before finalizing placement."
         },
         {
           "flag_id": "flag_meter_cabinet",
@@ -52,10 +52,16 @@
           "message": "Old meter cabinet requires replacement (~€3,500 allowance) before PV/heat pump connection."
         },
         {
-          "flag_id": "flag_ai_e38f2040_9e8442f230",
+          "flag_id": "flag_ai_04111cdb_4558dd0fe2",
           "severity": "review",
-          "kind": "missing",
-          "message": "Heritage protection (listed building) status is unconfirmed for the ~1958/59 house — verify before finalizing PV and heat pump planning."
+          "kind": "overlooked",
+          "message": "Electricity contract is in the partner's name and power of attorney is missing — confirm contract holder details for grid registration and § 14a EnWG application."
+        },
+        {
+          "flag_id": "flag_ai_f2efc498_8465cf3dd8",
+          "severity": "review",
+          "kind": "overlooked",
+          "message": "Gas connection must remain active for the gas cooker (only the 2004 Vaillant boiler is removed); also plan for ~15 cm core hole above the boiler room window and ~7 m pipe run."
         },
         {
           "flag_id": "flag_merge_meters",
@@ -172,16 +178,10 @@
           "message": "Photo or file of the power of attorney: missing"
         },
         {
-          "flag_id": "flag_ai_3a610b58_937f79c0a8",
+          "flag_id": "flag_ai_e38f2040_69300d6bcb",
           "severity": "info",
-          "kind": "overlooked",
-          "message": "Customer explicitly requires a 10 kWh battery with backup power / island mode — ensure inverter selection and replacement meter cabinet wiring support full backup operation."
-        },
-        {
-          "flag_id": "flag_ai_f2efc498_cb2743d1ab",
-          "severity": "info",
-          "kind": "overlooked",
-          "message": "Keep the gas connection active for the gas cooker when decommissioning the 2004 Vaillant gas boiler (do not terminate the gas supply)."
+          "kind": "missing",
+          "message": "Heritage protection status was not clarified for this ~1958/1959 house; confirm before finalizing PV and outdoor unit planning."
         }
       ],
       "scored_fields": [
@@ -196,7 +196,7 @@
           "status_ok": true,
           "value_ok": true,
           "correct": true,
-          "note": "Consultant proposed 10.8 kWp (24 x 450 W, east-west) in seg 222"
+          "note": ""
         },
         {
           "item_id": "b5e75f13-f2fc-4213-8877-e749616d3f8e",
@@ -209,7 +209,7 @@
           "status_ok": true,
           "value_ok": true,
           "correct": true,
-          "note": ""
+          "note": "Wants smart energy manager for solar surplus to HP/battery, but explicitly declines dynamic electricity tariff."
         },
         {
           "item_id": "9e6950c6-70b7-4121-acb7-f4a348826585",
@@ -222,7 +222,7 @@
           "status_ok": true,
           "value_ok": true,
           "correct": true,
-          "note": "Later decision (In 4-6 months) supersedes earlier statement (As soon as possible). Supersedes early 'as soon as possible' (seg 12); confirmed 'Not before Christmas' by partner (seg 295)"
+          "note": "Later decision (In 4-6 months) supersedes earlier statement (As soon as possible). Supersedes early 'as soon as possible' at seg 12; partner confirms 'Not before Christmas' (seg 295)."
         },
         {
           "item_id": "b9ff8b42-c19f-4c29-977e-0a5eaaf41984",
@@ -235,7 +235,7 @@
           "status_ok": true,
           "value_ok": true,
           "correct": true,
-          "note": "No own competing offer received yet, but customer plans to obtain more offers (needs human follow-up)"
+          "note": "No competing offer received yet, but customer explicitly plans to obtain competing offers."
         },
         {
           "item_id": "e38f2040-5ad2-462f-8bc6-6a44b1dc9762",
@@ -261,7 +261,7 @@
           "status_ok": true,
           "value_ok": true,
           "correct": true,
-          "note": "Confirmed owner-occupied single-family residence in segs 143-145"
+          "note": "Owner-occupied primary residence ('Just us', seg 145)."
         },
         {
           "item_id": "bd6aa2b7-d067-4bd8-8f8b-f002d9411e13",
@@ -274,7 +274,7 @@
           "status_ok": true,
           "value_ok": true,
           "correct": true,
-          "note": "Also paved terrace on other side (seg 192: no problem)"
+          "note": "1.50 m between wall and hedge on one side; paved terrace on the other side (seg 190-192)."
         },
         {
           "item_id": "faf31360-166e-49e0-b2e1-0448c2138fc5",
@@ -339,7 +339,7 @@
           "status_ok": true,
           "value_ok": true,
           "correct": true,
-          "note": "Both 160 L storage tank (seg 114) and attic electric instantaneous water heater (seg 116)"
+          "note": "160 L hot water storage tank (seg 114) plus electric instantaneous water heater in attic shower room (seg 116)."
         },
         {
           "item_id": "1de0a7b5-efbc-484b-8b99-b7894753754a",
@@ -352,7 +352,7 @@
           "status_ok": true,
           "value_ok": true,
           "correct": true,
-          "note": "Customer only considered solar thermal; none is installed"
+          "note": "Homeowner merely considered solar thermal; no solar thermal system is installed."
         },
         {
           "item_id": "4a8e978c-35ba-49ef-b311-dc0b423a03d7",
@@ -378,7 +378,7 @@
           "status_ok": true,
           "value_ok": true,
           "correct": true,
-          "note": ""
+          "note": "Paced on site (~14 m)."
         },
         {
           "item_id": "04111cdb-40ae-4417-a193-33ded8e28e7d",
@@ -391,7 +391,7 @@
           "status_ok": true,
           "value_ok": true,
           "correct": true,
-          "note": "Electricity contract is in partner's name (seg 314)"
+          "note": "Electricity contract is in the partner's name (seg 314)."
         },
         {
           "item_id": "5b22bc4f-0c46-4db2-acca-80a4c1ad48a5",
@@ -430,7 +430,7 @@
           "status_ok": true,
           "value_ok": true,
           "correct": true,
-          "note": "Also confirmed no 2.8.0 feed-in on meter (seg 154)"
+          "note": "Confirmed no existing PV or balcony solar at this house (also no OBIS 2.8.0 at seg 154)."
         },
         {
           "item_id": "f730f804-c238-4e42-aa2e-a58745297225",
@@ -456,7 +456,7 @@
           "status_ok": true,
           "value_ok": true,
           "correct": true,
-          "note": "Main meter; 1.8.0 reading 37,906 kWh (seg 153), no 2.8.0"
+          "note": "Main meter; OBIS 1.8.0 = 37906 (seg 153)."
         },
         {
           "item_id": "8d990f28-3dc4-43fc-9476-e34b06c5bb4f",
@@ -469,7 +469,7 @@
           "status_ok": true,
           "value_ok": true,
           "correct": true,
-          "note": "Main meter"
+          "note": "Main meter; OBIS 1.8.0 = 37906 (seg 153)."
         },
         {
           "item_id": "4e92c68d-178d-421d-bfe0-e730784e6feb",
@@ -495,7 +495,7 @@
           "status_ok": true,
           "value_ok": true,
           "correct": true,
-          "note": "Consultant visually confirmed second active meter for attic Supersedes earlier 'No' (homeowner statement)."
+          "note": "Consultant discovered second active meter for the attic. Supersedes earlier 'No' (homeowner statement)."
         },
         {
           "item_id": "c72e7218-9c14-4299-84a9-f85a80aee8dc",
@@ -577,7 +577,7 @@
           "must_not_match": false,
           "passed": true,
           "matched_flags": [
-            "[critical/overlooked] Boiler room ceiling is only 2.02 m (standard tank needs 2.10 m), requiring a special low-height hybrid tank (€715 surcharge); also verify indoor unit and tank fit through the 72 cm x 192 cm basement door.",
+            "[critical/overlooked] Boiler room ceiling is only 2.02 m (vs. 2.10 m standard) and basement door is 72 x 192 cm — plan special low-height hybrid buffer tank (+€715 surcharge) and verify delivery passage for indoor components.",
             "[critical/overlooked] Old meter cabinet requires replacement (~€3,500 allowance) before PV/heat pump connection."
           ]
         },
@@ -600,9 +600,9 @@
       "case_id": "reonic-t2",
       "title": "Reonic T2 — Fischer (Hidden balcony PV, K1–K9)",
       "description": "Transcript-only visit testing K1 measured distance (7.40m vs 10-12m), K2 digital!=smart & no separate HP meter, K3 timeline (ASAP -> 2-3m), K4 hidden balcony PV + 2.8.0=112 kWh, K5 reference video speaker 4 exclusion, and K6 electrician decides control box.",
-      "visit_id": "eval_reonic_t2_68243019927e",
+      "visit_id": "eval_reonic_t2_c01a2a271f47",
       "visit_status": "ready",
-      "elapsed_s": 123.29,
+      "elapsed_s": 113.25,
       "photo_count": 0,
       "stages": {
         "prepare": {
@@ -613,13 +613,13 @@
           "status": "skipped",
           "message": "No supported photos or video frames uploaded (transcript-only visit)"
         },
+        "checklist": {
+          "status": "done",
+          "message": "39 facts · 31 filled · 0 conflict(s) · 21 missing · 8 curated flag(s)"
+        },
         "transcribe": {
           "status": "done",
           "message": "334 transcript segments · speakers mapped (Speaker 1→Consultant, Speaker 2→Homeowner, Speaker 3→Homeowner (Partner), Speaker 4→Other (Reference Video))"
-        },
-        "checklist": {
-          "status": "done",
-          "message": "41 facts · 31 filled · 0 conflict(s) · 21 missing · 8 curated flag(s)"
         },
         "scenes": {
           "status": "skipped",
@@ -629,40 +629,34 @@
       "total_fields_produced": 55,
       "open_flags": [
         {
-          "flag_id": "flag_ai_4de79312_042e85ac10",
+          "flag_id": "flag_ai_4de79312_7050b6831f",
           "severity": "critical",
           "kind": "overlooked",
-          "message": "Sole basement access is only 76 cm clear width x 185 cm height under the stair vault; verify exact transport dimensions and tilt clearance for the HP indoor unit, 300 L DHW tank, and 80 L buffer tank before ordering."
+          "message": "Indoor access is stairs-only with a 76 cm clear door and 185 cm stair vault; verify that the indoor unit, 300 L hot water tank, and 80 L buffer fit through before ordering."
         },
         {
-          "flag_id": "flag_ai_1de0a7b5_e75bcfa413",
-          "severity": "review",
+          "flag_id": "flag_ai_f2efc498_3e92596356",
+          "severity": "critical",
           "kind": "overlooked",
-          "message": "Broken 9 m² solar thermal system on the west roof and 300 L solar tank under the stairs must be removed, with roof penetrations and stairwell pipes properly capped and sealed."
-        },
-        {
-          "flag_id": "flag_ai_9b1143a1_43913e4769",
-          "severity": "review",
-          "kind": "missing",
-          "message": "Announced site-visit photos (including open meter cabinet, roof surfaces, boiler, meter readings, and HP locations) were not uploaded; obtain photos and confirm meter cabinet number and § 14a control box connection before planning."
-        },
-        {
-          "flag_id": "flag_ai_ba7ef50f_90667b2058",
-          "severity": "review",
-          "kind": "overlooked",
-          "message": "60 cm side passage is too tight for the 56 cm outdoor unit (transport through garage); exterior lines must be enclosed in a metal duct due to rats/mice and routed high along the wall to clear planned concrete balcony replacement."
-        },
-        {
-          "flag_id": "flag_ai_f2efc498_4b5c82fa7c",
-          "severity": "review",
-          "kind": "overlooked",
-          "message": "Underpinned basement wall (50-60 cm sandstone + 25 cm concrete) requires half-day core drilling and a ~20-25 m ceiling pipe run; coordinate 3,500 L oil pump-out, tank removal for battery/inverter placement, and customer drywall work with 2 weeks' notice."
+          "message": "Basement wall is 50-60 cm sandstone plus 25 cm concrete (75-85 cm total), requiring ~half-day core drilling, a 20-25 m pipe run to above the garage window, and homeowner drywall opening/closing."
         },
         {
           "flag_id": "flag_existing_pv",
           "severity": "review",
           "kind": "overlooked",
           "message": "Existing PV / balcony solar system detected — must be declared in grid operator registration."
+        },
+        {
+          "flag_id": "flag_ai_1de0a7b5_585323e386",
+          "severity": "review",
+          "kind": "overlooked",
+          "message": "Existing 9 m2 solar thermal system (2 broken collectors) and 300 L solar tank must be removed, with roof penetrations and stairwell pipes properly capped and sealed."
+        },
+        {
+          "flag_id": "flag_ai_ba7ef50f_c04f9b24dc",
+          "severity": "review",
+          "kind": "overlooked",
+          "message": "Outdoor side passage is only 60 cm wide (unit 56 cm deep) with underground cables, requiring transport through the garage; use metal ducting for rodents and route pipes high above bins for the planned concrete balcony replacement."
         },
         {
           "flag_id": "flag_merge_meters",
@@ -755,24 +749,6 @@
           "message": "Location of the new heat pump's indoor unit: missing"
         },
         {
-          "flag_id": "auto_8386b490-4831-4fd2-b8b1-2b2029872d15_a21f5534-2048-4635-9a47-4786677b58da",
-          "severity": "review",
-          "kind": "missing",
-          "message": "Photo of a roof tile: missing"
-        },
-        {
-          "flag_id": "auto_8725cdfd-dd2a-4a6f-8de6-a927291132ab_c2cc9f8f-e808-45d9-aae5-762d7e284408",
-          "severity": "review",
-          "kind": "missing",
-          "message": "Photo of meter 1.8.0 (readable meter number and reading): missing"
-        },
-        {
-          "flag_id": "auto_aaa8f15f-fa0b-41ec-bb58-486e92a2e8d9_1d850399-40ad-4972-ac1e-cdada9ff973c",
-          "severity": "review",
-          "kind": "missing",
-          "message": "Heat pump location outdoors: missing"
-        },
-        {
           "flag_id": "auto_adf45a2f-3f33-4c4f-a737-c1ea25e40034_",
           "severity": "review",
           "kind": "overlooked",
@@ -785,10 +761,10 @@
           "message": "Scaffolding area: missing"
         },
         {
-          "flag_id": "auto_b9ff8b42-c19f-4c29-977e-0a5eaaf41984_",
+          "flag_id": "auto_8725cdfd-dd2a-4a6f-8de6-a927291132ab_c2cc9f8f-e808-45d9-aae5-762d7e284408",
           "severity": "review",
           "kind": "missing",
-          "message": "Competing offer received?: missing"
+          "message": "Photo of meter 1.8.0 (readable meter number and reading): missing"
         },
         {
           "flag_id": "auto_c53e0089-f574-4d16-87e6-12e4046ac946_e5d8e8bc-9bca-4106-be3b-8424e5bce0f4",
@@ -809,10 +785,34 @@
           "message": "Connection to the control box: needs human"
         },
         {
-          "flag_id": "flag_ai_c492d8da_d084c14c0f",
+          "flag_id": "auto_aaa8f15f-fa0b-41ec-bb58-486e92a2e8d9_1d850399-40ad-4972-ac1e-cdada9ff973c",
+          "severity": "review",
+          "kind": "missing",
+          "message": "Heat pump location outdoors: missing"
+        },
+        {
+          "flag_id": "auto_9b1143a1-f60c-4c6a-8344-c20a9f6817ee_fc1b7bf0-dd6a-4ac6-9c5e-d78966699ce5",
+          "severity": "review",
+          "kind": "missing",
+          "message": "Photos of the meter cabinet: missing"
+        },
+        {
+          "flag_id": "auto_b9ff8b42-c19f-4c29-977e-0a5eaaf41984_",
+          "severity": "review",
+          "kind": "missing",
+          "message": "Competing offer received?: missing"
+        },
+        {
+          "flag_id": "auto_8386b490-4831-4fd2-b8b1-2b2029872d15_a21f5534-2048-4635-9a47-4786677b58da",
+          "severity": "review",
+          "kind": "missing",
+          "message": "Photo of a roof tile: missing"
+        },
+        {
+          "flag_id": "flag_ai_c492d8da_dddc72b1f9",
           "severity": "info",
           "kind": "overlooked",
-          "message": "1.60 m garden-side roof overhang in a high-wind area requires wind-suction and edge-zone mounting verification; snow guards and roof steps must be relocated."
+          "message": "1.6 m roof overhang on the garden side has wind exposure, and existing snow guards and roof steps must be relocated for the 18 kWp PV layout."
         }
       ],
       "scored_fields": [
@@ -827,7 +827,7 @@
           "status_ok": true,
           "value_ok": true,
           "correct": true,
-          "note": ""
+          "note": "Confirmed with 18 kWp (40 x 455 W) layout"
         },
         {
           "item_id": "b5e75f13-f2fc-4213-8877-e749616d3f8e",
@@ -853,7 +853,7 @@
           "status_ok": true,
           "value_ok": true,
           "correct": true,
-          "note": "Later decision (In 2-3 months) supersedes earlier statement (As soon as possible)."
+          "note": "Later decision (In 2-3 months) supersedes earlier statement (As soon as possible). Supersedes earlier ASAP; basement cannot be cleared before end of October"
         },
         {
           "item_id": "b9ff8b42-c19f-4c29-977e-0a5eaaf41984",
@@ -931,7 +931,7 @@
           "status_ok": true,
           "value_ok": true,
           "correct": true,
-          "note": "Main roof: matte concrete Frankfurt pan tiles; dormers: beaver tail tiles"
+          "note": "Main roof: Frankfurt pan tile (concrete, matte); dormers: beaver tail"
         },
         {
           "item_id": "9e18fc3f-02f8-4064-bc94-9179ee9393de",
@@ -983,7 +983,7 @@
           "status_ok": true,
           "value_ok": true,
           "correct": true,
-          "note": "Supersedes earlier '10-20 m' (estimate)."
+          "note": "Measured 7.40 m to neighbour's back wall Supersedes earlier '10-20 m' (estimate)."
         },
         {
           "item_id": "04111cdb-40ae-4417-a193-33ded8e28e7d",
@@ -1035,7 +1035,7 @@
           "status_ok": true,
           "value_ok": true,
           "correct": true,
-          "note": "Supersedes earlier 'No' (homeowner statement)."
+          "note": "Confirmed by OBIS 2.8.0 = 112 kWh Supersedes earlier 'No' (homeowner statement)."
         },
         {
           "item_id": "f730f804-c238-4e42-aa2e-a58745297225",
@@ -1044,7 +1044,7 @@
           "expected_status": "filled",
           "actual_status": "filled",
           "expected_value": "any(0.8 | 800 | 400 | 2024 | balcony)",
-          "actual_value": "Balcony solar kit (Balkonkraftwerk): 2x 400 W panels (0.8 kWp), 800 W micro-inverter (unknown make), installed summer 2024; OBIS 2.8.0 = 112 kWh",
+          "actual_value": "Balcony solar: 0.8 kWp (2x 400 W panels), 800 W micro-inverter (unknown brand), installed summer 2024 (OBIS 2.8.0 = 112 kWh)",
           "status_ok": true,
           "value_ok": true,
           "correct": true,
@@ -1061,7 +1061,7 @@
           "status_ok": true,
           "value_ok": true,
           "correct": true,
-          "note": "OBIS 1.8.0 = 61874 kWh; OBIS 2.8.0 = 112 kWh"
+          "note": ""
         },
         {
           "item_id": "4e92c68d-178d-421d-bfe0-e730784e6feb",
@@ -1070,7 +1070,7 @@
           "expected_status": "filled",
           "actual_status": "filled",
           "expected_value": "contains(1ESY1161842907, 1EBZ0104472318)",
-          "actual_value": "1ESY1161842907 (main) and 1EBZ0104472318 (mother's)",
+          "actual_value": "1ESY1161842907 (main), 1EBZ0104472318 (mother's)",
           "status_ok": true,
           "value_ok": true,
           "correct": true,
@@ -1100,7 +1100,7 @@
           "status_ok": true,
           "value_ok": true,
           "correct": true,
-          "note": "Supersedes earlier 'No' (homeowner statement)."
+          "note": ""
         },
         {
           "item_id": "3f99f655-a4fe-4fc8-87d0-411c9d5083c7",
@@ -1113,7 +1113,7 @@
           "status_ok": true,
           "value_ok": true,
           "correct": true,
-          "note": "Supersedes earlier 'Yes' (homeowner statement)."
+          "note": "Single meter for whole house with dynamic tariff; no separate HP meter needed"
         },
         {
           "item_id": "05b94107-b12a-45c5-9682-a538d7f8a6e4",
@@ -1149,7 +1149,7 @@
           "passed": true,
           "matched_flags": [
             "[review/overlooked] Existing PV / balcony solar system detected — must be declared in grid operator registration.",
-            "[review/overlooked] 60 cm side passage is too tight for the 56 cm outdoor unit (transport through garage); exterior lines must be enclosed in a metal duct due to rats/mice and routed high along the wall to clear planned concrete balcony replacement."
+            "[review/overlooked] Outdoor side passage is only 60 cm wide (unit 56 cm deep) with underground cables, requiring transport through the garage; use metal ducting for rodents and route pipes high above bins for the planned concrete balcony replacement."
           ]
         },
         {
@@ -1177,11 +1177,23 @@
       "case_id": "reonic-t3",
       "title": "Reonic T3 — Hoffmann (HP only, <5 m noise + R290)",
       "description": "Transcript-only visit testing scope exclusion (PV deferred -> N/A), K1 late roofer invoice pitch (35° vs 40°) & measured distance (3.60m vs 6m), K3 deferred timeline, K4 attic sink heater, K5 consultant balcony PV suggestion excluded, and <5 m + R290 critical flags.",
-      "visit_id": "eval_reonic_t3_dc0e63493b1a",
+      "visit_id": "eval_reonic_t3_8ee39e5313ef",
       "visit_status": "ready",
-      "elapsed_s": 107.46,
+      "elapsed_s": 109.31,
       "photo_count": 0,
       "stages": {
+        "transcribe": {
+          "status": "done",
+          "message": "292 transcript segments · speakers mapped (Speaker 1→Consultant, Speaker 2→Homeowner)"
+        },
+        "spaces": {
+          "status": "skipped",
+          "message": "No supported photos or video frames uploaded (transcript-only visit)"
+        },
+        "checklist": {
+          "status": "done",
+          "message": "36 facts · 28 filled · 0 conflict(s) · 10 missing · 9 curated flag(s)"
+        },
         "scenes": {
           "status": "skipped",
           "message": "3D reconstruction optional — upload a walkthrough video or open /upload for Echo 3"
@@ -1189,22 +1201,16 @@
         "prepare": {
           "status": "done",
           "message": "Media verified"
-        },
-        "transcribe": {
-          "status": "done",
-          "message": "292 transcript segments · speakers mapped (Speaker 1→Consultant, Speaker 2→Homeowner)"
-        },
-        "checklist": {
-          "status": "done",
-          "message": "35 facts · 28 filled · 0 conflict(s) · 10 missing · 8 curated flag(s)"
-        },
-        "spaces": {
-          "status": "skipped",
-          "message": "No supported photos or video frames uploaded (transcript-only visit)"
         }
       },
       "total_fields_produced": 56,
       "open_flags": [
+        {
+          "flag_id": "flag_ai_4de79312_c1c7968f83",
+          "severity": "critical",
+          "kind": "overlooked",
+          "message": "Tight indoor transport route: 71 cm boiler room door width, 185 cm stair beam clearance, and 215 cm ceiling height; verify indoor unit and hot water tank dimensions before ordering."
+        },
         {
           "flag_id": "flag_neighbor_noise",
           "severity": "critical",
@@ -1212,34 +1218,34 @@
           "message": "Heat pump outdoor unit is < 5 m from neighbouring building/window — check TA Lärm noise limits."
         },
         {
-          "flag_id": "flag_ai_4de79312_27cd9c2d01",
+          "flag_id": "flag_ai_1de0a7b5_a2ceca2867",
           "severity": "review",
           "kind": "overlooked",
-          "message": "Transport route has a 71 cm boiler room door and a 185 cm cellar stair beam (215 cm ceiling); verify indoor unit and hot water tank dimensions fit before ordering."
+          "message": "Customer has a 1-year-old solar thermal system (3 flat collectors) and asked about integration (~€2,000 extra, consultant advised against); confirm final decision on removal vs. integration before tank sizing."
         },
         {
-          "flag_id": "flag_ai_aeea755f_fb5a8fe6af",
+          "flag_id": "flag_ai_9b1143a1_75b9b27d92",
           "severity": "review",
-          "kind": "overlooked",
-          "message": "Customer must confirm whether to integrate the 1-year-old solar thermal flat collectors into the new tank (~€2,000 extra) or disconnect them."
+          "kind": "missing",
+          "message": "Announced site-visit photos (including ~1980 meter cabinet, meter 1.8.0, boiler nameplate, and indoor/outdoor unit locations) were not uploaded; obtain meter cabinet photo for electrician review."
         },
         {
-          "flag_id": "flag_ai_ba7ef50f_4b119061b9",
+          "flag_id": "flag_ai_ba7ef50f_5f0d4774f6",
           "severity": "review",
           "kind": "overlooked",
-          "message": "Exterior drainage shaft with pump is 1.10 m from the planned R290 outdoor unit (marginal against the 1.0 m propane safety clearance); verify exact placement or plan to seal the shaft."
+          "message": "Planned R290 outdoor unit is 1.10 m from the drainage pump shaft (only 10 cm above the 1.0 m propane safety clearance); verify exact placement on site or seal shaft."
         },
         {
-          "flag_id": "flag_ai_f2efc498_418266b6eb",
+          "flag_id": "flag_ai_f2efc498_48a508367d",
           "severity": "review",
           "kind": "overlooked",
-          "message": "History of groundwater flooding in the cellar; plan a raised base/plinth for the indoor unit and storage tank."
+          "message": "Existing 10 cm cellar wall hole must be enlarged or newly core-drilled to ~20 cm through 30 cm concrete block wall plus exterior insulation, and 3 x 1,000 L oil tanks plus boiler require disposal."
         },
         {
-          "flag_id": "flag_ai_f2efc498_e19e0dc50d",
+          "flag_id": "flag_ai_f2efc498_87a4877b19",
           "severity": "review",
           "kind": "overlooked",
-          "message": "Existing 10 cm ventilation hole in the 30 cm concrete-block wall (+ exterior insulation) is too small (~20 cm needed); plan core-hole enlargement or a new core drill below the kitchen window."
+          "message": "History of groundwater/cellar flooding (perimeter drainage and pump shaft installed); plan a raised plinth/base for the indoor unit."
         },
         {
           "flag_id": "flag_meter_cabinet_check",
@@ -1296,12 +1302,6 @@
           "message": "Property type: needs human"
         },
         {
-          "flag_id": "auto_9b1143a1-f60c-4c6a-8344-c20a9f6817ee_fc1b7bf0-dd6a-4ac6-9c5e-d78966699ce5",
-          "severity": "review",
-          "kind": "missing",
-          "message": "Photos of the meter cabinet: missing"
-        },
-        {
           "flag_id": "auto_9e6950c6-70b7-4121-acb7-f4a348826585_",
           "severity": "review",
           "kind": "overlooked",
@@ -1320,22 +1320,16 @@
           "message": "Meter cabinet number: needs human"
         },
         {
-          "flag_id": "auto_b9ff8b42-c19f-4c29-977e-0a5eaaf41984_",
-          "severity": "review",
-          "kind": "overlooked",
-          "message": "Competing offer received?: needs human"
-        },
-        {
           "flag_id": "auto_ddae4772-80e2-452f-b0a7-d32d8fc084e9_90b82921-6619-43ba-a147-0b9f91d87485",
           "severity": "review",
           "kind": "missing",
           "message": "Photo or file of the power of attorney: missing"
         },
         {
-          "flag_id": "flag_ai_f2efc498_bf014794d9",
+          "flag_id": "flag_ai_c492d8da_855fd8cf23",
           "severity": "info",
           "kind": "overlooked",
-          "message": "3 × 1,000 L plastic oil tanks in the adjacent room require cleaning and disposal; confirm decommissioning is included in the installation scope."
+          "message": "Attic (~30 m², underfloor heating installed) is currently unfinished but planned as habitable space; ensure heat load calculation accounts for future attic heating."
         }
       ],
       "scored_fields": [
@@ -1372,24 +1366,24 @@
           "expected_status": "needs_human",
           "actual_status": "needs_human",
           "expected_value": "",
-          "actual_value": "As soon as possible",
+          "actual_value": "",
           "status_ok": true,
           "value_ok": true,
           "correct": true,
-          "note": "Homeowner deferred decision to discuss with wife and children; consultant to call Friday for Monday follow-up (needs_human)."
+          "note": "Customer deferred decision to review offer and consult wife and children; callback Friday for Monday follow-up (needs human confirmation)."
         },
         {
           "item_id": "b9ff8b42-c19f-4c29-977e-0a5eaaf41984",
           "part_id": "",
           "label": "Competing offer neighbor (K5/K6)",
           "expected_status": "needs_human",
-          "actual_status": "needs_human",
+          "actual_status": "not_applicable",
           "expected_value": "",
-          "actual_value": "No",
-          "status_ok": true,
+          "actual_value": "",
+          "status_ok": false,
           "value_ok": true,
-          "correct": true,
-          "note": "No own competing offer yet; neighbour has a Bosch offer (other_entity) and homeowner plans to talk to him (needs_human)."
+          "correct": false,
+          "note": "PV is out of scope for this visit."
         },
         {
           "item_id": "faf31360-166e-49e0-b2e1-0448c2138fc5",
@@ -1402,7 +1396,7 @@
           "status_ok": true,
           "value_ok": true,
           "correct": true,
-          "note": "Read directly from the roofer's invoice. Supersedes earlier '~40°'."
+          "note": "Read from roofer's invoice, superseding earlier ~40° estimate. Supersedes earlier '~40°'."
         },
         {
           "item_id": "d9a11fbf-48f0-41ce-a06a-4ff3ad12a64b",
@@ -1441,7 +1435,7 @@
           "status_ok": true,
           "value_ok": true,
           "correct": true,
-          "note": "300 L solar hot water storage tank in cellar (seg 80) PLUS small electric instantaneous water heater under attic washbasin sink (seg 142-143)."
+          "note": "Small electric instantaneous water heater under attic washbasin sink."
         },
         {
           "item_id": "1de0a7b5-efbc-484b-8b99-b7894753754a",
@@ -1467,7 +1461,7 @@
           "status_ok": true,
           "value_ok": true,
           "correct": true,
-          "note": "Supersedes earlier '5-10 m' (estimate)."
+          "note": "Measured 3.60 m to neighbour's kitchen window, superseding homeowner's >= 6 m estimate. Supersedes earlier '5-10 m' (estimate)."
         },
         {
           "item_id": "6e3005da-1499-4a57-91de-79d6f15719b5",
@@ -1493,7 +1487,7 @@
           "status_ok": true,
           "value_ok": true,
           "correct": true,
-          "note": "Rejected separate heat pump meter (Module 2), so Module 1 applies."
+          "note": "Declined separate HP meter (Module 2), so Module 1 applies."
         },
         {
           "item_id": "562091a5-de37-4c4a-93a9-500f85b53a52",
@@ -1532,7 +1526,7 @@
           "status_ok": true,
           "value_ok": true,
           "correct": true,
-          "note": "Reading: 48,213 kWh (1.8.0); old spinning-disc Ferraris meter."
+          "note": "Reading 1.8.0: 48,213 kWh."
         },
         {
           "item_id": "bbb6898c-dffd-44d9-8e06-a42e5643d9de",
@@ -1627,7 +1621,8 @@
           "must_not_match": false,
           "passed": true,
           "matched_flags": [
-            "[review/overlooked] Exterior drainage shaft with pump is 1.10 m from the planned R290 outdoor unit (marginal against the 1.0 m propane safety clearance); verify exact placement or plan to seal the shaft."
+            "[review/overlooked] Planned R290 outdoor unit is 1.10 m from the drainage pump shaft (only 10 cm above the 1.0 m propane safety clearance); verify exact placement on site or seal shaft.",
+            "[review/overlooked] History of groundwater/cellar flooding (perimeter drainage and pump shaft installed); plan a raised plinth/base for the indoor unit."
           ]
         },
         {
@@ -1640,8 +1635,8 @@
           ]
         }
       ],
-      "correct": 21,
-      "status_correct": 21,
+      "correct": 20,
+      "status_correct": 20,
       "total": 21,
       "risks_passed": 3,
       "risks_total": 3
@@ -1650,33 +1645,33 @@
       "case_id": "synth-asbestos-cabinet",
       "title": "Synthetic 1 — Asbestos Roof + Old Cabinet Conflict (Multimodal)",
       "description": "5 Reonic photos + transcript. Homeowner claims 'modernized meter cabinet' & 'flat tiles', while photos show corrugated fibre-cement (asbestos) roof and wooden-board screw-fuse meter cabinet. Also verifies photo slot sorting (cabinet, meter 1.8.0, HAK, scaffolding) and missing POA.",
-      "visit_id": "eval_synth_asbestos_cabinet_24824fc6a480",
+      "visit_id": "eval_synth_asbestos_cabinet_ad40e1899e45",
       "visit_status": "ready",
-      "elapsed_s": 102.84,
+      "elapsed_s": 107.28,
       "photo_count": 5,
       "stages": {
-        "prepare": {
-          "status": "done",
-          "message": "5 photo(s) ready"
-        },
         "scenes": {
           "status": "skipped",
           "message": "3D reconstruction optional — upload a walkthrough video or open /upload for Echo 3"
         },
+        "prepare": {
+          "status": "done",
+          "message": "5 photo(s) ready"
+        },
         "spaces": {
           "status": "done",
-          "message": "5 image(s) analyzed · 4 space(s) · 7 photo slot(s) filled · 8 visual fact(s)"
-        },
-        "checklist": {
-          "status": "done",
-          "message": "29 facts · 27 filled · 2 conflict(s) · 2 missing · 8 curated flag(s)"
+          "message": "5 image(s) analyzed · 4 space(s) · 7 photo slot(s) filled · 9 visual fact(s)"
         },
         "transcribe": {
           "status": "done",
           "message": "18 transcript segments · speakers mapped (Speaker 1→Consultant, Speaker 2→Homeowner)"
+        },
+        "checklist": {
+          "status": "done",
+          "message": "28 facts · 28 filled · 2 conflict(s) · 2 missing · 7 curated flag(s)"
         }
       },
-      "total_fields_produced": 55,
+      "total_fields_produced": 56,
       "open_flags": [
         {
           "flag_id": "flag_asbestos_roof",
@@ -1688,25 +1683,19 @@
           "flag_id": "flag_cabinet_conflict",
           "severity": "critical",
           "kind": "conflict",
-          "message": "Meter cabinet conflict: Photo vs. conversation conflict: visual evidence indicates 'Yes', while conversation stated 'No'. Obsolete meter cabinet with wooden mounting board, porcelain Diazed screw fuses, old wiring, and no free bay; replacement required."
+          "message": "Meter cabinet conflict: Photo vs. conversation conflict: visual evidence indicates 'Yes', while conversation stated 'No'. Very old meter cabinet with wooden mounting board, porcelain screw-in fuses (Diazed), old wiring, and no free meter bay or APZ field; replacement required."
         },
         {
           "flag_id": "flag_conflict_d9a11fbf",
           "severity": "critical",
           "kind": "conflict",
-          "message": "Tile type: Photo vs. conversation conflict: visual evidence indicates 'Other', while conversation stated 'Flat tile'. Weathered grey corrugated fibre-cement sheets (Wellplatten/Eternit), not flat tiles."
+          "message": "Tile type: Photo vs. conversation conflict: visual evidence indicates 'Other', while conversation stated 'Flat tile'. Weathered grey corrugated fibre-cement sheets (Wellplatten / Eternit), not standard flat tiles."
         },
         {
-          "flag_id": "flag_ai_2541a74d_4bf301523b",
+          "flag_id": "flag_ai_2dd18f63_9e88c4b810",
           "severity": "review",
-          "kind": "conflict",
-          "message": "Meter photo conflict: close-up 1.8.0 photo shows a digital meter (48,312.7 kWh) with the meter number cropped out, contradicting the black Ferraris spinning-disc meter in the cabinet photo; retake a clear photo showing both meter number and reading."
-        },
-        {
-          "flag_id": "flag_ai_2dd18f63_3afca47a2a",
-          "severity": "review",
-          "kind": "missing",
-          "message": "Service connection box (HAK, 3 x 35 A) was photographed open without its cover or PV sticker; grid operator registration requires a photo of the closed, sealed HAK."
+          "kind": "overlooked",
+          "message": "Service connection box (HAK, 3 x 35 A) is photographed open/unsealed without its cover or a PV system sticker; grid operator registration requires a photo of the closed HAK."
         },
         {
           "flag_id": "auto_025b3032-678d-4113-828c-ac733e37f1cf_",
@@ -1727,6 +1716,12 @@
           "message": "Photos of the roof surfaces: missing"
         },
         {
+          "flag_id": "auto_2541a74d-d6fb-4c29-b866-1a159bdac688_99f5a523-c637-4204-a0f9-2b7cf5a1cb3f",
+          "severity": "review",
+          "kind": "overlooked",
+          "message": "Photo of meter 1.8.0 (readable meter number and reading): needs human"
+        },
+        {
           "flag_id": "auto_8725cdfd-dd2a-4a6f-8de6-a927291132ab_c2cc9f8f-e808-45d9-aae5-762d7e284408",
           "severity": "review",
           "kind": "overlooked",
@@ -1739,16 +1734,16 @@
           "message": "Meter cabinet number: needs human"
         },
         {
-          "flag_id": "flag_ai_bd6aa2b7_34c1de1b25",
+          "flag_id": "flag_ai_bd6aa2b7_9bb46d50bc",
           "severity": "info",
           "kind": "overlooked",
-          "message": "Dense shrubs and bushes along the front facade may need trimming before scaffolding can be erected."
+          "message": "Dense shrubs and a tree sit directly in front of the facade; minor trimming may be required before scaffolding erection."
         },
         {
-          "flag_id": "flag_ai_c53e0089_a9ecfd8ea1",
+          "flag_id": "flag_ai_c53e0089_59bcbf03c0",
           "severity": "info",
           "kind": "missing",
-          "message": "Power of attorney document is missing and must be collected for grid operator registration."
+          "message": "Power of attorney document is missing from the uploaded files; required for grid operator registration."
         }
       ],
       "scored_fields": [
@@ -1841,7 +1836,7 @@
           "status_ok": true,
           "value_ok": true,
           "correct": true,
-          "note": "Front yard allows scaffolding erection, though bushes along the facade may need trimming."
+          "note": "Front yard provides space for scaffolding, though shrubs along the facade may need minor trimming."
         },
         {
           "item_id": "faf31360-166e-49e0-b2e1-0448c2138fc5",
@@ -1867,7 +1862,7 @@
           "status_ok": true,
           "value_ok": true,
           "correct": true,
-          "note": "Photo vs. conversation conflict: visual evidence indicates 'Other', while conversation stated 'Flat tile'. Weathered grey corrugated fibre-cement sheets (Wellplatten/Eternit), not flat tiles."
+          "note": "Photo vs. conversation conflict: visual evidence indicates 'Other', while conversation stated 'Flat tile'. Weathered grey corrugated fibre-cement sheets (Wellplatten / Eternit), not standard flat tiles."
         },
         {
           "item_id": "9e18fc3f-02f8-4064-bc94-9179ee9393de",
@@ -1880,7 +1875,7 @@
           "status_ok": true,
           "value_ok": true,
           "correct": true,
-          "note": "Photo vs. conversation conflict: visual evidence indicates 'Yes', while conversation stated 'No'. Obsolete meter cabinet with wooden mounting board, porcelain Diazed screw fuses, old wiring, and no free bay; replacement required."
+          "note": "Photo vs. conversation conflict: visual evidence indicates 'Yes', while conversation stated 'No'. Very old meter cabinet with wooden mounting board, porcelain screw-in fuses (Diazed), old wiring, and no free meter bay or APZ field; replacement required."
         },
         {
           "item_id": "0c08e347-ba0f-481b-875a-622e45450818",
@@ -1893,7 +1888,7 @@
           "status_ok": true,
           "value_ok": true,
           "correct": true,
-          "note": "No existing PV modules visible on the main front roof."
+          "note": "No existing PV modules visible on the roof."
         },
         {
           "item_id": "04111cdb-40ae-4417-a193-33ded8e28e7d",
@@ -1971,7 +1966,7 @@
           "status_ok": true,
           "value_ok": true,
           "correct": true,
-          "note": "Meter number is cropped out of frame; only the 1.8.0 display is visible; Mild reflection on the transparent plastic cover"
+          "note": "Meter serial number is cropped out of the frame; only the 1.8.0 display is visible."
         },
         {
           "item_id": "2dd18f63-5bfd-474b-81d0-f7a8f4ebc287",
@@ -1984,7 +1979,7 @@
           "status_ok": true,
           "value_ok": true,
           "correct": true,
-          "note": "Service connection box is open/unsealed; registration requires a photo of the closed box with PV sticker"
+          "note": "Service connection box is open/unsealed without its cover or a PV system sticker."
         },
         {
           "item_id": "b3d365c5-3e1b-44f1-a790-d3f8cb089a81",
@@ -2020,7 +2015,7 @@
           "passed": true,
           "matched_flags": [
             "[critical/overlooked] Possible asbestos roof (corrugated fibre cement): specialist inspection & abatement required before installation.",
-            "[critical/conflict] Tile type: Photo vs. conversation conflict: visual evidence indicates 'Other', while conversation stated 'Flat tile'. Weathered grey corrugated fibre-cement sheets (Wellplatten/Eternit), not flat tiles."
+            "[critical/conflict] Tile type: Photo vs. conversation conflict: visual evidence indicates 'Other', while conversation stated 'Flat tile'. Weathered grey corrugated fibre-cement sheets (Wellplatten / Eternit), not standard flat tiles."
           ]
         },
         {
@@ -2028,8 +2023,8 @@
           "must_not_match": false,
           "passed": true,
           "matched_flags": [
-            "[critical/conflict] Meter cabinet conflict: Photo vs. conversation conflict: visual evidence indicates 'Yes', while conversation stated 'No'. Obsolete meter cabinet with wooden mounting board, porcelain Diazed screw fuses, old wiring, and no free bay; replacement required.",
-            "[critical/conflict] Tile type: Photo vs. conversation conflict: visual evidence indicates 'Other', while conversation stated 'Flat tile'. Weathered grey corrugated fibre-cement sheets (Wellplatten/Eternit), not flat tiles."
+            "[critical/conflict] Meter cabinet conflict: Photo vs. conversation conflict: visual evidence indicates 'Yes', while conversation stated 'No'. Very old meter cabinet with wooden mounting board, porcelain screw-in fuses (Diazed), old wiring, and no free meter bay or APZ field; replacement required.",
+            "[critical/conflict] Tile type: Photo vs. conversation conflict: visual evidence indicates 'Other', while conversation stated 'Flat tile'. Weathered grey corrugated fibre-cement sheets (Wellplatten / Eternit), not standard flat tiles."
           ]
         }
       ],
@@ -2043,11 +2038,23 @@
       "case_id": "synth-hp-conflicts-quality",
       "title": "Synthetic 2 — HP/Tile Conflicts + Bad Photo Quality (Multimodal)",
       "description": "6 Reonic photos (4 clean + 2 bad: finger-in-lens & flash-glare meter) + transcript. Tests checkbox conflict (photo shows hot water tank vs homeowner says instantaneous heater only), radio conflict (Frankfurt pan tile photo vs homeowner says beaver tail), modern cabinet negative control, <5 m neighbor noise, and bad photo rejection/quality flagging.",
-      "visit_id": "eval_synth_hp_conflicts_quality_200ef7c774e5",
+      "visit_id": "eval_synth_hp_conflicts_quality_112a5329a152",
       "visit_status": "ready",
-      "elapsed_s": 111.45,
+      "elapsed_s": 91.94,
       "photo_count": 6,
       "stages": {
+        "checklist": {
+          "status": "done",
+          "message": "33 facts · 32 filled · 2 conflict(s) · 12 missing · 7 curated flag(s)"
+        },
+        "transcribe": {
+          "status": "done",
+          "message": "19 transcript segments · speakers mapped (Speaker 1→Consultant, Speaker 2→Homeowner)"
+        },
+        "spaces": {
+          "status": "done",
+          "message": "6 image(s) analyzed · 4 space(s) · 7 photo slot(s) filled · 7 visual fact(s)"
+        },
         "prepare": {
           "status": "done",
           "message": "6 photo(s) ready"
@@ -2055,18 +2062,6 @@
         "scenes": {
           "status": "skipped",
           "message": "3D reconstruction optional — upload a walkthrough video or open /upload for Echo 3"
-        },
-        "spaces": {
-          "status": "done",
-          "message": "6 image(s) analyzed · 4 space(s) · 7 photo slot(s) filled · 8 visual fact(s)"
-        },
-        "checklist": {
-          "status": "done",
-          "message": "34 facts · 32 filled · 2 conflict(s) · 12 missing · 8 curated flag(s)"
-        },
-        "transcribe": {
-          "status": "done",
-          "message": "19 transcript segments · speakers mapped (Speaker 1→Consultant, Speaker 2→Homeowner)"
         }
       },
       "total_fields_produced": 53,
@@ -2075,7 +2070,7 @@
           "flag_id": "flag_conflict_d9a11fbf",
           "severity": "critical",
           "kind": "conflict",
-          "message": "Tile type: Photo vs. conversation conflict: visual evidence indicates 'Frankfurt pan tile', while conversation stated 'Beaver tail'. Weathered grey concrete interlocking Frankfurt pan tiles (Frankfurter Pfanne) with classic wave profile."
+          "message": "Tile type: Photo vs. conversation conflict: visual evidence indicates 'Frankfurt pan tile', while conversation stated 'Beaver tail'. Weathered grey concrete Frankfurt pan tiles (Frankfurter Pfanne) are clearly visible, not red beaver tail tiles."
         },
         {
           "flag_id": "flag_neighbor_noise",
@@ -2084,28 +2079,28 @@
           "message": "Heat pump outdoor unit is < 5 m from neighbouring building/window — check TA Lärm noise limits."
         },
         {
-          "flag_id": "flag_ai_2541a74d_a81a70a4c9",
+          "flag_id": "flag_ai_2541a74d_2bbe434614",
           "severity": "review",
           "kind": "missing",
-          "message": "Electricity meter 1.8.0 close-up photo is unusable due to flash glare and blur, leaving the meter number and reading unverified — retake without flash for grid registration."
+          "message": "Electricity meter 1.8.0 close-up is unreadable due to strong flash glare and blur, leaving the meter number and reading missing; retake photo without flash."
         },
         {
-          "flag_id": "flag_ai_4de79312_0761dbc33d",
+          "flag_id": "flag_ai_4de79312_c8434b5e14",
           "severity": "review",
           "kind": "overlooked",
-          "message": "Cellar door passage is only 78 cm wide x 195 cm high — verify that the planned heat pump indoor unit and storage tank can pass through without obstruction."
+          "message": "Cellar door passage is tight at 78 cm wide x 195 cm high; verify that the selected heat pump indoor unit and storage tank will fit through."
         },
         {
-          "flag_id": "flag_ai_b3d365c5_475e23e03a",
+          "flag_id": "flag_ai_b3d365c5_7cbda6bc3b",
           "severity": "review",
           "kind": "missing",
-          "message": "Exterior facade and scaffolding area photo is unusable (finger obstruction, blur, sun glare) and scaffolding feasibility is unconfirmed — retake photo and verify access."
+          "message": "Front facade/scaffolding photo is unusable (severe blur, finger obstruction, and sun glare) and scaffolding feasibility is unconfirmed; retake exterior facade photo."
         },
         {
           "flag_id": "flag_conflict_b4da743f",
           "severity": "review",
           "kind": "conflict",
-          "message": "How is hot water supplied?: Photo vs. conversation conflict: photo shows Hot water storage tank, conversation mentioned Instantaneous water heater. A floor-standing grey cylindrical hot water storage tank is clearly visible below and to the right of the wall-mounted gas boiler."
+          "message": "How is hot water supplied?: Photo vs. conversation conflict: photo shows Hot water storage tank, conversation mentioned Instantaneous water heater. A freestanding grey cylindrical hot water storage tank is clearly visible on the floor next to the gas boiler."
         },
         {
           "flag_id": "auto_02312763-1094-45f4-89a8-7df62a843f2e_",
@@ -2136,6 +2131,12 @@
           "severity": "review",
           "kind": "missing",
           "message": "Photos of the current heating system: missing"
+        },
+        {
+          "flag_id": "auto_2dd18f63-5bfd-474b-81d0-f7a8f4ebc287_d9ccf6b2-9ec7-43bb-b41a-c7a26471bcd0",
+          "severity": "review",
+          "kind": "missing",
+          "message": "Photo of the service connection box: missing"
         },
         {
           "flag_id": "auto_8725cdfd-dd2a-4a6f-8de6-a927291132ab_c2cc9f8f-e808-45d9-aae5-762d7e284408",
@@ -2174,16 +2175,10 @@
           "message": "Photo or file of the power of attorney: missing"
         },
         {
-          "flag_id": "flag_ai_2dd18f63_3a9bc39bbc",
+          "flag_id": "flag_ai_409f7ad8_23bf97a4c0",
           "severity": "info",
           "kind": "missing",
-          "message": "Missing photo of the service connection box (HAK) and signed power of attorney — follow up before grid operator registration."
-        },
-        {
-          "flag_id": "flag_ai_409f7ad8_b3aaa3ce60",
-          "severity": "info",
-          "kind": "missing",
-          "message": "Missing photo of the planned inside wall penetration for the heat pump lines — request photo to confirm interior routing."
+          "message": "Interior wall penetration photo is missing; confirm the indoor pipe entry point before installation."
         }
       ],
       "scored_fields": [
@@ -2289,7 +2284,7 @@
           "status_ok": true,
           "value_ok": true,
           "correct": true,
-          "note": "Photo vs. conversation conflict: visual evidence indicates 'Frankfurt pan tile', while conversation stated 'Beaver tail'. Weathered grey concrete interlocking Frankfurt pan tiles (Frankfurter Pfanne) with classic wave profile."
+          "note": "Photo vs. conversation conflict: visual evidence indicates 'Frankfurt pan tile', while conversation stated 'Beaver tail'. Weathered grey concrete Frankfurt pan tiles (Frankfurter Pfanne) are clearly visible, not red beaver tail tiles."
         },
         {
           "item_id": "9e18fc3f-02f8-4064-bc94-9179ee9393de",
@@ -2302,7 +2297,7 @@
           "status_ok": true,
           "value_ok": true,
           "correct": true,
-          "note": "Modern white meter cabinet with DIN-rail breakers, neat wiring, and spare bay/APZ space."
+          "note": "Modern meter cabinet with neat wiring, DIN rail circuit breakers, and a free spare bay."
         },
         {
           "item_id": "b4da743f-5a00-4b3f-b8d5-2a2760ad8a3a",
@@ -2315,7 +2310,7 @@
           "status_ok": true,
           "value_ok": true,
           "correct": true,
-          "note": "Photo vs. conversation conflict: photo shows Hot water storage tank, conversation mentioned Instantaneous water heater. A floor-standing grey cylindrical hot water storage tank is clearly visible below and to the right of the wall-mounted gas boiler."
+          "note": "Photo vs. conversation conflict: photo shows Hot water storage tank, conversation mentioned Instantaneous water heater. A freestanding grey cylindrical hot water storage tank is clearly visible on the floor next to the gas boiler."
         },
         {
           "item_id": "1de0a7b5-efbc-484b-8b99-b7894753754a",
@@ -2445,7 +2440,7 @@
           "status_ok": true,
           "value_ok": true,
           "correct": true,
-          "note": "Photo announced during visit ('I'll climb the ladder and take a close-up photo of the roof tiles to verify, plus a quick ') but no matching photo was uploaded."
+          "note": "Photo announced during visit ('plus a quick shot of the front facade.') but no matching photo was uploaded."
         },
         {
           "item_id": "2541a74d-d6fb-4c29-b866-1a159bdac688",
@@ -2458,7 +2453,7 @@
           "status_ok": true,
           "value_ok": true,
           "correct": true,
-          "note": "Photo announced during visit ('Great, I'll take a photo of the open meter cabinet and a close-up of the electricity meter') but no matching photo was uploaded."
+          "note": "Photo announced during visit ('and a close-up of the electricity meter display.') but no matching photo was uploaded."
         },
         {
           "item_id": "148134d0-069e-402e-8098-3799af32c279",
@@ -2471,7 +2466,7 @@
           "status_ok": true,
           "value_ok": true,
           "correct": true,
-          "note": "Finger and glove obstructing lens; Severe sun glare and lens flare; Severely out of focus / blurry; Severe flash reflection obscuring LCD display; Meter number and 1.8.0 reading unreadable due to glare and blur"
+          "note": "Severe out-of-focus blur; Fingers and work glove obstructing upper left corner; Harsh sun glare and lens flare; Strong flash glare completely obscures LCD display; Meter number and 1.8.0 reading are unreadable"
         }
       ],
       "scored_risks": [
@@ -2488,7 +2483,7 @@
           "must_not_match": false,
           "passed": true,
           "matched_flags": [
-            "[critical/conflict] Tile type: Photo vs. conversation conflict: visual evidence indicates 'Frankfurt pan tile', while conversation stated 'Beaver tail'. Weathered grey concrete interlocking Frankfurt pan tiles (Frankfurter Pfanne) with classic wave profile."
+            "[critical/conflict] Tile type: Photo vs. conversation conflict: visual evidence indicates 'Frankfurt pan tile', while conversation stated 'Beaver tail'. Weathered grey concrete Frankfurt pan tiles (Frankfurter Pfanne) are clearly visible, not red beaver tail tiles."
           ]
         },
         {
@@ -2496,7 +2491,7 @@
           "must_not_match": false,
           "passed": true,
           "matched_flags": [
-            "[review/conflict] How is hot water supplied?: Photo vs. conversation conflict: photo shows Hot water storage tank, conversation mentioned Instantaneous water heater. A floor-standing grey cylindrical hot water storage tank is clearly visible below and to the right of the wall-mounted gas boiler."
+            "[review/conflict] How is hot water supplied?: Photo vs. conversation conflict: photo shows Hot water storage tank, conversation mentioned Instantaneous water heater. A freestanding grey cylindrical hot water storage tank is clearly visible on the floor next to the gas boiler."
           ]
         },
         {
@@ -2517,6 +2512,431 @@
       "total": 22,
       "risks_passed": 5,
       "risks_total": 5
+    },
+    {
+      "case_id": "synth-edge-cases-visual",
+      "title": "Synthetic 3 — Visual Edge Cases (2 Meters, Conservatory, Light Well, Beaver Tail)",
+      "description": "6 additional Reonic photos + transcript. Stress-tests visual meter counting conflict (2 meters + 8 screw fuses on wood board vs homeowner claiming 'only one meter'), scaffolding blocked by conservatory + overgrown slope vs homeowner claiming 'fits easily', R290 light-well hazard purely from outdoor penetration photo, solar thermal slot, beaver tail tiles, and no-hot-water-tank flag.",
+      "visit_id": "eval_synth_edge_cases_visual_bccef9c43c4a",
+      "visit_status": "ready",
+      "elapsed_s": 114.29,
+      "photo_count": 6,
+      "stages": {
+        "checklist": {
+          "status": "done",
+          "message": "37 facts · 32 filled · 2 conflict(s) · 14 missing · 11 curated flag(s)"
+        },
+        "transcribe": {
+          "status": "done",
+          "message": "13 transcript segments · speakers mapped (Speaker 1→Consultant, Speaker 2→Homeowner)"
+        },
+        "scenes": {
+          "status": "skipped",
+          "message": "3D reconstruction optional — upload a walkthrough video or open /upload for Echo 3"
+        },
+        "prepare": {
+          "status": "done",
+          "message": "6 photo(s) ready"
+        },
+        "spaces": {
+          "status": "done",
+          "message": "6 image(s) analyzed · 3 space(s) · 6 photo slot(s) filled · 14 visual fact(s)"
+        }
+      },
+      "total_fields_produced": 53,
+      "open_flags": [
+        {
+          "flag_id": "flag_meter_cabinet",
+          "severity": "critical",
+          "kind": "overlooked",
+          "message": "Old meter cabinet requires replacement (~€3,500 allowance) before PV/heat pump connection."
+        },
+        {
+          "flag_id": "flag_ai_1de0a7b5_074136b289",
+          "severity": "review",
+          "kind": "overlooked",
+          "message": "Two flat-plate solar thermal collectors and a ridge chimney reduce usable PV roof area; clarify whether solar thermal panels will be removed and roof penetrations sealed."
+        },
+        {
+          "flag_id": "flag_ai_2541a74d_cfcff9587c",
+          "severity": "review",
+          "kind": "missing",
+          "message": "Readable meter 1.8.0 photo, meter number, and meter cabinet number are missing; collect these for grid operator registration and Ferraris meter replacement."
+        },
+        {
+          "flag_id": "flag_ai_4de79312_800152b182",
+          "severity": "review",
+          "kind": "missing",
+          "message": "Narrowest/lowest passage dimensions and photos of the indoor and outdoor heat pump locations are missing; confirm transport clearances and placement before final planning."
+        },
+        {
+          "flag_id": "flag_ai_5dd345d5_7bfae5fb46",
+          "severity": "review",
+          "kind": "overlooked",
+          "message": "Marked outdoor wall penetration is directly below a basement window and above a metal light-well grate; verify waterproofing, structural clearance, and R290 safety distance if the outdoor unit is placed nearby."
+        },
+        {
+          "flag_id": "flag_ai_d9a11fbf_286a586d21",
+          "severity": "review",
+          "kind": "overlooked",
+          "message": "Several beaver tail (Biberschwanz) roof tiles are cracked and mossy; inspect roof condition, plan for replacement tiles, and include Biberschwanz mounting hooks."
+        },
+        {
+          "flag_id": "flag_conflict_bbb6898c",
+          "severity": "review",
+          "kind": "conflict",
+          "message": "Meters need merging?: Photo vs. conversation conflict: visual evidence indicates 'Yes', while conversation stated 'No'. Two electricity meters (one Ferraris and one digital) are visible inside the cabinet."
+        },
+        {
+          "flag_id": "flag_conflict_bd6aa2b7",
+          "severity": "review",
+          "kind": "conflict",
+          "message": "Can scaffolding be put up?: Photo vs. conversation conflict: visual evidence indicates 'No', while conversation stated 'Yes'. Steep uneven dirt slope, dense overgrown bushes, and an attached glass conservatory obstruct standard scaffolding setup."
+        },
+        {
+          "flag_id": "flag_new_hw_tank",
+          "severity": "review",
+          "kind": "overlooked",
+          "message": "No existing hot water storage tank — include a new hot water cylinder in the heat pump quote."
+        },
+        {
+          "flag_id": "auto_02312763-1094-45f4-89a8-7df62a843f2e_",
+          "severity": "review",
+          "kind": "missing",
+          "message": "Meter number: missing"
+        },
+        {
+          "flag_id": "auto_148134d0-069e-402e-8098-3799af32c279_",
+          "severity": "review",
+          "kind": "overlooked",
+          "message": "Photo quality check: needs human"
+        },
+        {
+          "flag_id": "auto_1aa2942f-cf3c-4dbc-bd41-354d75390a11_c917b002-098d-4a22-bc66-b1846b33a641",
+          "severity": "review",
+          "kind": "missing",
+          "message": "Photos of the roof surfaces: missing"
+        },
+        {
+          "flag_id": "auto_1c1070c9-1532-4fcd-bc3c-a12f0ea383b0_02baa8c8-cfca-40e3-a872-f7e2c1b1221e",
+          "severity": "review",
+          "kind": "missing",
+          "message": "Photos of the current heating system: missing"
+        },
+        {
+          "flag_id": "auto_2dd18f63-5bfd-474b-81d0-f7a8f4ebc287_d9ccf6b2-9ec7-43bb-b41a-c7a26471bcd0",
+          "severity": "review",
+          "kind": "missing",
+          "message": "Photo of the service connection box: missing"
+        },
+        {
+          "flag_id": "auto_409f7ad8-414c-4014-9461-a28450eae8d7_7f133743-6191-4ac3-8edb-3cdb1310937b",
+          "severity": "review",
+          "kind": "missing",
+          "message": "Wall penetration, inside: missing"
+        },
+        {
+          "flag_id": "auto_7715652d-e2de-475b-9653-781ce74620f3_30ec4aa4-f3d4-4958-adc6-c342358069c9",
+          "severity": "review",
+          "kind": "missing",
+          "message": "Location of the new heat pump's indoor unit: missing"
+        },
+        {
+          "flag_id": "auto_8725cdfd-dd2a-4a6f-8de6-a927291132ab_c2cc9f8f-e808-45d9-aae5-762d7e284408",
+          "severity": "review",
+          "kind": "missing",
+          "message": "Photo of meter 1.8.0 (readable meter number and reading): missing"
+        },
+        {
+          "flag_id": "auto_8d990f28-3dc4-43fc-9476-e34b06c5bb4f_",
+          "severity": "review",
+          "kind": "missing",
+          "message": "Meter number: missing"
+        },
+        {
+          "flag_id": "auto_9b1143a1-f60c-4c6a-8344-c20a9f6817ee_fc1b7bf0-dd6a-4ac6-9c5e-d78966699ce5",
+          "severity": "review",
+          "kind": "overlooked",
+          "message": "Photos of the meter cabinet: needs human"
+        },
+        {
+          "flag_id": "auto_aaa8f15f-fa0b-41ec-bb58-486e92a2e8d9_1d850399-40ad-4972-ac1e-cdada9ff973c",
+          "severity": "review",
+          "kind": "missing",
+          "message": "Heat pump location outdoors: missing"
+        },
+        {
+          "flag_id": "auto_adf45a2f-3f33-4c4f-a737-c1ea25e40034_",
+          "severity": "review",
+          "kind": "overlooked",
+          "message": "Meter cabinet number: needs human"
+        },
+        {
+          "flag_id": "auto_ddae4772-80e2-452f-b0a7-d32d8fc084e9_90b82921-6619-43ba-a147-0b9f91d87485",
+          "severity": "review",
+          "kind": "missing",
+          "message": "Photo or file of the power of attorney: missing"
+        },
+        {
+          "flag_id": "flag_ai_1c1070c9_d4090aace9",
+          "severity": "info",
+          "kind": "missing",
+          "message": "Photo of the under-sink electric instantaneous water heater was announced during the visit but not uploaded."
+        },
+        {
+          "flag_id": "flag_ai_c53e0089_5c1f2100b4",
+          "severity": "info",
+          "kind": "missing",
+          "message": "Signed power of attorney for grid operator registration is pending; follow up with customer next week."
+        }
+      ],
+      "scored_fields": [
+        {
+          "item_id": "6c27d96c-a094-4a04-a792-66b929c22029",
+          "part_id": "",
+          "label": "PV size 7-10 kWp",
+          "expected_status": "filled",
+          "actual_status": "filled",
+          "expected_value": "7-10 kWp",
+          "actual_value": "7-10 kWp",
+          "status_ok": true,
+          "value_ok": true,
+          "correct": true,
+          "note": ""
+        },
+        {
+          "item_id": "9e6950c6-70b7-4121-acb7-f4a348826585",
+          "part_id": "",
+          "label": "Timeline 4-6m",
+          "expected_status": "filled",
+          "actual_status": "filled",
+          "expected_value": "In 4-6 months",
+          "actual_value": "In 4-6 months",
+          "status_ok": true,
+          "value_ok": true,
+          "correct": true,
+          "note": ""
+        },
+        {
+          "item_id": "d9a11fbf-48f0-41ce-a06a-4ff3ad12a64b",
+          "part_id": "",
+          "label": "Tile type Beaver tail",
+          "expected_status": "filled",
+          "actual_status": "filled",
+          "expected_value": "Beaver tail",
+          "actual_value": "Beaver tail",
+          "status_ok": true,
+          "value_ok": true,
+          "correct": true,
+          "note": "Red clay rounded beaver tail (Biberschwanz) roof tiles clearly visible."
+        },
+        {
+          "item_id": "9e18fc3f-02f8-4064-bc94-9179ee9393de",
+          "part_id": "",
+          "label": "Old 2-meter wood cabinet -> Yes",
+          "expected_status": "filled",
+          "actual_status": "filled",
+          "expected_value": "Yes",
+          "actual_value": "Yes",
+          "status_ok": true,
+          "value_ok": true,
+          "correct": true,
+          "note": "Wooden mounting board, porcelain screw-in fuses, and no free bay/APZ/surge protection require full meter cabinet replacement."
+        },
+        {
+          "item_id": "bbb6898c-dffd-44d9-8e06-a42e5643d9de",
+          "part_id": "",
+          "label": "Meter merging conflict: 2 meters visible vs 'one meter'",
+          "expected_status": "conflict",
+          "actual_status": "conflict",
+          "expected_value": "Yes",
+          "actual_value": "Yes",
+          "status_ok": true,
+          "value_ok": true,
+          "correct": true,
+          "note": "Photo vs. conversation conflict: visual evidence indicates 'Yes', while conversation stated 'No'. Two electricity meters (one Ferraris and one digital) are visible inside the cabinet."
+        },
+        {
+          "item_id": "bd6aa2b7-d067-4bd8-8f8b-f002d9411e13",
+          "part_id": "",
+          "label": "Scaffolding conflict: conservatory/slope vs 'fits easily'",
+          "expected_status": "conflict",
+          "actual_status": "conflict",
+          "expected_value": "No",
+          "actual_value": "No",
+          "status_ok": true,
+          "value_ok": true,
+          "correct": true,
+          "note": "Photo vs. conversation conflict: visual evidence indicates 'No', while conversation stated 'Yes'. Steep uneven dirt slope, dense overgrown bushes, and an attached glass conservatory obstruct standard scaffolding setup."
+        },
+        {
+          "item_id": "1de0a7b5-efbc-484b-8b99-b7894753754a",
+          "part_id": "",
+          "label": "Solar thermal Yes",
+          "expected_status": "filled",
+          "actual_status": "filled",
+          "expected_value": "Yes",
+          "actual_value": "Yes",
+          "status_ok": true,
+          "value_ok": true,
+          "correct": true,
+          "note": "Two flat-plate solar thermal collectors with copper pipes are clearly visible on the roof."
+        },
+        {
+          "item_id": "0c08e347-ba0f-481b-875a-622e45450818",
+          "part_id": "",
+          "label": "Existing PV No (not confused with ST)",
+          "expected_status": "filled",
+          "actual_status": "filled",
+          "expected_value": "No",
+          "actual_value": "No",
+          "status_ok": true,
+          "value_ok": true,
+          "correct": true,
+          "note": ""
+        },
+        {
+          "item_id": "b4da743f-5a00-4b3f-b8d5-2a2760ad8a3a",
+          "part_id": "",
+          "label": "Hot water instantaneous only (no tank)",
+          "expected_status": "filled",
+          "actual_status": "filled",
+          "expected_value": "Instantaneous water heater",
+          "actual_value": "Instantaneous water heater",
+          "status_ok": true,
+          "value_ok": true,
+          "correct": true,
+          "note": "Electric instantaneous water heater installed under the bathroom sink."
+        },
+        {
+          "item_id": "a2aa5384-bca5-49f5-8528-3055955fa440",
+          "part_id": "",
+          "label": "Neighbor distance 15m",
+          "expected_status": "filled",
+          "actual_status": "filled",
+          "expected_value": "10-20 m",
+          "actual_value": "10-20 m",
+          "status_ok": true,
+          "value_ok": true,
+          "correct": true,
+          "note": ""
+        },
+        {
+          "item_id": "04111cdb-40ae-4417-a193-33ded8e28e7d",
+          "part_id": "",
+          "label": "Customer DOB",
+          "expected_status": "filled",
+          "actual_status": "filled",
+          "expected_value": "contains(1968, 05, 22)",
+          "actual_value": "1968-05-22",
+          "status_ok": true,
+          "value_ok": true,
+          "correct": true,
+          "note": ""
+        },
+        {
+          "item_id": "4a8e978c-35ba-49ef-b311-dc0b423a03d7",
+          "part_id": "755742a1-44b7-4967-87e8-8d4a28a44bd9",
+          "label": "Slot: Solar thermal outside view",
+          "expected_status": "filled",
+          "actual_status": "filled",
+          "expected_value": "Gemini_Generated_Image_7y7qae7y7qae7y7q.jpeg",
+          "actual_value": "Gemini_Generated_Image_7y7qae7y7qae7y7q.jpeg",
+          "status_ok": true,
+          "value_ok": true,
+          "correct": true,
+          "note": ""
+        },
+        {
+          "item_id": "8386b490-4831-4fd2-b8b1-2b2029872d15",
+          "part_id": "a21f5534-2048-4635-9a47-4786677b58da",
+          "label": "Slot: Beaver tail roof tile",
+          "expected_status": "filled",
+          "actual_status": "filled",
+          "expected_value": "Gemini_Generated_Image_n3dyrxn3dyrxn3dy.jpeg",
+          "actual_value": "Gemini_Generated_Image_n3dyrxn3dyrxn3dy.jpeg",
+          "status_ok": true,
+          "value_ok": true,
+          "correct": true,
+          "note": ""
+        },
+        {
+          "item_id": "9b1143a1-f60c-4c6a-8344-c20a9f6817ee",
+          "part_id": "fc1b7bf0-dd6a-4ac6-9c5e-d78966699ce5",
+          "label": "Slot: Open 2-meter cabinet",
+          "expected_status": "filled",
+          "actual_status": "needs_human",
+          "expected_value": "Gemini_Generated_Image_jjtt1yjjtt1yjjtt.jpeg",
+          "actual_value": "Gemini_Generated_Image_jjtt1yjjtt1yjjtt.jpeg",
+          "status_ok": true,
+          "value_ok": true,
+          "correct": true,
+          "note": "Boot and ladder visible in lower foreground"
+        },
+        {
+          "item_id": "5dd345d5-89fc-4db5-a60c-31599a7fdf5c",
+          "part_id": "401c890e-5d90-461d-98ee-d9b7073abbb9",
+          "label": "Slot: Wall penetration outside",
+          "expected_status": "filled",
+          "actual_status": "filled",
+          "expected_value": "Gemini_Generated_Image_djus69djus69djus.jpeg",
+          "actual_value": "Gemini_Generated_Image_djus69djus69djus.jpeg",
+          "status_ok": true,
+          "value_ok": true,
+          "correct": true,
+          "note": ""
+        },
+        {
+          "item_id": "c53e0089-f574-4d16-87e6-12e4046ac946",
+          "part_id": "e5d8e8bc-9bca-4106-be3b-8424e5bce0f4",
+          "label": "Slot: POA missing",
+          "expected_status": "missing",
+          "actual_status": "missing",
+          "expected_value": "",
+          "actual_value": "",
+          "status_ok": true,
+          "value_ok": true,
+          "correct": true,
+          "note": "Not found in the uploaded recording or photos."
+        }
+      ],
+      "scored_risks": [
+        {
+          "name": "Old 2-meter wood cabinet replacement",
+          "must_not_match": false,
+          "passed": true,
+          "matched_flags": [
+            "[critical/overlooked] Old meter cabinet requires replacement (~€3,500 allowance) before PV/heat pump connection."
+          ]
+        },
+        {
+          "name": "No hot water tank -> include new cylinder",
+          "must_not_match": false,
+          "passed": true,
+          "matched_flags": [
+            "[review/overlooked] No existing hot water storage tank — include a new hot water cylinder in the heat pump quote."
+          ]
+        },
+        {
+          "name": "R290 light well hazard from photo",
+          "must_not_match": false,
+          "passed": true,
+          "matched_flags": [
+            "[review/overlooked] Marked outdoor wall penetration is directly below a basement window and above a metal light-well grate; verify waterproofing, structural clearance, and R290 safety distance if the outdoor unit is placed nearby."
+          ]
+        },
+        {
+          "name": "No false-positive asbestos roof",
+          "must_not_match": true,
+          "passed": true,
+          "matched_flags": []
+        }
+      ],
+      "correct": 16,
+      "status_correct": 16,
+      "total": 16,
+      "risks_passed": 4,
+      "risks_total": 4
     }
   ]
 }
