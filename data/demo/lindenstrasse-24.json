@@ -71,7 +71,7 @@
           "text": "Consultant arrives by lift; handshake"
         },
         {
-          "t": 10,
+          "t": 7.4,
           "text": "Wide hallway along a glass wall, level access"
         },
         {
@@ -79,7 +79,7 @@
           "text": "Empty, spacious room; ladder, cable trays and lights on the ceiling"
         },
         {
-          "t": 19.5,
+          "t": 19.4,
           "text": "Homeowner points at the back-right corner"
         }
       ]
@@ -1394,23 +1394,38 @@
   "photos": [
     {
       "room": "scan",
+      "uri": "public/worlds/1e154f070bbceea714ce3c05/still.webp",
+      "caption": "Empty room: ceiling cable trays & power rail"
+    },
+    {
+      "room": "scan",
+      "uri": "public/rooms/tech/result.webp",
+      "caption": "Planned indoor unit & hot-water cylinder"
+    },
+    {
+      "room": "scan",
       "uri": "public/rooms/tech/corner.webp",
       "caption": "“The heat pump in this corner”"
     },
     {
-      "room": "scan",
-      "uri": "public/rooms/tech/room.webp",
-      "caption": "Empty, spacious room"
-    },
-    {
-      "room": "scan",
-      "uri": "public/rooms/tech/hallway.webp",
-      "caption": "Access along the glass wall"
+      "room": "stairs",
+      "uri": "public/rooms/stairs/flight.webp",
+      "caption": "Wide stair flight to the basement (≈ 1.8 m)"
     },
     {
       "room": "stairs",
-      "uri": "public/worlds/6bba7b88f979a526d2265e2b/still.webp",
-      "caption": "3D capture frame"
+      "uri": "public/rooms/stairs/landing.webp",
+      "caption": "Intermediate landing & corner pipe riser"
+    },
+    {
+      "room": "stairs",
+      "uri": "public/rooms/stairs/overhead-pipes.webp",
+      "caption": "Overhead insulated pipe run"
+    },
+    {
+      "room": "stairs",
+      "uri": "public/rooms/stairs/basement-doors.webp",
+      "caption": "Wide double doors at the basement landing"
     },
     {
       "room": "utility",
@@ -1463,7 +1478,7 @@
       "item_id": "7715652d-e2de-475b-9653-781ce74620f3",
       "part_id": "30ec4aa4-f3d4-4958-adc6-c342358069c9",
       "status": "filled",
-      "photo": "/rooms/tech/corner.webp",
+      "photo": "/rooms/tech/result.webp",
       "confidence": 0.91,
       "room": "scan",
       "note": "Back-right corner of the technical room. Shown as a 3D result in the scan.",
@@ -1485,14 +1500,14 @@
         {
           "kind": "seen",
           "clip": "visit",
-          "t": 19.5,
+          "t": 19.4,
           "text": "Homeowner points at the back-right corner"
         },
         {
           "kind": "photo",
           "src": "/rooms/tech/corner.webp",
           "room": "scan",
-          "caption": "Frame at 0:20",
+          "caption": "Homeowner points at the corner (0:21)",
           "marker": "c1"
         }
       ]
@@ -1523,14 +1538,8 @@
         {
           "kind": "seen",
           "clip": "visit",
-          "t": 10,
+          "t": 7.4,
           "text": "Wide hallway along a glass wall, level access"
-        },
-        {
-          "kind": "photo",
-          "src": "/rooms/tech/hallway.webp",
-          "room": "scan",
-          "caption": "Access along the glass wall"
         }
       ]
     },
@@ -1538,7 +1547,7 @@
       "item_id": "409f7ad8-414c-4014-9461-a28450eae8d7",
       "part_id": "7f133743-6191-4ac3-8edb-3cdb1310937b",
       "status": "filled",
-      "photo": "/rooms/tech/corner.webp",
+      "photo": "/worlds/1e154f070bbceea714ce3c05/still.webp",
       "confidence": 0.78,
       "room": "scan",
       "note": "The corner backs onto the garden wall where the outdoor unit goes, so the refrigerant lines leave straight through it.",
@@ -1552,9 +1561,9 @@
         },
         {
           "kind": "photo",
-          "src": "/rooms/tech/corner.webp",
+          "src": "/worlds/1e154f070bbceea714ce3c05/still.webp",
           "room": "scan",
-          "caption": "Corner walls",
+          "caption": "Empty room: corner wall & power rail",
           "marker": "c1"
         },
         {
@@ -1610,15 +1619,16 @@
         },
         {
           "kind": "photo",
-          "src": "/rooms/tech/room.webp",
+          "src": "/worlds/1e154f070bbceea714ce3c05/still.webp",
           "room": "scan",
-          "caption": "Empty, spacious room"
+          "caption": "Empty room: ceiling cable trays & power rail"
         },
         {
           "kind": "photo",
-          "src": "/worlds/6bba7b88f979a526d2265e2b/still.webp",
+          "src": "/rooms/stairs/flight.webp",
           "room": "stairs",
-          "caption": "Stairwell to the basement, flight ≈ 1.8 m wide"
+          "caption": "Stairwell to the basement, flight ≈ 1.8 m wide",
+          "marker": "s1"
         }
       ]
     },

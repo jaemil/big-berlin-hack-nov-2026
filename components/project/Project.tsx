@@ -114,7 +114,7 @@ function DemoProject({ world, worlds, initialView }: { world: World; worlds: Rec
         {view === "proposal" && <ProposalView review={review} nav={nav} />}
       </div>
       {sharing && <ShareDialog review={review} close={() => setSharing(false)} />}
-      {field && <FieldSheet key={field} fieldKey={field} review={review} nav={nav} close={() => setField(null)} />}
+      {field && <FieldSheet key={field} fieldKey={field} rooms={rooms} review={review} nav={nav} close={() => setField(null)} />}
     </main>
   );
 }

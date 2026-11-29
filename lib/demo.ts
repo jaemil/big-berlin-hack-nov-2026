@@ -137,9 +137,9 @@ export const clips: Clip[] = [
     ],
     scenes: [
       { t: 4.5, text: "Consultant arrives by lift; handshake" },
-      { t: 10.0, text: "Wide hallway along a glass wall, level access" },
+      { t: 7.4, text: "Wide hallway along a glass wall, level access" },
       { t: 14.5, text: "Empty, spacious room; ladder, cable trays and lights on the ceiling" },
-      { t: 19.5, text: "Homeowner points at the back-right corner" },
+      { t: 19.4, text: "Homeowner points at the back-right corner" },
     ],
   },
   {
@@ -221,25 +221,27 @@ export type Room = {
 
 const U = "/rooms/utility/";
 const T = "/rooms/tech/";
+const S = "/rooms/stairs/";
 const G = "/rooms/garden/";
-const STAIRS = "/worlds/6bba7b88f979a526d2265e2b/still.webp";
+const TECH_STILL = "/worlds/1e154f070bbceea714ce3c05/still.webp";
+const STAIRS = S + "flight.webp";
 
 /** The technical room is the imported 3D world (public/worlds/active.json). */
 export function scanRoom(world: { title: string; still: string }): Room {
+  const still = world.still || TECH_STILL;
   return {
     id: "scan", name: "Technical room", floor: "Ground floor", purpose: "Heat pump planned in the back-right corner",
-    cover: world.still, clip: "visit", hasScan: true, scanTitle: world.title,
+    cover: still, clip: "visit", hasScan: true, scanTitle: world.title,
     photos: [
+      { src: still, caption: "Empty room: ceiling cable trays & power rail" },
+      { src: T + "result.webp", caption: "Planned indoor unit & hot-water cylinder" },
       { src: T + "corner.webp", caption: "“The heat pump in this corner”" },
-      { src: T + "room.webp", caption: "Empty, spacious room" },
-      { src: T + "hallway.webp", caption: "Access along the glass wall" },
-      { src: world.still, caption: "3D capture frame" },
     ],
     measurements: [
       { label: "Room", value: "≈ 5 × 11 m", source: "From the 3D floor plan" },
       { label: "Ceiling", value: "≈ 3 m", source: "Estimated from video" },
     ],
-    markers: [{ id: "c1", x: 91, y: 58, label: "Heat pump corner", field: K.indoor }],
+    markers: [{ id: "c1", x: 84, y: 74, label: "Heat pump corner", field: K.indoor }],
   };
 }
 
@@ -253,9 +255,14 @@ export const rooms: Room[] = [
     hasScan: true,
     world: "stairwell",
     scanTitle: "Stairwell with multiple landings and doors",
-    photos: [{ src: STAIRS, caption: "3D capture frame" }],
+    photos: [
+      { src: S + "flight.webp", caption: "Wide stair flight to the basement (≈ 1.8 m)" },
+      { src: S + "landing.webp", caption: "Intermediate landing & corner pipe riser" },
+      { src: S + "overhead-pipes.webp", caption: "Overhead insulated pipe run" },
+      { src: S + "basement-doors.webp", caption: "Wide double doors at the basement landing" },
+    ],
     measurements: [{ label: "Stair flight", value: "≈ 1.8 m wide", source: "From the 3D floor plan" }],
-    markers: [],
+    markers: [{ id: "s1", x: 50, y: 66, label: "Stair flight ≈ 1.8 m", field: K.noticeable }],
   },
   {
     id: "utility",
@@ -338,24 +345,24 @@ function talk(snippet: string): Evidence {
 export const suggestions: Record<string, Suggestion> = {
   // Technical room (phone recording + 3D scan)
   [K.indoor]: {
-    status: "filled", photo: T + "corner.webp", confidence: 0.91, room: "scan",
+    status: "filled", photo: T + "result.webp", confidence: 0.91, room: "scan",
     note: "Back-right corner of the technical room. Shown as a 3D result in the scan.",
-    evidence: [q("visit", 16.0, "Homeowner", v[5].text), q("visit", 22.0, "Consultant", v[6].text), seen("visit", 19.5, "Homeowner points at the back-right corner"), p(T + "corner.webp", "scan", "Frame at 0:20", "c1")],
+    evidence: [q("visit", 16.0, "Homeowner", v[5].text), q("visit", 22.0, "Consultant", v[6].text), seen("visit", 19.4, "Homeowner points at the back-right corner"), p(T + "corner.webp", "scan", "Homeowner points at the corner (0:21)", "c1")],
   },
   [K.passage]: {
     status: "filled", answer: "Narrowest point is the door to the technical room: 85 cm wide, 2.0 m high (measured). Hallway wider, no steps.", confidence: 0.92, room: "scan",
     note: "The consultant's measurement at the table replaces the estimate from the video (≈ 1.0 m). The indoor unit is 60 cm wide; the cylinder comes separately.",
-    evidence: [talk("I measured the door"), talk("The hallway is wider than the door"), seen("visit", 10.0, "Wide hallway along a glass wall, level access"), p(T + "hallway.webp", "scan", "Access along the glass wall")],
+    evidence: [talk("I measured the door"), talk("The hallway is wider than the door"), seen("visit", 7.4, "Wide hallway along a glass wall, level access")],
   },
   [K.wallInside]: {
-    status: "filled", photo: T + "corner.webp", confidence: 0.78, room: "scan",
+    status: "filled", photo: TECH_STILL, confidence: 0.78, room: "scan",
     note: "The corner backs onto the garden wall where the outdoor unit goes, so the refrigerant lines leave straight through it.",
-    evidence: [q("garden", gl[1].t, "Consultant", gl[1].text), p(T + "corner.webp", "scan", "Corner walls", "c1"), p(G + "wall-outside.webp", "garden", "Same wall from the garden")],
+    evidence: [q("garden", gl[1].t, "Consultant", gl[1].text), p(TECH_STILL, "scan", "Empty room: corner wall & power rail", "c1"), p(G + "wall-outside.webp", "garden", "Same wall from the garden")],
   },
   [K.noticeable]: {
     status: "filled", answer: "Very spacious, empty room (former workshop); cable trays and lights on the ceiling, ceiling ≈ 3 m. The stairwell to the basement is wide enough to carry the old boiler out and to run the new cable and heating pipes up. Three 1,000 l plastic oil tanks in the room next to the boiler are removed with it. A wood stove in the living room stays.", confidence: 0.74, room: "scan",
     note: "The homeowner first said two oil tanks, then corrected himself to three.",
-    evidence: [q("visit", 12.5, "Homeowner", v[4].text), talk("It's three tanks"), talk("Up the stairwell"), talk("wood stove"), seen("visit", 14.5, "Empty, spacious room; ladder, cable trays and lights on the ceiling"), p(T + "room.webp", "scan", "Empty, spacious room"), p(STAIRS, "stairs", "Stairwell to the basement, flight ≈ 1.8 m wide")],
+    evidence: [q("visit", 12.5, "Homeowner", v[4].text), talk("It's three tanks"), talk("Up the stairwell"), talk("wood stove"), seen("visit", 14.5, "Empty, spacious room; ladder, cable trays and lights on the ceiling"), p(TECH_STILL, "scan", "Empty room: ceiling cable trays & power rail"), p(STAIRS, "stairs", "Stairwell to the basement, flight ≈ 1.8 m wide", "s1")],
   },
   // Basement (glasses recording + stills)
   [K.heating]: {

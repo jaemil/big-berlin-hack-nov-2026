@@ -2,12 +2,12 @@
 import { useState } from "react";
 import { AlertTriangle, Camera, Check, Eye, MapPin, PenLine, Play, Sparkles, Upload, UserCheck } from "lucide-react";
 import { fieldByKey, fieldLabel, segmentOf, type Status } from "../../lib/checklist";
-import { rooms, roomName, stamp, type Evidence } from "../../lib/demo";
+import { rooms as fixtureRooms, roomName, stamp, type Evidence, type Room } from "../../lib/demo";
 import type { Review } from "../useReview";
 import { Confidence, Sheet, StatusPill } from "../ui";
 import type { Nav } from "./Project";
 
-export default function FieldSheet({ fieldKey, review, nav, close }: { fieldKey: string; review: Review; nav: Nav; close: () => void }) {
+export default function FieldSheet({ fieldKey, rooms = fixtureRooms, review, nav, close }: { fieldKey: string; rooms?: Room[]; review: Review; nav: Nav; close: () => void }) {
   const f = fieldByKey.get(fieldKey)!;
   const seg = segmentOf.get(fieldKey)!;
   const c = review.get(fieldKey);
