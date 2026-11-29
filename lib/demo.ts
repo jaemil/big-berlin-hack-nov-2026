@@ -12,7 +12,7 @@
 // backend seed (`uv run python -m app.cli seed`) reads, so frontend and ClickHouse agree.
 import type { Status, Segment } from "./checklist";
 import type { Placement } from "../components/ScanViewer";
-import { lines as kitchenLines } from "./kitchen-talk.ts";
+import { duration as kitchenDuration, lines as kitchenLines } from "./kitchen-talk.ts";
 
 export type RoomId = "scan" | "stairs" | "utility" | "garden";
 export type ClipId = "visit" | "basement" | "garden" | "talk";
@@ -191,7 +191,7 @@ export const clips: Clip[] = [
     title: "Kitchen table",
     src: "/media/kitchen-talk.m4a",
     audio: true,
-    duration: 1023.3,
+    duration: kitchenDuration,
     device: "Phone · audio only",
     lines: kitchenLines,
     scenes: [],

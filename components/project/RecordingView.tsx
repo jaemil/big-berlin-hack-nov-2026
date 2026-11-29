@@ -90,7 +90,7 @@ export default function RecordingView({ seek, review, nav }: { seek: { clip: Cli
       <aside className="transcript">
         <header>
           <h3>Transcript</h3>
-          <span>{clip.lines.length ? "Gradium speech-to-text · speakers by Gemini" : "No speech · scene notes by Gemini"}</span>
+          <span>{clip.audio ? "Reonic meeting transcript · speakers by Gemini" : clip.lines.length ? "Gradium speech-to-text · speakers by Gemini" : "No speech · scene notes by Gemini"}</span>
         </header>
         <div className="lines" ref={list}>
           {entries.map((e, i) => {

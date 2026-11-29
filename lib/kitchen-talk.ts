@@ -199,3 +199,6 @@ export const lines: Line[] = [
   {"t": 1015.95, "end": 1019.62, "speaker": "Consultant", "text": "Please do. Thanks, Mr. Weber. Have a good evening."},
   {"t": 1020.07, "end": 1021.89, "speaker": "Homeowner", "text": "You too. I'll walk you out."},
 ];
+
+/** Length of the audio file in seconds. */
+export const duration = 1023.34;

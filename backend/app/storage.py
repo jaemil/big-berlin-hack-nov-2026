@@ -20,6 +20,7 @@ DEMO_ASSET_RELPATHS: tuple[str, ...] = (
     "public/media/site-visit.mp4",
     "public/media/basement.mp4",
     "public/media/garden.mp4",
+    "data/demo/kitchen-talk.reonic.json",
     "public/rooms/utility/meter-cabinet.webp",
     "public/rooms/utility/meter.webp",
     "public/rooms/utility/left-wall.webp",
