@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useContext, useState, type ReactNode } from "react";
-import { FolderKanban, ScanLine, Settings, Sparkles, Video } from "lucide-react";
+import { FolderKanban, Settings, Sparkles } from "lucide-react";
 import { Drawer, useSaved } from "./Shared";
 
 const Profile = createContext({ name: "Surveyor", openSettings: () => {} });
@@ -11,8 +11,6 @@ export const useProfile = () => useContext(Profile);
 const nav = [
   { href: "/projects", label: "Projects", Icon: FolderKanban },
   { href: "/agent", label: "Site visit agent", Icon: Sparkles },
-  { href: "/record", label: "Capture", Icon: ScanLine },
-  { href: "/upload", label: "Video to 3D", Icon: Video },
 ];
 
 export default function AppShell({ children }: { children: ReactNode }) {

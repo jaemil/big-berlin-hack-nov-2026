@@ -40,7 +40,6 @@ Run `npm ci` and `npm run dev`, then open `/projects`.
   - Recording: the demo video with transcript. The line where the heat pump spot is mentioned carries a "Heat pump detected" chip that opens the 3D result.
 - **Share** (button in the project header): copies a customer link to `/share/lindenstrasse-24`, a page without the app chrome showing the room today and with the heat pump, plus the items the customer still needs to send. `?result=0` hides the 3D result; `ask` lists the requested flag ids (`ask=0` hides the requests).
 - **Site visit agent** (`/agent`): upload videos, audio, transcripts or photos (or use the demo recording) and watch the simulated pipeline build the project, including the 3D placement step.
-- **Capture** (`/record`) and **Video to 3D** (`/upload`).
 
 The scripted story (rooms, clips, transcript, AI suggestions, flags, the heat pump placement) lives in [lib/demo.ts](lib/demo.ts). The placement is in world coordinates of the `1e154f07…` world; another world needs new coordinates. Models are in `public/models/` (CC BY, see [CREDITS](public/models/CREDITS.md)).
 
@@ -73,20 +72,20 @@ The ZIP command recognizes the bundled office by its SOG and floorplan hashes. O
 
 The office calibration records three image/mesh correspondences and a fourth check in [office-calibration.json](scripts/office-calibration.json). Mesh vertices use `(x, -y, -z)` in the upright viewer. Frame 51 uses the inverse world-to-camera translation and the third rotation row as its viewing direction, with roll leveled. The held-out round object projects within 10 pixels of its center in the 1024 × 1024 floorplan.
 
-## Uploading a video
+## Video capture bundles
 
-Open **Upload video** in the sidebar to turn a walkthrough video into a SpAItial Echo 3 world without the capture app.
+The app can turn a walkthrough video into a SpAItial Echo 3 capture bundle without the capture app. There is no page for it; the site visit agent's backend pipeline posts walkthrough videos to it, and the endpoints can be called directly.
 
-1. The video uploads to this server. `ffmpeg` extracts frames, the sharpest of roughly every fifth of a second is kept, and the blurriest are dropped.
-2. The frames are packed into a capture bundle (`images/`, `cameras/per_frame_intrinsics.json`) under `.captures/`, which is not committed. You can download the bundle from the page.
-3. **Send to SpAItial** starts the Echo 3 job after you confirm the credit estimate (900 plus 1 per frame). The page then tracks the request and shows the `world:import` command once the world is ready.
+- `POST /api/captures?title=…&focal=27` with the video as the request body starts a job. `ffmpeg` extracts frames, the sharpest of roughly every fifth of a second is kept, and the blurriest are dropped. The frames are packed into a bundle (`images/`, `cameras/per_frame_intrinsics.json`) under `.captures/`, which is not committed.
+- `GET /api/captures` lists jobs, `GET /api/captures/<id>` returns one, and `GET /api/captures/<id>/bundle.zip` downloads its bundle.
+- `POST /api/captures/<id>/submit` starts the Echo 3 job (900 credits plus 1 per frame). The job then tracks the request ID for `world:import`.
 
 Requirements:
 
 - `ffmpeg` on the server (`brew install ffmpeg`), or `FFMPEG_PATH` pointing at a binary.
-- `SPAITIAL_API_KEY` and `PUBLIC_BASE_URL` in `.env.local` for sending. SpAItial downloads the bundle from `PUBLIC_BASE_URL/api/captures/<id>/bundle.zip`, so this must be a public `https://` address of this app: a deployment, or a tunnel to `npm run dev` such as `cloudflared tunnel --url http://localhost:3000`. Anyone with that address can reach the whole app while the tunnel is open.
+- `SPAITIAL_API_KEY` and `PUBLIC_BASE_URL` in `.env.local` for submitting. SpAItial downloads the bundle from `PUBLIC_BASE_URL/api/captures/<id>/bundle.zip`, so this must be a public `https://` address of this app: a deployment, or a tunnel to `npm run dev` such as `cloudflared tunnel --url http://localhost:3000`. Anyone with that address can reach the whole app while the tunnel is open.
 
-Videos carry no camera calibration, so the focal length is estimated from the 35 mm equivalent you enter (27 mm suits a phone main camera at 1x) and no camera poses are supplied. Expect lower quality than a capture from the SpAItial app.
+Videos carry no camera calibration, so the focal length is estimated from the 35 mm equivalent passed as `focal` (27 mm suits a phone main camera at 1x) and no camera poses are supplied. Expect lower quality than a capture from the SpAItial app.
 
 ## Testing
 

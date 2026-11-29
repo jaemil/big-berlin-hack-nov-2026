@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  AlertOctagon, AlertTriangle, ArrowUpRight, Box, Camera, Check, ChevronRight, ClipboardList, Eye, Film, Images,
+  AlertOctagon, AlertTriangle, Box, Camera, Check, ChevronRight, ClipboardList, Eye, Film, Images,
   Info, Loader2, PenLine, Play, Sparkles, Upload, UserCheck,
 } from "lucide-react";
 import type { World } from "../../lib/world";
@@ -508,9 +508,9 @@ function LiveRoomsTab({
           )}
           {captureJob && (
             <div className="stage-badges">
-              <Link className="badge" href="/upload">
-                <Sparkles size={13} /> 3D Echo 3 capture queued · view status <ArrowUpRight size={13} />
-              </Link>
+              <span className="badge">
+                <Sparkles size={13} /> 3D Echo 3 capture queued
+              </span>
             </div>
           )}
         </div>
