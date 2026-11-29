@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, Eye, Film, Sparkles } from "lucide-react";
-import { clips, clipById, roomName, stamp, suggestions, type ClipId } from "../../lib/demo";
+import { ArrowUpRight, AudioLines, Eye, Film, Sparkles } from "lucide-react";
+import { clips, clipById, roomName, stamp, suggestions, type Clip, type ClipId, type Speaker } from "../../lib/demo";
 import { fieldByKey, fieldLabel } from "../../lib/checklist";
 import type { Review } from "../useReview";
 import { StatusIcon } from "../ui";
@@ -18,7 +18,7 @@ function linked(clip: ClipId, t: number, kind: "line" | "scene") {
 export default function RecordingView({ seek, review, nav }: { seek: { clip: ClipId; t: number; n: number }; review: Review; nav: Nav }) {
   const [clipId, setClip] = useState<ClipId>(seek.clip);
   const [time, setTime] = useState(0);
-  const video = useRef<HTMLVideoElement>(null);
+  const video = useRef<HTMLMediaElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const clip = clipById[clipId];
 
@@ -59,14 +59,21 @@ export default function RecordingView({ seek, review, nav }: { seek: { clip: Cli
         <div className="clip-tabs" role="tablist" aria-label="Clips">
           {clips.map((c) => (
             <button key={c.id} role="tab" aria-selected={c.id === clipId} onClick={() => { setClip(c.id); setTime(0); }}>
-              <img src={c.poster} alt="" />
+              {c.audio ? <i className="tab-audio"><AudioLines /></i> : <img src={c.poster} alt="" />}
               <span><b>{c.title}</b><small>{stamp(c.duration)} · {c.device}{c.room ? ` · ${roomName(c.room)}` : ""}</small></span>
             </button>
           ))}
         </div>
         <div className="player-stage">
-          <video key={clip.id} ref={video} src={clip.src} poster={clip.poster} controls playsInline
-            onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)} />
+          {clip.audio ? (
+            <AudioStage clip={clip} time={time} jump={jump}>
+              <audio key={clip.id} ref={(el) => { video.current = el; }} src={clip.src} controls preload="metadata"
+                onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)} />
+            </AudioStage>
+          ) : (
+            <video key={clip.id} ref={(el) => { video.current = el; }} src={clip.src} poster={clip.poster} controls playsInline
+              onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)} />
+          )}
         </div>
         <div className="timeline" aria-label="Evidence on the timeline">
           <div className="timeline-track">
@@ -121,6 +128,39 @@ export default function RecordingView({ seek, review, nav }: { seek: { clip: Cli
           {!entries.length && <p className="empty"><Film /> No transcript for this clip.</p>}
         </div>
       </aside>
+    </div>
+  );
+}
+
+// An audio-only recording has no picture: show who speaks when, and the line being said.
+function AudioStage({ clip, time, jump, children }: { clip: Clip; time: number; jump: (t: number) => void; children: React.ReactNode }) {
+  const current = clip.lines.findLast((l) => l.t <= time + 0.05);
+  const speaking = current && time <= current.end + 0.4 ? current : undefined;
+  const lanes: Speaker[] = ["Consultant", "Homeowner"];
+  const pct = (t: number) => `${(t / clip.duration) * 100}%`;
+  return (
+    <div className="audio-stage">
+      <div className="audio-head"><AudioLines /><span>Audio only · {clip.device.replace(/ · audio only$/i, "")} on the table</span></div>
+      <p className={"audio-caption" + (speaking ? "" : " idle")}>
+        {speaking ? <><b className={speaking.speaker.toLowerCase()}>{speaking.speaker}</b>{speaking.text}</> : time > 0 ? "…" : `${clip.lines.length} lines · ${stamp(clip.duration)}`}
+      </p>
+      <div className="audio-lanes">
+        {lanes.map((sp) => (
+          <div key={sp} className="audio-lane">
+            <span className={"lane-label " + sp.toLowerCase()}>{sp}</span>
+            <div className="lane-track" onClick={(e) => {
+              const r = e.currentTarget.getBoundingClientRect();
+              jump(((e.clientX - r.left) / r.width) * clip.duration);
+            }}>
+              {clip.lines.filter((l) => l.speaker === sp).map((l) => (
+                <i key={l.t} className={sp.toLowerCase() + (l === speaking ? " on" : "")} style={{ left: pct(l.t), width: pct(Math.max(l.end - l.t, 1)) }} />
+              ))}
+              <span className="lane-head" style={{ left: pct(time) }} />
+            </div>
+          </div>
+        ))}
+      </div>
+      {children}
     </div>
   );
 }

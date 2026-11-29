@@ -107,7 +107,9 @@ export type Clip = {
   /** Where it was recorded; none for the conversation at the kitchen table. */
   room?: RoomId;
   src: string;
-  poster: string;
+  /** Still for video clips; audio-only recordings have none. */
+  poster?: string;
+  audio?: boolean;
   duration: number;
   device: string;
   lines: Line[];
@@ -188,7 +190,7 @@ export const clips: Clip[] = [
     id: "talk",
     title: "Kitchen table",
     src: "/media/kitchen-talk.m4a",
-    poster: "/media/kitchen-talk.webp",
+    audio: true,
     duration: 1023.3,
     device: "Phone · audio only",
     lines: kitchenLines,
