@@ -1,10 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  AlertOctagon, AlertTriangle, Box, Camera, Check, ChevronRight, ClipboardList, Eye, Film, Images,
-  Info, Loader2, PenLine, Play, Sparkles, Upload, UserCheck,
-} from "lucide-react";
+import { RiAlarmWarningLine as AlertOctagon, RiErrorWarningLine as AlertTriangle, RiBox3Line as Box, RiCameraLine as Camera, RiCheckLine as Check, RiArrowRightSLine as ChevronRight, RiListCheck3 as ClipboardList, RiEyeLine as Eye, RiFilmLine as Film, RiImage2Line as Images, RiInformationLine as Info, RiLoader4Line as Loader2, RiQuillPenLine as PenLine, RiPlayFill as Play, RiSurveyLine as Sparkles, RiUploadLine as Upload, RiUserFollowLine as UserCheck } from "@remixicon/react";
 import type { World } from "../../lib/world";
 import {
   automatable, fieldByKey, fieldLabel, fields as allFields, resolved, segments, signatures, statusLabel,

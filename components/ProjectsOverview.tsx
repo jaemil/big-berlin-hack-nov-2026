@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, ChevronRight, Loader2, Plus, Search, Sparkles } from "lucide-react";
+import { RiErrorWarningLine as AlertTriangle, RiArrowRightSLine as ChevronRight, RiLoader4Line as Loader2, RiAddLine as Plus, RiSearchLine as Search, RiSurveyLine as Sparkles } from "@remixicon/react";
 import { projects, stageLabel, type Project, type Stage } from "../lib/demo";
 import { listVisits, VISIT_ID, type RemoteVisit } from "../lib/backend";
 import { useReview } from "./useReview";
@@ -69,11 +69,7 @@ export default function ProjectsOverview() {
   return (
     <main className="page">
       <header className="page-head">
-        <div>
-          <div className="eyebrow">Workspace · Berlin team</div>
-          <h1>Projects</h1>
-          <p className="lede">Every site visit, turned into a Reonic checklist with evidence.</p>
-        </div>
+        <h1 className="sr-only">Projects</h1>
         <div className="page-actions">
           <label className="search">
             <Search />
@@ -121,10 +117,9 @@ export default function ProjectsOverview() {
 
 function Stat({ label, value, hint, tone }: { label: string; value: number; hint: string; tone: string }) {
   return (
-    <div className={"stat " + tone}>
+    <div className={"stat " + tone} title={hint}>
       <span className="stat-label"><i />{label}</span>
       <b>{value}</b>
-      <small>{hint}</small>
     </div>
   );
 }

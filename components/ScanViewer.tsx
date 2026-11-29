@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Application, Entity } from "playcanvas";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Expand, Map as MapIcon, Minimize2 } from "lucide-react";
+import { RiArrowDownLine as ArrowDown, RiArrowLeftLine as ArrowLeft, RiArrowRightLine as ArrowRight, RiArrowUpLine as ArrowUp, RiExpandDiagonalLine as Expand, RiMap2Line as MapIcon, RiCollapseDiagonalLine as Minimize2 } from "@remixicon/react";
 import { mapPose, type World } from "../lib/world";
 import { createWalker, parseCollision } from "../lib/walk.mjs";
 
