@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useContext, useState, type ReactNode } from "react";
-import { FolderKanban, ScanLine, Settings, Sparkles, Video } from "lucide-react";
+import { FolderKanban, LogOut, ScanLine, Settings, Sparkles, Video } from "lucide-react";
 import { Drawer, useSaved } from "./Shared";
 
 const Profile = createContext({ name: "Surveyor", openSettings: () => {} });
@@ -25,7 +25,13 @@ export default function AppShell({ children }: { children: ReactNode }) {
     setDraft(name);
     setEditing(true);
   }
-  if (path.startsWith("/share")) return <Profile.Provider value={{ name, openSettings }}>{children}</Profile.Provider>;
+  async function signOut() {
+    await fetch("/login/session", { method: "DELETE" }).catch(() => {});
+    window.location.assign("/login");
+  }
+  if (path.startsWith("/share") || path.startsWith("/login")) {
+    return <Profile.Provider value={{ name, openSettings }}>{children}</Profile.Provider>;
+  }
   return (
     <Profile.Provider value={{ name, openSettings }}>
       <div className="app-shell">
@@ -48,6 +54,9 @@ export default function AppShell({ children }: { children: ReactNode }) {
               <span className="profile-name">{name}<small>Planner</small></span>
               <Settings />
             </button>
+            <button className="signout-btn" onClick={signOut} title="Sign out" aria-label="Sign out">
+              <LogOut /><span>Sign out</span>
+            </button>
           </div>
         </aside>
         <div className="app-content">{children}</div>
@@ -63,6 +72,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
             <label className="field">Display name<input value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={48} required /></label>
             <p className="hint">Shown as the author of your checklist corrections.</p>
             <button className="btn primary" disabled={!draft.trim()}>Save changes</button>
+            <button className="btn" type="button" onClick={signOut}><LogOut />Sign out</button>
           </form>
         </Drawer>
       )}
