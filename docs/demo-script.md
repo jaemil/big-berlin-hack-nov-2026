@@ -22,13 +22,15 @@ We have no access to a single-family house before the demo, so we shoot in the o
 | Checklist scene | Where we shoot it |
 |---|---|
 | Roof / PV area | Rooftop terrace: the sloped glass roof structures are where the PV system goes (in test video 2 this is the spot where the "homeowner" says *pool*). Neighbouring roofs give shading and distance. |
-| Meter cabinet / house connection | One room inside the building, staged as the meter room with AI-edited photos (see below). Test video 1 was just a fun walk-around; one room is enough. |
+| Meter cabinet / house connection | Fully AI-generated basement utility room (see below). The venue has no room that passes as a home's meter room; test video 1 was just a fun walk-around. |
 | 3D spaces | Rooftop terrace and the meter room. The atrium is optional eye candy. |
 
 **What a real house would show but the venue can't:** an old meter cabinet, roof tiles, a boiler. We frame the venue as an existing building (the track is about surprises in existing homes, not new builds).
 
-**Meter room = photos, AI-augmented.** The meter room is captured as **photos from several perspectives**, not video (Atlas takes images anyway; video only adds more perspectives). We edit those photos with Gemini to add an old meter cabinet (screw fuses, wooden board) and use the edited photos both as checklist photos and as input for the 3D model. So the cabinet is in the stills and in the 3D scene, and a click on the flag lands in front of it. The conversation about it happens in the video. We say in the pitch that this scene is staged.
-- The cabinet must look identical and sit in the same spot in every edited photo, otherwise the 3D reconstruction breaks. Generate the cabinet once, then pass it as a reference image for every edit; few photos (3–6) from moderately different angles.
+**Meter room = fully AI-generated photos.** Editing a cabinet into the venue's rooms did not work: they are open-plan construction halls, and a meter cabinet on a hall wall makes no sense. So the meter room is a 1970s single-family house basement (old meter cabinet, house connection box, water meter, oil boiler, washing machine), generated with Gemini as a set of phone-style photos. We use them both as checklist photos and as input for the 3D model, so a click on the flag lands in front of the cabinet. The conversation about it happens in the roof video. We say in the pitch that this scene is generated.
+- Generate one master photo from the doorway first, then every other view with the master as reference, so all objects stay identical.
+- Describe what is in frame (e.g. "the left wall head-on, cabinet only at the right edge"), not just where the camera stands; otherwise Gemini returns near-copies of the master, which is useless for 3D.
+- Current set in `data/videos/test1/meter-room-ai/`: doorway master, left wall, right wall, back toward the door, close-ups of the cabinet and the house connection box.
 - Conflict + overlooked finding in one beat: the homeowner says the meter cabinet was renewed recently, the photos show screw fuses on a wooden board.
 
 The checklist is built for homes, so some fields won't fit an office building (e.g. building type). Those should come out as `needs_human`, which is itself worth showing.
@@ -45,7 +47,7 @@ We stage the recording on purpose so every beat has material:
 
 - [ ] Rooftop: the homeowner points at the sloped roof areas where the PV system should go
 - [ ] Rooftop: slow ~10 s look-around with spoken trigger ("scan roof") for the 3D model
-- [ ] Meter room: 3–6 photos from different angles (AI-edited afterwards, see Location)
+- [x] Meter room: AI-generated photos from different angles (see Location)
 - [ ] **One conflict:** the homeowner says "the meter cabinet is new", the photos show an old one
 - [ ] **One gap:** something never shown or said (e.g. no photo of the house connection box, no date of birth)
 - [ ] **One easily overlooked finding:** old meter cabinet (screw fuses, wooden board) in the meter room photos

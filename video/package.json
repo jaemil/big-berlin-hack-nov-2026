@@ -1,0 +1,32 @@
+{
+  "name": "plenum-demo-video",
+  "version": "1.0.0",
+  "description": "Two-minute demo video, built with Remotion",
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render Demo out/plenum-demo.mp4",
+    "still": "remotion still Demo out/still.png",
+    "capture": "node capture/run.mjs",
+    "media": "node scripts/sync-media.mjs",
+    "sfx": "sh scripts/make-sfx.sh",
+    "music": "python3 scripts/make-music.py",
+    "typecheck": "tsc --noEmit"
+  },
+  "type": "commonjs",
+  "dependencies": {
+    "@remotion/cli": "^4.0.547",
+    "@remotion/google-fonts": "^4.0.547",
+    "@remotion/shapes": "^4.0.547",
+    "@remotion/transitions": "^4.0.547",
+    "lucide-react": "^0.468.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "remotion": "^4.0.547"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "playwright": "^1.65.1",
+    "typescript": "5.9"
+  },
+  "private": true
+}

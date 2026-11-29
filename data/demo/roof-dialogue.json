@@ -1,0 +1,66 @@
+{
+  "video": "data/videos/test1/WhatsApp Video 2026-11-28 at 17.01.12.mp4",
+  "output": "data/videos/test1/roof-dubbed.mp4",
+  "background_db": -20,
+  "voices": {
+    "homeowner": "POBHtemksfWQbng0",
+    "consultant": "yk2FCQroF3f6O5Zg"
+  },
+  "lines": [
+    {
+      "t": 0.2,
+      "speaker": "homeowner",
+      "text": "Hi! This is the roof."
+    },
+    {
+      "t": 2.6,
+      "speaker": "consultant",
+      "text": "Any solar on the house already?"
+    },
+    {
+      "t": 5.0,
+      "speaker": "homeowner",
+      "text": "No, nothing yet."
+    },
+    {
+      "t": 7.0,
+      "speaker": "consultant",
+      "text": "Where should the panels go?"
+    },
+    {
+      "t": 9.2,
+      "speaker": "homeowner",
+      "text": "On these slopes. As many as fit, plus a battery."
+    },
+    {
+      "t": 13.4,
+      "speaker": "consultant",
+      "text": "Scanning the roof. Next door might shade this side."
+    },
+    {
+      "t": 17.4,
+      "speaker": "homeowner",
+      "text": "Oh, and the meter cabinet downstairs is new."
+    },
+    {
+      "t": 20.5,
+      "speaker": "consultant",
+      "text": "Great. When do you want to start?"
+    },
+    {
+      "t": 23.0,
+      "speaker": "homeowner",
+      "text": "As soon as possible."
+    },
+    {
+      "t": 25.0,
+      "speaker": "consultant",
+      "text": "Perfect. Let's see the meter room."
+    },
+    {
+      "t": 27.8,
+      "speaker": "homeowner",
+      "text": "Thanks for coming!"
+    }
+  ]
+}

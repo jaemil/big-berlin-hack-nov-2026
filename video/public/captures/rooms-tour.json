@@ -1,0 +1,20 @@
+{
+  "duration": 14.283,
+  "width": 2400,
+  "height": 1350,
+  "viewport": {
+    "width": 1600,
+    "height": 900
+  },
+  "fps": 51,
+  "marks": {
+    "start": 0,
+    "stairs-click": 0.997,
+    "stairs": 2.195,
+    "basement-click": 6.083,
+    "basement": 7.061,
+    "garden-click": 10.015,
+    "garden": 11.014,
+    "end": 14.282
+  }
+}

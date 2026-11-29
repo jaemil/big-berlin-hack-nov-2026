@@ -1,0 +1,17 @@
+{
+  "duration": 16.299,
+  "width": 2400,
+  "height": 1350,
+  "viewport": {
+    "width": 1600,
+    "height": 900
+  },
+  "fps": 58,
+  "marks": {
+    "look": 0.401,
+    "toggle": 7.017,
+    "result": 8.168,
+    "quote": 13.331,
+    "end": 16.298
+  }
+}
