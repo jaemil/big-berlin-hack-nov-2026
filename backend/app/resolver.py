@@ -28,7 +28,7 @@ ID_SOLAR_THERMAL_PHOTO = "4a8e978c-35ba-49ef-b311-dc0b423a03d7"
 ID_HOT_WATER_INFO = "aeea755f-d220-41f8-9175-f22d35fbc349"
 ID_PASSAGE = "4de79312-09c1-4786-af04-56ff91d32a12"
 ID_DISTANCE = "a2aa5384-bca5-49f5-8528-3055955fa440"
-ID_OUTDOOR_INFO = "ba7ef50f-2b62-4e78-8fd6-548d25a9f70e"
+ID_OUTDOOR_INFO = "ba7ef50f-a44a-41ce-8ed4-09bac0bfbce0"
 ID_BUILDING_INFO = "c492d8da-7a50-4054-b0ee-6a3420847abf"
 ID_EXISTING_PV = "0c08e347-ba0f-481b-875a-622e45450818"
 ID_EXISTING_PV_DETAILS = "f730f804-c238-4e42-aa2e-a58745297225"
@@ -41,17 +41,17 @@ ID_QUALITY_PV = "148134d0-069e-402e-8098-3799af32c279"
 ID_QUALITY_HP = "025b3032-678d-4113-828c-ac733e37f1cf"
 ID_DOB_PV = "04111cdb-40ae-4417-a193-33ded8e28e7d"
 ID_DOB_HP = "6e3005da-1499-4a57-91de-79d6f15719b5"
-ID_14A_PV = "5b22bc4f-f938-4768-8aa4-3869cd97d7f4"
-ID_14A_HP = "493519fa-94d0-4d04-8fa9-504084c475f2"
-ID_CTRL_PV = "f44ea8c2-f7bb-461e-bf51-82891848058e"
-ID_CTRL_HP = "562091a5-846f-4138-9283-4209e556eb56"
+ID_14A_PV = "5b22bc4f-0c46-4db2-acca-80a4c1ad48a5"
+ID_14A_HP = "493519fa-c6eb-463f-bc3b-1585317f8716"
+ID_CTRL_PV = "f44ea8c2-194d-4f0a-acb8-e9c93513b6d4"
+ID_CTRL_HP = "562091a5-de37-4c4a-93a9-500f85b53a52"
 ID_LOC_PV = "28e68255-1c6f-4cec-93a1-f13444060f26"
 ID_LOC_HP = "56a5c6e3-8b48-4181-9015-1ba7b54b6282"
 ID_METER18_PV = "2541a74d-d6fb-4c29-b866-1a159bdac688"
 ID_METER18_HP = "8725cdfd-dd2a-4a6f-8de6-a927291132ab"
 ID_POA_PV = "c53e0089-f574-4d16-87e6-12e4046ac946"
 ID_POA_HP = "ddae4772-80e2-452f-b0a7-d32d8fc084e9"
-ID_APPLY_METER_HP = "3f99f655-43f9-475f-a2b6-051962726f3e"
+ID_APPLY_METER_HP = "3f99f655-a4fe-4fc8-87d0-411c9d5083c7"
 ID_SERVICE_BOX_PHOTO = "2dd18f63-5bfd-474b-81d0-f7a8f4ebc287"
 
 # Customer-intent fields where the latest binding homeowner decision wins (K3).
@@ -834,9 +834,9 @@ def resolve_checklist(
             "Multiple active electricity meters must be merged — verify both meter numbers.",
         )
 
-    # Flag: Any unresolved cross-source conflicts on other items
+    # Flag: Any unresolved cross-source conflicts on other items (meter cabinet handled above)
     for (iid, pid), s in by_key.items():
-        if s.status == "conflict":
+        if s.status == "conflict" and iid != ID_METER_CABINET_REPLACE:
             title = checklist.items()[iid]["title"]
             push_flag(
                 f"flag_conflict_{iid[:8]}",

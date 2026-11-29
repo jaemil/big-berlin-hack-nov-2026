@@ -673,6 +673,40 @@ def stage_spaces(store: Store, ctx: RunContext) -> str:
         if key in hp_slots:
             hp_used.extend(img for _, img, _ in cands[:5])
 
+    # Include rejected unusable photos in photo-quality aggregation so reflections,
+    # glare, or fingers in rejected shots are surfaced on the Photo Quality Check item
+    # (while keeping them excluded from Image slot assignments above).
+    pv_spaces = {"roof", "exterior", "meter_cabinet"}
+    hp_spaces = {"boiler_room", "garden", "technical_room", "hallway"}
+    for img in all_analyses:
+        if img.quality.usable and "unusable" not in img.classes:
+            continue
+        matched_pv = False
+        matched_hp = False
+        for sm in img.slot_matches:
+            if "/" not in sm.slot_key:
+                continue
+            si, sp = sm.slot_key.split("/", 1)
+            fi = checklist.resolve_item_id(si)
+            fp = checklist.resolve_part_id(fi or "", sp) if fi else None
+            if fi and fp:
+                if (fi, fp) in pv_slots:
+                    matched_pv = True
+                if (fi, fp) in hp_slots:
+                    matched_hp = True
+        if not matched_pv and not matched_hp:
+            if img.space in pv_spaces:
+                matched_pv = True
+            if img.space in hp_spaces:
+                matched_hp = True
+            if not matched_pv and not matched_hp:
+                matched_pv = bool(pv_used)
+                matched_hp = bool(hp_used)
+        if matched_pv:
+            pv_used.append(img)
+        if matched_hp:
+            hp_used.append(img)
+
     ctx.photo_quality_pv = _agg_quality(pv_used)
     ctx.photo_quality_hp = _agg_quality(hp_used)
 

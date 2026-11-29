@@ -344,3 +344,68 @@ def test_vision_mime_filter_and_streaming_upload_limit(tmp_path):
     # Partial file must be cleaned up on overflow
     visit_dir = storage.visit_upload_dir("visit_limit_test")
     assert list(visit_dir.glob("m1_*")) == []
+
+
+def test_resolver_item_constants_match_checklist_template():
+    items = checklist.items()
+    for name in dir(resolver):
+        if name.startswith("ID_"):
+            val = getattr(resolver, name)
+            assert val in items, f"resolver.{name}={val} not in checklist template"
+
+
+def test_eval_cases_and_scoring_are_schema_valid():
+    from datetime import UTC, datetime
+    from app import eval as eval_mod
+    from app.models import FieldResult, FieldVersion, Flag
+
+    cases = eval_mod.build_eval_cases()
+    assert len(cases) == 5
+    for c in cases:
+        assert c.transcript_path.is_file(), f"missing transcript {c.transcript_path}"
+        for p in c.photo_paths:
+            assert p.is_file(), f"missing photo {p}"
+        for exp in c.expectations:
+            full_item = checklist.resolve_item_id(exp.item_id)
+            assert full_item is not None, f"{c.case_id}: bad item_id {exp.item_id}"
+            full_part = checklist.resolve_part_id(full_item, exp.part_id) if exp.part_id else ""
+            checklist.validate_field(full_item, full_part)
+
+    # Smoke-test scoring functions
+    now = datetime.now(UTC)
+    yes_opt = checklist.resolve_part_id(resolver.ID_METER_CABINET_REPLACE, "b174a574")
+    fr = FieldResult(
+        item_id=resolver.ID_METER_CABINET_REPLACE,
+        part_id="",
+        current=FieldVersion(
+            value={"option": yes_opt},
+            status="conflict",
+            source="ai",
+            confidence=0.7,
+            evidence=[],
+            note="Photo vs conversation",
+            author="pipeline",
+            version_at=now,
+        ),
+        ai_suggestion=None,
+        versions=1,
+    )
+    exp = eval_mod.FieldExpectation("9e18fc3f", "conflict", expected_option="Yes")
+    scored = eval_mod.score_expectation(exp, {(resolver.ID_METER_CABINET_REPLACE, ""): fr}, {})
+    assert scored["correct"] is True
+
+    fl = Flag(
+        flag_id="flag_asbestos_roof",
+        item_id=resolver.ID_TILE_TYPE,
+        part_id="",
+        severity="critical",
+        kind="overlooked",
+        message="Possible asbestos roof detected.",
+        resolved=False,
+        version_at=now,
+    )
+    rk_pos = eval_mod.RiskExpectation("Asbestos", keywords_any=("asbestos",), severities_any=("critical",))
+    rk_neg = eval_mod.RiskExpectation("No asbestos", keywords_any=("asbestos",), must_not_match=True)
+    assert eval_mod.score_risk(rk_pos, [fl])["passed"] is True
+    assert eval_mod.score_risk(rk_neg, [fl])["passed"] is False
+    assert eval_mod.score_risk(rk_neg, [])["passed"] is True

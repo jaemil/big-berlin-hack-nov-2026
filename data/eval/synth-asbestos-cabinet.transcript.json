@@ -1,0 +1,95 @@
+{
+  "meetingName": "Synthetic Visit 1 - PV & Roof/Cabinet Conflict (Berger)",
+  "segments": [
+    {
+      "timeSeconds": 2.0,
+      "speaker": "Speaker 1",
+      "text": "Good morning Mrs. Berger, thanks for showing me around. You're looking at a PV system with battery storage for the house, right? No heat pump for now?"
+    },
+    {
+      "timeSeconds": 11.5,
+      "speaker": "Speaker 2",
+      "text": "Yes, exactly, just PV and a battery right now. Our gas heating is still fairly new so we don't want a heat pump."
+    },
+    {
+      "timeSeconds": 20.0,
+      "speaker": "Speaker 1",
+      "text": "Got it. How big a PV system are you aiming for, and would you like smart energy management?"
+    },
+    {
+      "timeSeconds": 28.5,
+      "speaker": "Speaker 2",
+      "text": "Around twelve kilowatt peak should cover us nicely, so ten to fifteen kWp. And yes, definitely smart energy management."
+    },
+    {
+      "timeSeconds": 39.0,
+      "speaker": "Speaker 1",
+      "text": "When would you like to carry out the project? And do you already have any competing offers?"
+    },
+    {
+      "timeSeconds": 47.0,
+      "speaker": "Speaker 2",
+      "text": "As soon as possible, ideally next month. No, we haven't requested any competing offers yet."
+    },
+    {
+      "timeSeconds": 56.0,
+      "speaker": "Speaker 1",
+      "text": "Is the building listed under heritage protection, and do you own and live here?"
+    },
+    {
+      "timeSeconds": 63.0,
+      "speaker": "Speaker 2",
+      "text": "No heritage protection, and yes, we own the house and it's our primary residence. It's a normal single-family house."
+    },
+    {
+      "timeSeconds": 74.0,
+      "speaker": "Speaker 1",
+      "text": "Great, I'll take a photo of the front facade for the scaffolding area. Looks completely clear, scaffolding is no problem."
+    },
+    {
+      "timeSeconds": 85.0,
+      "speaker": "Speaker 2",
+      "text": "Yes, plenty of room in front of the house. For the roof, it's about thirty degrees pitch, and I'm pretty sure we have standard flat tiles on the annex roof."
+    },
+    {
+      "timeSeconds": 98.0,
+      "speaker": "Speaker 1",
+      "text": "Let me climb up the ladder and take a close-up photo of the roof covering."
+    },
+    {
+      "timeSeconds": 110.0,
+      "speaker": "Speaker 1",
+      "text": "Now let's check the basement. How old is the meter cabinet? Do you have any existing PV or balcony solar?"
+    },
+    {
+      "timeSeconds": 119.5,
+      "speaker": "Speaker 2",
+      "text": "No existing PV at all, and no solar thermal. And the meter cabinet was modernized a couple of years ago, so it definitely doesn't need replacement."
+    },
+    {
+      "timeSeconds": 131.0,
+      "speaker": "Speaker 1",
+      "text": "Okay, let me open it up and take a photo of the open meter cabinet, the meter 1.8.0 display, and the service connection box."
+    },
+    {
+      "timeSeconds": 144.0,
+      "speaker": "Speaker 1",
+      "text": "The electricity meter is located in the cellar hallway. I see just one active meter, no merging needed. Your meter number is one E S Y, one one six one, nine eight zero four two one."
+    },
+    {
+      "timeSeconds": 160.0,
+      "speaker": "Speaker 1",
+      "text": "For grid operator registration under section 14a, Module 1 makes the most sense with EEBUS digital control box. May I also note your date of birth?"
+    },
+    {
+      "timeSeconds": 171.0,
+      "speaker": "Speaker 2",
+      "text": "Sure, Module 1 and EEBUS sound good. My date of birth is July 14th, 1971."
+    },
+    {
+      "timeSeconds": 180.0,
+      "speaker": "Speaker 1",
+      "text": "Perfect. I'll send you the power of attorney form by email later so you can sign and return it."
+    }
+  ]
+}

@@ -51,6 +51,7 @@ def connect(settings: Settings | None = None, database: str | None = None) -> Cl
         password=s.clickhouse_password,
         secure=s.clickhouse_port in (443, 8443),
         database=database or s.clickhouse_database,
+        query_retries=3,
         # ClickHouse Cloud runs several replicas; read your own writes.
         settings={"select_sequential_consistency": 1},
     )
@@ -393,6 +394,51 @@ class Store:
             parameters={"v": visit_id},
         ).named_results())
         return (rows[0]["run_id"] if rows else None), rows
+
+    # Evaluation runs
+
+    def add_eval_rows(self, rows: list[dict]) -> None:
+        if not rows:
+            return
+        t = now()
+        self.ch.insert(
+            "eval_runs",
+            [
+                [
+                    r["run_id"],
+                    r["case_id"],
+                    r["item_id"],
+                    r.get("part_id", ""),
+                    r["expected_status"],
+                    r["actual_status"],
+                    r.get("expected_value", ""),
+                    r.get("actual_value", ""),
+                    1 if r.get("correct") else 0,
+                    t,
+                ]
+                for r in rows
+            ],
+            column_names=[
+                "run_id",
+                "case_id",
+                "item_id",
+                "part_id",
+                "expected_status",
+                "actual_status",
+                "expected_value",
+                "actual_value",
+                "correct",
+                "created_at",
+            ],
+        )
+
+    def eval_run_rows(self, run_id: str) -> list[dict]:
+        return list(
+            self.ch.query(
+                "SELECT * FROM eval_runs WHERE run_id = {r:String} ORDER BY case_id, item_id, part_id",
+                parameters={"r": run_id},
+            ).named_results()
+        )
 
 
 def _version(t) -> FieldVersion:
