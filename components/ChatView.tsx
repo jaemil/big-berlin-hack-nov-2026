@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { RiArrowUpLine as ArrowUp, RiSurveyLine as Sparkles, RiStopFill as Square, RiDeleteBinLine as Trash2 } from "@remixicon/react";
+import { RiArrowUpLine as ArrowUp, RiRobot2Line as AgentIcon, RiStopFill as Square, RiDeleteBinLine as Trash2 } from "@remixicon/react";
 import { fieldLabel, segments } from "../lib/checklist";
 import { inScope, projects } from "../lib/demo";
 import { RECENT_KEY, useProfile, type Recent } from "./AppShell";
@@ -108,7 +108,7 @@ export default function ChatView() {
             </div>
           ) : messages.map((m, i) => (
             <div key={i} className={"chat-msg " + m.role + (m.error ? " error" : "")}>
-              {m.role === "assistant" && <span className="avatar sm consultant"><Sparkles /></span>}
+              {m.role === "assistant" && <span className="avatar sm consultant"><AgentIcon /></span>}
               <div className="chat-bubble">
                 {m.content || <span className="chat-typing"><i /><i /><i /></span>}
               </div>
