@@ -135,12 +135,13 @@ def upload_media(
 
 @app.post("/api/visits/{visit_id}/attach-demo", status_code=201)
 def attach_demo_media(visit_id: str, s: StoreDep) -> list[Media]:
-    """Attach the repository's sample heat-pump recording and utility photos so the real pipeline runs on them."""
+    """Attach the repository's sample heat-pump recordings, the kitchen table transcript and utility photos so the real pipeline runs on them."""
     visit_or_404(s, visit_id)
     demo_assets: list[tuple[str, str, str, str]] = [
         ("clip", "public/media/site-visit.mp4", "video/mp4", "technical_room"),
         ("clip", "public/media/basement.mp4", "video/mp4", "boiler_room"),
         ("clip", "public/media/garden.mp4", "video/mp4", "garden"),
+        ("transcript", "data/demo/kitchen-talk.reonic.json", "application/json", "kitchen"),
         ("photo", "public/rooms/utility/meter-cabinet.webp", "image/webp", "meter_cabinet"),
         ("photo", "public/rooms/utility/meter.webp", "image/webp", "meter_cabinet"),
         ("photo", "public/rooms/utility/left-wall.webp", "image/webp", "boiler_room"),
