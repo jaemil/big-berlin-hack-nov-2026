@@ -128,7 +128,8 @@ def process_files(
             if segs:
                 s.add_transcript_segments(visit.visit_id, m.media_id, segs)
     run_id = pipeline.start_run(s, visit.visit_id)
-    assert run_id is not None
+    if run_id is None:
+        raise SystemExit("A pipeline run is already active for this visit.")
     pipeline.run(s, visit.visit_id, run_id, products=products)
     fields = s.fields(visit.visit_id)
     flags = s.flags(visit.visit_id, open_only=True)

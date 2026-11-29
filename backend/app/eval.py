@@ -34,6 +34,7 @@ import json
 from pathlib import Path
 import re
 import sys
+from tempfile import TemporaryDirectory
 import time
 from typing import Any
 
@@ -826,7 +827,8 @@ def run_case(store: Store, eval_run_id: str, case: EvalCase, *, keep_visit: bool
 
         # 3. Execute real pipeline synchronously
         pipe_run_id = pipeline.start_run(store, visit_id)
-        assert pipe_run_id is not None
+        if pipe_run_id is None:
+            raise RuntimeError("A pipeline run is already active for this evaluation visit.")
         pipeline.run(
             store,
             visit_id,
@@ -1086,11 +1088,14 @@ def main(argv: list[str] | None = None) -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     md_path = out_dir / "latest_report.md"
     json_path = out_dir / "latest_report.json"
-    md_path.write_text(md, encoding="utf-8")
-    json_path.write_text(
-        json.dumps({"run_id": eval_run_id, "results": results}, indent=2, ensure_ascii=False),
-        encoding="utf-8",
-    )
+    # Stage the reports privately, then replace the named entries even if an old report is a link.
+    with TemporaryDirectory(dir=out_dir) as temp:
+        staged_md = Path(temp) / "latest_report.md"
+        staged_json = Path(temp) / "latest_report.json"
+        staged_md.write_text(md, encoding="utf-8")
+        staged_json.write_text(json.dumps({"run_id": eval_run_id, "results": results}, indent=2, ensure_ascii=False), encoding="utf-8")
+        staged_md.replace(md_path)
+        staged_json.replace(json_path)
 
     print("\n" + "=" * 72)
     print(md)

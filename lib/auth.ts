@@ -82,8 +82,9 @@ export async function verifySession(token: string | undefined): Promise<Session 
 
 /** Ensures post-login redirects stay inside this app and never loop back to /login. */
 export function safeNextPath(raw: string | null | undefined): string {
-  if (!raw || !raw.startsWith("/") || raw.startsWith("//") || raw.startsWith("/\\") || raw.startsWith("/login")) {
-    return "/projects";
-  }
-  return raw;
+  if (!raw?.startsWith("/") || raw.startsWith("//") || /[\\\x00-\x1f]/.test(raw)) return "/projects";
+  const origin = "https://local.invalid";
+  const target = new URL(raw, origin);
+  if (target.origin !== origin || target.pathname.startsWith("//") || target.pathname.startsWith("/login")) return "/projects";
+  return target.pathname + target.search + target.hash;
 }
