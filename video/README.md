@@ -15,7 +15,7 @@ npm run render          # → out/plenum-demo.mp4
 |---|---|---|
 | | Intro: logo and slogan | `src/scenes/Intro.tsx` |
 | | Site visit: double-tap on the glasses starts the recording, handshake stops it | `public/media/site-visit-hd.mp4` (real footage, 1080p from the 4K original) |
-| | Upload: the three recordings fly into Plenum, the agent works | `src/scenes/Upload.tsx` (animated) |
+| | Upload: the three clips and kitchen-table audio recording fly into Plenum, the agent works | `src/scenes/Upload.tsx` (animated) |
 | 01 | Technical room in 3D, then "Show result" | capture `room-3d` |
 | 02 | Stairwell, basement, garden | capture `rooms-tour` |
 | 03 | Basement recording with transcript (we hear the homeowner's claim) | capture `recording` |

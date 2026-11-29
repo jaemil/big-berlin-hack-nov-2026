@@ -80,10 +80,12 @@ export type CaptureName = keyof typeof segments;
 
 export const copy = {
   upload: {
+    heading: "Visit recorded · 3 clips + audio",
     files: [
-      { title: "Site visit", meta: "Technical room · 0:31", poster: "media/site-visit.webp" },
-      { title: "Basement", meta: "Glasses · 0:24", poster: "media/basement.webp" },
-      { title: "Garden", meta: "Glasses · 0:15", poster: "media/garden.webp" },
+      { title: "Site visit", meta: "Technical room · 0:31", poster: "media/site-visit.webp", kind: "video" as const },
+      { title: "Basement", meta: "Glasses · 0:24", poster: "media/basement.webp", kind: "video" as const },
+      { title: "Garden", meta: "Glasses · 0:15", poster: "media/garden.webp", kind: "video" as const },
+      { title: "Kitchen table", meta: "Phone audio · 17:03", kind: "audio" as const },
     ],
     steps: ["Transcribing the conversation", "Reading every frame", "Building the rooms in 3D", "Filling the checklist", "Flagging risks"],
     result: "11 of 14 tasks done · 3 flags",
