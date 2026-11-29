@@ -1394,18 +1394,13 @@
   "photos": [
     {
       "room": "scan",
-      "uri": "public/worlds/1e154f070bbceea714ce3c05/still.webp",
-      "caption": "Empty room: ceiling cable trays & power rail"
-    },
-    {
-      "room": "scan",
-      "uri": "public/rooms/tech/result.webp",
-      "caption": "Planned indoor unit & hot-water cylinder"
-    },
-    {
-      "room": "scan",
       "uri": "public/rooms/tech/corner.webp",
       "caption": "“The heat pump in this corner”"
+    },
+    {
+      "room": "scan",
+      "uri": "public/worlds/1e154f070bbceea714ce3c05/still.webp",
+      "caption": "Empty room: ceiling cable trays & power rail"
     },
     {
       "room": "stairs",
@@ -1478,7 +1473,7 @@
       "item_id": "7715652d-e2de-475b-9653-781ce74620f3",
       "part_id": "30ec4aa4-f3d4-4958-adc6-c342358069c9",
       "status": "filled",
-      "photo": "/rooms/tech/result.webp",
+      "photo": "/rooms/tech/corner.webp",
       "confidence": 0.91,
       "room": "scan",
       "note": "Back-right corner of the technical room. Shown as a 3D result in the scan.",
@@ -1547,7 +1542,7 @@
       "item_id": "409f7ad8-414c-4014-9461-a28450eae8d7",
       "part_id": "7f133743-6191-4ac3-8edb-3cdb1310937b",
       "status": "filled",
-      "photo": "/worlds/1e154f070bbceea714ce3c05/still.webp",
+      "photo": "/rooms/tech/corner.webp",
       "confidence": 0.78,
       "room": "scan",
       "note": "The corner backs onto the garden wall where the outdoor unit goes, so the refrigerant lines leave straight through it.",
@@ -1561,9 +1556,9 @@
         },
         {
           "kind": "photo",
-          "src": "/worlds/1e154f070bbceea714ce3c05/still.webp",
+          "src": "/rooms/tech/corner.webp",
           "room": "scan",
-          "caption": "Empty room: corner wall & power rail",
+          "caption": "Back-right corner wall",
           "marker": "c1"
         },
         {
