@@ -26,7 +26,7 @@ export async function POST(request: Request) {
     done(received > MAX_UPLOAD ? new Error("too large") : null, chunk);
   } });
   try {
-    await pipeline(Readable.fromWeb(request.body as any), limit, createWriteStream(sourcePath(job.id)));
+    await pipeline(Readable.fromWeb(request.body as any), limit, createWriteStream(sourcePath(job.id), { flags: "wx", mode: 0o600 }));
   } catch {
     await discardJob(job.id);
     return Response.json({ error: received > MAX_UPLOAD ? "The video is larger than 1 GB." : "The upload was interrupted." },

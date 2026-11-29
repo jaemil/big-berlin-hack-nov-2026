@@ -994,24 +994,30 @@ def stage_scenes(store: Store, ctx: RunContext) -> str:
 
 def _trigger_3d_capture(store: Store, visit_id: str, video_path: Path) -> str | None:
     """Send an uploaded walkthrough video to the Next.js /api/captures endpoint for 3D Echo 3 bundling."""
+    from contextlib import closing
+    import http.client
     import json
     import os
     import urllib.parse
-    import urllib.request
 
-    base = os.environ.get("FRONTEND_URL", "http://127.0.0.1:3000").rstrip("/")
     visit = store.get_visit(visit_id)
     title = (visit.address if visit else "") or video_path.stem
-    url = f"{base}/api/captures?{urllib.parse.urlencode({'title': title[:200], 'focal': '27'})}"
     try:
-        req = urllib.request.Request(
-            url,
-            data=video_path.read_bytes(),
-            headers={"Content-Type": "application/octet-stream"},
-            method="POST",
-        )
-        with urllib.request.urlopen(req, timeout=15) as resp:
-            payload = json.load(resp)
+        base = urllib.parse.urlsplit(os.environ.get("FRONTEND_URL", "http://127.0.0.1:3000"))
+        if base.scheme not in {"http", "https"} or not base.hostname or base.username is not None or base.query or base.fragment:
+            raise ValueError("Invalid FRONTEND_URL")
+        connection = http.client.HTTPSConnection if base.scheme == "https" else http.client.HTTPConnection
+        query = urllib.parse.urlencode({"title": title[:200], "focal": "27"})
+        target = f"{base.path.rstrip('/')}/api/captures?{query}"
+        with closing(connection(base.hostname, base.port, timeout=15)) as conn, video_path.open("rb") as video:
+            conn.request("POST", target, body=video, headers={
+                "Content-Type": "application/octet-stream",
+                "Content-Length": str(os.fstat(video.fileno()).st_size),
+            })
+            with conn.getresponse() as resp:
+                if not 200 <= resp.status < 300:
+                    raise ValueError(f"Capture endpoint returned HTTP {resp.status}")
+                payload = json.load(resp)
             cid = payload.get("id")
             return str(cid) if cid else None
     except Exception as exc:  # noqa: BLE001

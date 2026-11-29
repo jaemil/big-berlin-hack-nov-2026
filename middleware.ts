@@ -8,7 +8,12 @@ export async function middleware(request: NextRequest) {
   if (pathname === "/login" || pathname.startsWith("/login/")) {
     if (session) {
       const target = safeNextPath(request.nextUrl.searchParams.get("next"));
-      return NextResponse.redirect(new URL(target, request.url));
+      const { pathname, search, hash } = new URL(target, request.url);
+      const destination = request.nextUrl.clone();
+      destination.pathname = pathname;
+      destination.search = search;
+      destination.hash = hash;
+      return NextResponse.redirect(destination);
     }
     return NextResponse.next();
   }
