@@ -1,26 +1,38 @@
-# Site Visit Copilot (working title)
+# Plenum · Site Visit Copilot
 
-Big Berlin Hack 2026 · Reonic track
+**Walk the house once. Revisit it from your desk.**
 
-The consultant records the site visit with Meta AI glasses or a phone. We turn that one recording into a filled Reonic checklist, with evidence for every answer, flags for what's missing, contradictory or easy to overlook, and a **walkable 3D model of the key rooms**. The planner can look around those rooms instead of scheduling a second visit.
+A consultant records a walkthrough on a phone or Meta AI glasses. Plenum turns the conversation and photos into a Reonic checklist. Back at the office, the planner can jump to the moment behind an answer, see which photos are missing, and explore the proposed heat pump location in 3D.
 
-## What it does
+**[Open the Plenum demo](https://plenum.ferdi-p.dev)**
 
-- **One recording in:** video with audio from glasses or phone (plus optional photos or an existing transcript).
-- **Checklist out:** every field with value, status (`filled`, `missing`, `conflict`, `needs_human`, `not_applicable`), confidence and evidence.
-- **Evidence you can click:** transcript quote with speaker, video at the exact timestamp, extracted still.
-- **Photo slots from video:** the best frames per slot, with a quality check (blur, reflections, fingers).
-- **Flags:** missing photos and info, photo-vs-conversation conflicts, overlooked risks such as an old meter cabinet or an asbestos roof.
-- **3D spaces:** house exterior, garden / heat pump location, boiler room and meter cabinet area as Gaussian splats; clicking a flag flies the camera to where it was seen.
-- **Corrections:** the planner fixes a field or adds a photo, and the checklist updates.
+Click **Continue with demo account** to get started.
 
-## Pipeline
+Big Berlin Hack 2026 · Reonic track · [Temporary YouTube video — 3D Gaussian Splatting][demo-video]
 
-Ingest (ffmpeg) → transcription (Gradium) → speaker attribution (Gemini) → scene segmentation → fact extraction with provenance → photo slot selection → per-field resolution and conflict detection → flags, with 3D generation (World Labs Atlas) in parallel. Details: [docs/concept.md](docs/concept.md#6-pipeline).
+[demo-video]: https://www.youtube.com/watch?v=T_kXY43VZnk
 
-## Partner tech
+## How it works
 
-Google DeepMind (Gemini) · Gradium · ClickHouse · Vonage (Verify: SMS code before the customer share link opens) · Aikido. Also World Labs Atlas for 3D.
+```mermaid
+flowchart TD
+    visit["Site walkthrough"] --> media["FFmpeg · extract audio and stills"]
+    media -->|Audio| speech["Gradium · transcribe the conversation"]
+    media -->|Stills| evidence["Gemini · match evidence to checklist fields"]
+    speech -->|Timestamped quotes| evidence
+    evidence --> checklist["Resolve answers and flag gaps or conflicts"]
+    visit -. 3D .-> room["SpAItial Echo 3 · reconstruct the room"]
+    checklist --> review["Planner reviews the visit in Next.js"]
+    room -->|PlayCanvas viewer| review
+```
+
+The FastAPI backend stores suggestions, evidence links and planner corrections in ClickHouse. A correction stays in effect if the visit is processed again. For 3D, the demo opens a prepared room scan. A new walkthrough can be submitted to Echo 3 and imported when ready.
+
+### One answer you can trace
+
+At **18:04** in Reonic’s third sample visit, the consultant measures **3.60 m** from the proposed outdoor unit to the neighbour’s kitchen window. That puts the answer in the checklist’s **< 5 m** band. The timestamp lets the planner hear exactly what was measured. [Sample transcript](data/reonic/transcript-3.json) · [Checklist template](data/reonic/checklist.example.en.json)
+
+Reonic supplied the checklist template and its TypeScript types, three timestamped sample conversations, and 48 AI-generated example photos. The fictional examples are for this hackathon only. [Reonic files](data/reonic/) · [Example photos](data/hackathon-images/)
 
 ## Docs
 
@@ -38,7 +50,7 @@ Run `npm ci` and `npm run dev`, then open `/projects`.
   - Rooms: the technical room is the imported 3D world. **Show result** places the planned heat pump (indoor unit + hot-water cylinder) in the corner the homeowner points at in the video and flies the camera there.
   - Checklist: the Reonic checklist scoped to the heat pump (PV sections are listed as out of scope), with flags, evidence chips and corrections.
   - Recording: the demo video with transcript. The line where the heat pump spot is mentioned carries a "Heat pump detected" chip that opens the 3D result.
-- **Share** (button in the project header): copies a customer link to `/share/lindenstrasse-24`, a page without the app chrome showing the room today and with the heat pump, plus the items the customer still needs to send. `?result=0` hides the 3D result; `ask` lists the requested flag ids (`ask=0` hides the requests).
+- **Share** (button in the project header): copies a customer link to `/share/lindenstrasse-24`, a page without the app chrome showing the room today and with the heat pump, plus the items the customer still needs to send. Customers enter an SMS code from Vonage Verify before the link opens. `?result=0` hides the 3D result; `ask` lists the requested flag ids (`ask=0` hides the requests).
 - **Site visit agent** (`/agent`): upload videos, audio, transcripts or photos (or use the demo recording) and watch the real pipeline (Gradium, Gemini, ClickHouse) build the project. An uploaded walkthrough video also becomes an Echo 3 capture bundle. With `CAPTURE_AUTO_SUBMIT=1` it goes to SpAItial right away, at most `CAPTURE_SUBMIT_LIMIT` worlds in total. The card shows the live status. Echo 3 takes about 30 minutes, so the card links to the finished room in Lindenstraße 24.
 
 Every `/api/*` call needs a session. The demo account on `/login` is enough. Only `/api/health` (container health check) and `/api/captures/<id>/bundle.zip` (downloaded by SpAItial) stay open. The FastAPI backend calls `/api/captures` with `INTERNAL_API_TOKEN` in `x-internal-token`.
@@ -112,9 +124,4 @@ Run `npm run typecheck`, `node --test scripts/*.test.mjs lib/*.test.mjs`, and `n
 
 ## Known limitations
 
-- The 3D models are a spatial impression, not to scale: World Labs Atlas does not guarantee real dimensions and fills unseen areas.
-- _TODO_
-
-## Data
-
-Example data is provided by Reonic for this hackathon only and is fictional; images are AI-generated.
+The 3D view helps planners discuss placement. Installation dimensions still need on-site measurements.
