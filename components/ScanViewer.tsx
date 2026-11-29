@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Application, Entity } from "playcanvas";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronsDown, ChevronsUp, Expand, Map as MapIcon, Minimize2 } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Expand, Map as MapIcon, Minimize2 } from "lucide-react";
 import { mapPose, type World } from "../lib/world";
 
 const movement = [
@@ -10,11 +10,9 @@ const movement = [
   { key: "a", label: "Move left", Icon: ArrowLeft },
   { key: "s", label: "Move backward", Icon: ArrowDown },
   { key: "d", label: "Move right", Icon: ArrowRight },
-  { key: "q", label: "Move down", Icon: ChevronsDown },
-  { key: "e", label: "Move up", Icon: ChevronsUp },
 ];
-// E / Q (or Page Up / Page Down) fly up and down, e.g. between the landings of a stairwell.
-const walkKeys = new Set(["w", "s", "a", "d", "q", "e", "arrowup", "arrowdown", "arrowleft", "arrowright", "pageup", "pagedown"]);
+// Walk only: the viewer moves across the floor at eye height and cannot fly up or down.
+const walkKeys = new Set(["w", "s", "a", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"]);
 
 type Pose = { position: [number, number, number]; yaw: number; pitch: number };
 /** Where a planned result (e.g. the heat pump) stands in the scan, in world coordinates. */
@@ -202,7 +200,6 @@ export default function ScanViewer({ world, placement, showResult = false, minim
         const pressed = (letter: string, arrow: string) => Number(held.has(letter) || held.has(arrow));
         const ahead = pressed("w", "arrowup") - pressed("s", "arrowdown");
         const side = pressed("d", "arrowright") - pressed("a", "arrowleft");
-        const lift = pressed("e", "pageup") - pressed("q", "pagedown");
         const step = Math.min(dt, .08) * 1.5;
         const distance = step / (Math.hypot(ahead, side) || 1);
         const angle = yaw * Math.PI / 180;
@@ -211,7 +208,7 @@ export default function ScanViewer({ world, placement, showResult = false, minim
         let z = pos.z - (Math.sin(angle) * side + Math.cos(angle) * ahead) * distance;
         const pixel = mapPose(world, x, z, 0, -1);
         if (!(pixel.x >= 0 && pixel.x <= 1 && pixel.y >= 0 && pixel.y <= 1)) [x, z] = [pos.x, pos.z];
-        camera.setPosition(x, pos.y + lift * step, z);
+        camera.setPosition(x, pos.y, z);
         updateMarker();
       });
       app.start();
@@ -232,7 +229,7 @@ export default function ScanViewer({ world, placement, showResult = false, minim
     <div className="scan-surface">
       <img className="scan-still" src={world.still} alt={world.title} />
       <canvas ref={canvasRef} tabIndex={state === "ready" ? 0 : -1}
-        aria-label="Explore the scan. Drag to look, use WASD or arrow keys to move and Q or E to go down or up."
+        aria-label="Explore the scan. Drag to look, use WASD or arrow keys to walk."
         className={state === "ready" ? "scan-live" : ""} />
     </div>
     {placement && (
