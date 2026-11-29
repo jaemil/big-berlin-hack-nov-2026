@@ -5,8 +5,9 @@ import { SESSION_COOKIE, safeNextPath, verifySession } from "./lib/auth";
 // SpAItial downloads by its unguessable 32-hex id.
 const PUBLIC_API = [/^\/api\/health$/, /^\/api\/captures\/[a-f0-9]{32}\/bundle\.zip$/];
 
-/** The FastAPI backend calls /api/captures from inside the container with the shared internal token. */
+/** The FastAPI backend posts walkthroughs to /api/captures from inside the container with the shared internal token. */
 function internalCaller(request: NextRequest): boolean {
+  if (request.method !== "POST" || request.nextUrl.pathname !== "/api/captures") return false;
   const expected = process.env.INTERNAL_API_TOKEN ?? "";
   const given = request.headers.get("x-internal-token") ?? "";
   if (!expected || given.length !== expected.length) return false;

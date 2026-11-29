@@ -252,6 +252,8 @@ function RunView({ visitId, run, onFinish }: { visitId: string; run?: Run; onFin
         if (prog.status === "ready" || prog.status === "failed") {
           const firstStill = med.find((m) => m.kind === "still" || m.kind === "photo");
           onFinish(visitId, firstStill?.uri);
+          // The media request ran in parallel and may predate the last stage's 3D link.
+          fetchMedia(visitId).then((m) => { if (active) setMedia(m); }).catch(() => {});
           return;
         }
       } catch (e) {
@@ -422,7 +424,6 @@ type CaptureJob = {
   frames?: number;
   progress?: number;
   error?: string;
-  autoSubmit?: boolean;
 };
 
 // Live status of the SpAItial Echo 3 world built from an uploaded walkthrough. Echo 3 takes about
@@ -448,8 +449,7 @@ function CaptureCard({ uri }: { uri: string }) {
   const line = !job ? "Checking the 3D job…"
     : job.status === "uploading" || job.status === "processing" ? `Building the capture bundle${job.stage ? `: ${job.stage}` : ""}…`
     : job.status === "ready" ? (job.error ? `Not sent to Echo 3: ${job.error}`
-      : job.autoSubmit ? `Capture bundle ready (${job.frames ?? "?"} frames). The hosted demo's Echo 3 budget is used up, so this one is not sent.`
-      : `Capture bundle ready (${job.frames ?? "?"} frames), waiting to be sent to Echo 3.`)
+      : `Capture bundle ready (${job.frames ?? "?"} frames).`)
     : job.status === "submitted" ? `SpAItial Echo 3 is reconstructing the room${pct ? ` (${pct} %)` : ""}. This takes about 30 minutes.`
     : job.status === "completed" ? "The walkable 3D room is ready at SpAItial."
     : `3D reconstruction failed: ${job.error ?? "unknown error"}`;
