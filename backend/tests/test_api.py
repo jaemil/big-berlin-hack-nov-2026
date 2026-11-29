@@ -210,3 +210,23 @@ def test_facts_latest_run_only_and_flag_reconciliation(client):
     assert any(f.flag_id == "flag_old_stale" for f in open_before)
     store.resolve_flags(vid, open_before)
     assert store.flags(vid, open_only=True) == []
+
+
+def test_customer_phone_is_internal_only(client):
+    assert client.get(f"/api/visits/{DEMO_VISIT}/contact").status_code == 404
+    assert client.get(f"/internal/visits/{DEMO_VISIT}/contact").json() == {"phone": "4915100000024"}
+    assert client.get("/internal/visits/nope/contact").status_code == 404
+
+
+def test_internal_contact_requires_token_when_set(client, monkeypatch):
+    monkeypatch.setenv("INTERNAL_API_TOKEN", "s3cret")
+    assert client.get(f"/internal/visits/{DEMO_VISIT}/contact").status_code == 403
+    ok = client.get(f"/internal/visits/{DEMO_VISIT}/contact", headers={"x-internal-token": "s3cret"})
+    assert ok.status_code == 200
+
+
+def test_normalize_phone():
+    assert db.normalize_phone("+49 176 1234 5678") == "4917612345678"
+    assert db.normalize_phone("0176 12345678") == "4917612345678"
+    assert db.normalize_phone("0049 30 123456") == "4930123456"
+    assert db.normalize_phone("12") == ""

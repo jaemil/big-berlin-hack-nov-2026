@@ -5,6 +5,7 @@ export type World = {
   still: string;
   /** Collision mesh for walking (scripts/collision-mesh.mjs). Without it the viewer moves at a fixed height. */
   collision?: string;
+  video?: string;
   width: number;
   height: number;
   pixelFromWorld: number[][];

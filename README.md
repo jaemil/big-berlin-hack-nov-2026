@@ -20,7 +20,7 @@ Ingest (ffmpeg) → transcription (Gradium) → speaker attribution (Gemini) →
 
 ## Partner tech
 
-Google DeepMind (Gemini) · Gradium · ClickHouse · Aikido. Also World Labs Atlas for 3D.
+Google DeepMind (Gemini) · Gradium · ClickHouse · Vonage (Verify: SMS code before the customer share link opens) · Aikido. Also World Labs Atlas for 3D.
 
 ## Docs
 
