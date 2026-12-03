@@ -6,7 +6,7 @@ A consultant records a walkthrough on a phone or Meta AI glasses. Plenum turns t
 
 Big Berlin Hack 2026 · Reonic track · [Temporary YouTube video — 3D Gaussian Splatting][demo-video]
 
-[demo-video]: https://www.youtube.com/watch?v=T_kXY43VZnk
+[demo-video]: https://www.youtube.com/watch?v=gAx8bNtEnXQ
 
 ## How it works
 
